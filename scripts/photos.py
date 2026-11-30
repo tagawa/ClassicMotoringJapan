@@ -134,11 +134,9 @@ def _linked_cars(car_photos: dict, make_pages: dict):
 
 
 def photo_car(photo: dict, car_photos: dict, make_pages: dict) -> dict | None:
-    """The car in an event's photo, when the same picture is a make page's (spec 4.10): matched by
-    car_photo, or by source_url for someone else's."""
-    source, file = photo.get("source_url"), photo.get("car_photo")
-    return next((car for ph, car in _linked_cars(car_photos, make_pages)
-                 if (file and ph["file"] == file) or (source and ph.get("source_url") == source)), None)
+    """The car in an event's photo, when it is a make page's photo given by car_photo (spec 4.10)."""
+    file = photo.get("car_photo")
+    return next((car for ph, car in _linked_cars(car_photos, make_pages) if file and ph["file"] == file), None)
 
 
 def event_photo_size(w: int, h: int) -> tuple[int, int]:
@@ -147,6 +145,17 @@ def event_photo_size(w: int, h: int) -> tuple[int, int]:
     if w * ah >= h * aw and w * bh <= h * bw:
         return w, h
     return (h * 2, h) if w > h * 2 else (w, w // 2)
+
+
+def event_photo_problem(w: int, h: int) -> str | None:
+    """Why an event photo of w x h cannot be used, or None. The build and tools/photo.py both ask."""
+    shown_w, _ = event_photo_size(w, h)
+    # The hero may be cropped and the share image is 1200x630, so both have to fit.
+    if shown_w < PHOTO_MIN_WIDTH or h < SHARE_SIZE[1]:
+        cropped = f", {shown_w} wide once cropped to 2:1," if shown_w != w else ""
+        return (f"{w}x{h}{cropped} is too small. It needs at least {PHOTO_MIN_WIDTH} wide "
+                f"and {SHARE_SIZE[1]} high, so the page stays sharp on a high-density screen")
+    return None
 
 
 def event_photos(events: dict, car_photos: dict, data_dir: Path) -> dict:

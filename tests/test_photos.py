@@ -486,17 +486,27 @@ class CarPhotoValidationTests(unittest.TestCase):
         self.assertIn("alt_en", msg)
         self.assertIn("Datsun Fairlady", msg)
 
-    def test_the_same_picture_as_an_event_photo_has_the_same_alt_text(self):
+    def test_a_make_page_photo_given_again_by_source_url_is_refused_in_favour_of_car_photo(self):
+        # One picture, one description: two copies drift apart (owner, 2026-11-30).
         source = "https://commons.wikimedia.org/wiki/File:Test.jpg"
         credit = {"credit": "Test Author", "license": "CC BY-SA 4.0", "source_url": source}
         write_car_site(self.data, {"Nissan": [{**CAR_PHOTO, **credit}]})
         write_event(self.data, "meet-b", name_en="Meet B", extra=(
-            "photo:\n  alt_en: A white Datsun Car, an old spelling\n  year: 2024\n"
+            "photo:\n  alt_en: A white Datsun Car coupe\n  year: 2024\n"
             f"  credit: Test Author\n  license: CC BY-SA 4.0\n  source_url: {source}\n"))
-        write_photo(self.data, "meet-b")
+        write_photo(self.data, "meet-b", size=(1900, 1000))
         msg = errors_for(self.data, self.out)
         self.assertIn("events/meet-b.yml", msg)
-        self.assertIn("A white Datsun Car coupe", msg)
+        self.assertIn("car_photo: datsun-meet-b", msg)
+
+    def test_a_make_page_photo_copied_as_an_event_photo_is_refused_in_favour_of_car_photo(self):
+        # The owner's own photos have no source_url, so the copy is found by its bytes.
+        write_car_site(self.data, {"Nissan": [CAR_PHOTO]}, size=(1900, 1000))
+        write_event(self.data, "meet-b", name_en="Meet B", extra=OWN_PHOTO)
+        shutil.copy(self.data / "photos/cars/datsun-meet-b.jpg", self.data / "photos/meet-b.jpg")
+        msg = errors_for(self.data, self.out)
+        self.assertIn("photos/meet-b.jpg", msg)
+        self.assertIn("car_photo: datsun-meet-b", msg)
 
     def test_no_file_means_no_photos_and_the_cars_folder_is_not_an_event_photo(self):
         self.accepts(None, files=())
@@ -587,7 +597,7 @@ class CarPhotoPageTests(unittest.TestCase):
 
 
 class EventPhotoCarTests(unittest.TestCase):
-    """An event photo that is also a make page's photo names the car and links its page (spec 4.10)."""
+    """Someone else's photo given by car_photo names the car, links its page and keeps the credit (spec 4.10)."""
     SOURCE = "https://commons.wikimedia.org/wiki/File:Test.jpg"
     CREDIT = (', by <a href="https://commons.wikimedia.org/wiki/File:Test.jpg">Test Author</a>, '
               '<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>')
@@ -597,11 +607,9 @@ class EventPhotoCarTests(unittest.TestCase):
         cls.tmp = temp_dir(cls)
         cls.data, cls.out = cls.tmp / "data", cls.tmp / "site"
         credit = {"credit": "Test Author", "license": "CC BY-SA 4.0", "source_url": cls.SOURCE}
-        write_car_site(cls.data, {"Nissan": [{**CAR_PHOTO, "car_year": 1970, **credit}]})
-        write_event(cls.data, "meet-b", name_en="Meet B", extra=(
-            "photo:\n  alt_en: A white Datsun Car coupe\n  year: 2024\n"
-            f"  credit: Test Author\n  license: CC BY-SA 4.0\n  source_url: {cls.SOURCE}\n"))
-        write_photo(cls.data, "meet-b")
+        write_car_site(cls.data, {"Nissan": [{**CAR_PHOTO, "car_year": 1970, "event": "meet-b", "year": 2024,
+                                              **credit}]})
+        write_event(cls.data, "meet-b", name_en="Meet B", extra="photo:\n  car_photo: datsun-meet-b\n")
         build.build(cls.data, cls.out)
 
     def caption(self, rel: str) -> str:

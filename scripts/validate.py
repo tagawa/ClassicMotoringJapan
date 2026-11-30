@@ -11,9 +11,9 @@ import yaml
 from formatting import LINK_RE, prose_blocks, prose_text
 from maps import COURSE_VIEWBOX, course_steps
 from page_meta import event_description
-from photos import (CAR_PHOTOS_DIR, PHOTOS_DIR, PHOTO_LICENSES, PHOTO_MIN_WIDTH, _open_photo, car_photo_problem,
-                    event_photo_size, photo_metadata)
-from settings import COUNTRIES, PAGE_MIN_EDITIONS, PREFECTURES_JA, SHARE_SIZE
+from photos import (CAR_PHOTOS_DIR, PHOTOS_DIR, PHOTO_LICENSES, _open_photo, car_photo_problem,
+                    event_photo_problem, photo_metadata)
+from settings import COUNTRIES, PAGE_MIN_EDITIONS, PREFECTURES_JA
 
 STATUSES = {"confirmed", "tentative", "cancelled"}
 SLUG_RE = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
@@ -643,12 +643,8 @@ def _check_photo(ev: dict, data_dir: Path, rel: str, errors: list[str]) -> None:
         return
     w, h = size
     src_rel = src.relative_to(data_dir).as_posix()
-    # The hero may be cropped (spec 4.10) and the share image is 1200x630, so both have to fit.
-    shown_w, _ = event_photo_size(w, h)
-    if shown_w < PHOTO_MIN_WIDTH or h < SHARE_SIZE[1]:
-        cropped = f", {shown_w} wide once cropped to 2:1," if shown_w != w else ""
-        errors.append(f"{src_rel}: {w}x{h}{cropped} is too small. It needs at least {PHOTO_MIN_WIDTH} wide "
-                      f"and {SHARE_SIZE[1]} high, so the page stays sharp on a high-density screen")
+    if problem := event_photo_problem(w, h):
+        errors.append(f"{src_rel}: {problem}")
 
 
 def load_car_photos(data_dir: Path, groups: dict[str, list[str]], events: dict, editions: list,
@@ -704,7 +700,7 @@ def load_car_photos(data_dir: Path, groups: dict[str, list[str]], events: dict, 
                 errors.append(f"{at}: give credit, license and source_url together for someone "
                               f"else's photo, or none of them for the site's own")
             _check_car_photo_event(ph, events, editions, at, errors)
-            _check_car_photo_alt(ph, events, at, errors)
+            _check_car_photo_alt(ph, at, errors)
             src = data_dir / CAR_PHOTOS_DIR / f"{file}.jpg"
             size = _read_photo(src, data_dir, at, errors)
             if size and (problem := car_photo_problem(*size)):
@@ -713,18 +709,31 @@ def load_car_photos(data_dir: Path, groups: dict[str, list[str]], events: dict, 
                 found.setdefault(key, []).append({"data": ph, "size": size})
     entries = {ph.get("file"): ph for items in listed.values() if isinstance(items, list)
                for ph in items if isinstance(ph, dict)}
+    # A picture used in both places is given once, by car_photo, so its description cannot drift.
+    folder = data_dir / CAR_PHOTOS_DIR
+    by_bytes = {p.read_bytes(): p.stem for p in sorted(folder.glob("*.jpg"))} if folder.is_dir() else {}
+    by_source = {ph["source_url"]: ph.get("file") for ph in entries.values() if ph.get("source_url")}
     for slug, ev in sorted(events.items()):
         photo = ev.get("photo")
-        file = photo.get("car_photo") if isinstance(photo, dict) else None
-        if file is None:
+        if not isinstance(photo, dict):
             continue
+        own_file = data_dir / PHOTOS_DIR / f"{slug}.jpg"
+        if "car_photo" not in photo:
+            if photo.get("source_url") in by_source:
+                errors.append(f"events/{slug}.yml: photo is the make-page photo {by_source[photo['source_url']]} "
+                              f"again; give it as car_photo: {by_source[photo['source_url']]} alone, and delete "
+                              f"photos/{slug}.jpg")
+            elif own_file.is_file() and (same := by_bytes.get(own_file.read_bytes())):
+                errors.append(f"photos/{slug}.jpg is a copy of photos/cars/{same}.jpg; delete it and give "
+                              f"events/{slug}.yml's photo as car_photo: {same} alone")
+            continue
+        file = photo["car_photo"]
         at, ph = f"events/{slug}.yml: photo: car_photo", entries.get(file)
         if ph is None:
             errors.append(f"{at}: {file!r} is not a file named in car_photos.yml")
         elif ph.get("event") != slug or "year" not in ph:
             errors.append(f"{at}: {file} must be a photo taken at this event, but its entry in car_photos.yml "
                           f"gives event {ph.get('event')!r}. Give it event: {slug} and the year it was taken")
-    folder = data_dir / CAR_PHOTOS_DIR
     for p in sorted(folder.glob("*")) if folder.is_dir() else []:
         if p.name.startswith("."):
             continue
@@ -737,8 +746,8 @@ def load_car_photos(data_dir: Path, groups: dict[str, list[str]], events: dict, 
     return found
 
 
-def _check_car_photo_alt(ph: dict, events: dict, at: str, errors: list[str]) -> None:
-    """The alt text names the car as the caption does, and matches the same picture's alt as an event photo.
+def _check_car_photo_alt(ph: dict, at: str, errors: list[str]) -> None:
+    """The alt text names the car as the caption does.
 
     A screen reader hears the alt text, so a car respelt in model but not here is still spelt two ways.
     """
@@ -746,12 +755,6 @@ def _check_car_photo_alt(ph: dict, events: dict, at: str, errors: list[str]) -> 
     if isinstance(alt, str) and car not in alt:
         errors.append(f"{at}: alt_en must name the car as the caption does, {car!r}, so a screen reader "
                       f"hears the name the page shows")
-    source = ph.get("source_url")
-    for slug, ev in sorted(events.items()):
-        other = ev.get("photo")
-        if source and isinstance(other, dict) and other.get("source_url") == source and other.get("alt_en") != alt:
-            errors.append(f"{at}: the same picture is the photo in events/{slug}.yml, whose alt_en differs; "
-                          f"give both the same text, e.g. {alt!r}")
 
 
 def _check_car_photo_event(ph: dict, events: dict, editions: list, at: str, errors: list[str]) -> None:
