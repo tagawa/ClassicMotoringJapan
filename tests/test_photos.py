@@ -287,6 +287,17 @@ class ShareCardTests(unittest.TestCase):
         write_event(tmp / "data", "long", name_en=" ".join(["Extraordinarily"] * 12))
         self.assertIn("events/long.yml", errors_for(tmp / "data", tmp / "site"))
 
+    def test_an_edition_with_no_page_must_still_fit_its_card(self):
+        # Fits alone, not with " 2026": caught when the event is added, not when a video
+        # later gives the edition a page (Yumesugito, 2026-11-30).
+        tmp = temp_dir(self)
+        name = "Christmas Final Classic Car Meeting at Agri Park Yumesugito"
+        write_event(tmp / "data", "long", name_en=name)
+        write_instance(tmp / "data", "long", 2026, instance_yaml("long", 2026, "2026-11-29", "2026-11-29"))
+        errors = errors_for(tmp / "data", tmp / "site")
+        self.assertIn("events/long/2026.yml", errors)
+        self.assertNotIn("events/long.yml", errors)
+
 
 
 # Make-page photos (spec 4.12), on the cars fixture: Nissan's group (Nissan, Datsun, Prince,

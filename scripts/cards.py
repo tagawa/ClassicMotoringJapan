@@ -115,11 +115,13 @@ def plan_cards(events: dict, rows: list[dict]) -> tuple[dict, list, list[str]]:
     """
     og, todo, errors = {}, [], []
 
-    def card(key: str, rel: str, title: str, lines: list, dots: list, where: str) -> None:
+    def card(key: str, rel: str, title: str, lines: list, dots: list, where: str, draw: bool = True) -> None:
         layout = card_layout(title, lines)
         if layout is None:
             errors.append(f"{where}: {title!r} does not fit the share card in {CARD_TITLE_LINES} lines. "
                           f"Shorten the name; the card never shrinks it further")
+            return
+        if not draw:
             return
         todo.append((rel, layout, dots))
         alt = ". ".join([title] + [text for text, _ in lines]) + "."
@@ -143,14 +145,17 @@ def plan_cards(events: dict, rows: list[dict]) -> tuple[dict, list, list[str]]:
             card(slug, f"static/cards/events/{slug}.png", ev["name_en"], lines, pins(venue_pin(ev)),
                  f"events/{slug}.yml")
         for r in rows:
-            if r["slug"] != slug or not r["has_page"]:
+            if r["slug"] != slug:
                 continue
             if shared:
-                og[r["path"]] = shared
+                if r["has_page"]:
+                    og[r["path"]] = shared
                 continue
             status = {"tentative": "Dates not confirmed", "cancelled": "Cancelled"}.get(r["ed"]["status"])
             lines = ([(status, "brand")] if status else []) + [
                 (fmt_span(r["ed"]["start"], r["ed"]["end"], year=True), "ink"), (r["prefecture"], "muted")]
             card(r["path"], f"static/cards/{r['path'].rstrip('/')}.png", r["full_name"], lines,
-                 pins(r["pin"]), f"events/{slug}/{r['id']}.yml")
+                 pins(r["pin"]), f"events/{slug}/{r['id']}.yml",
+                 # Checked even with no page yet, so a too-long name fails when the event is added.
+                 draw=r["has_page"])
     return og, todo, errors
