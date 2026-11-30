@@ -1,5 +1,13 @@
 # Photos on make pages (spec 4.12). Key: the make group, as named in make_groups.yml, or a make in no group.
 # file: the car, the event and the year, joined by underscores.
+Austin:
+  - file: austin-seven-chummy_shcc_2024
+    make: Austin
+    model: Seven Chummy
+    event: shcc
+    year: 2024
+    edition: "2024-autumn"
+    alt_en: A red Austin Seven Chummy with its black hood up, number K-2, on the course at Oiso
 Bandini:
   - file: bandini-saloncino_coppa-di-tokyo_2024
     make: Bandini
@@ -24,3 +32,11 @@ Bristol:
     credit: Mr.choppers
     license: CC BY-SA 3.0
     source_url: "https://commons.wikimedia.org/wiki/File:1960_Bristol_406_in_Silver_(Tokyo),_front_right.jpg"
+TVR:
+  - file: tvr-grantura_shcc_2024
+    make: TVR
+    model: Grantura
+    event: shcc
+    year: 2024
+    edition: "2024-autumn"
+    alt_en: A green TVR Grantura coupé with a yellow stripe, number ACJ-744, on the course at Oiso

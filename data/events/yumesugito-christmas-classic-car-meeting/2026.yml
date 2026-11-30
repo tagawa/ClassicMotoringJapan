@@ -7,5 +7,14 @@ end: 2026-11-29
 start_time: "10:00"
 end_time: "14:45"
 source_url: https://minkara.carview.co.jp/userid/2251740/blog/49085691/
-last_verified: 2026-11-22
+last_verified: 2026-11-30
 sequence: 0
+videos:
+  # Video by HAJIMEAUTO.
+  - youtube_id: b9qvSe5msN0
+    label_en: The cars on show
+    label_ja: 展示車両
+  # Video by GTP 潟菱 (GaTaPishi).
+  - youtube_id: v5Erlhm778U
+    label_en: Cars arriving and leaving
+    label_ja: 車両の入場と退場
