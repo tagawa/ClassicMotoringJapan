@@ -19,6 +19,11 @@ PHOTO_QUALITY = 80
 CAR_PHOTOS_DIR = "photos/cars"
 CAR_RATIO_MIN = (4, 3)
 CAR_RATIO_MAX = (2, 1)
+# Event photos (spec 4.10) aim for 2:1, but one already between these two ratios keeps its
+# shape, for a picture a 2:1 crop would spoil (owner, 2026-11-30).
+EVENT_RATIO_MIN = (16, 9)
+EVENT_RATIO_MAX = (16, 7)
+CREDIT_FIELDS = ("credit", "license", "source_url")
 # Licences that allow cropping and need no more than a credit. ND forbids the crop; NC is
 # left out so the question of what counts as commercial never has to be answered.
 PHOTO_LICENSES = {
@@ -128,11 +133,41 @@ def _linked_cars(car_photos: dict, make_pages: dict):
                        "path": make_pages[ph["make"]]}
 
 
-def photo_car(ev: dict, car_photos: dict, make_pages: dict) -> dict | None:
-    """The car in an event's photo, when the same picture is a make page's (spec 4.10)."""
-    source = (ev.get("photo") or {}).get("source_url")
+def photo_car(photo: dict, car_photos: dict, make_pages: dict) -> dict | None:
+    """The car in an event's photo, when the same picture is a make page's (spec 4.10): matched by
+    car_photo, or by source_url for someone else's."""
+    source, file = photo.get("source_url"), photo.get("car_photo")
     return next((car for ph, car in _linked_cars(car_photos, make_pages)
-                 if source and ph.get("source_url") == source), None)
+                 if (file and ph["file"] == file) or (source and ph.get("source_url") == source)), None)
+
+
+def event_photo_size(w: int, h: int) -> tuple[int, int]:
+    """An event photo's size as shown: kept between EVENT_RATIO_MIN and EVENT_RATIO_MAX, else cropped to 2:1."""
+    (aw, ah), (bw, bh) = EVENT_RATIO_MIN, EVENT_RATIO_MAX
+    if w * ah >= h * aw and w * bh <= h * bw:
+        return w, h
+    return (h * 2, h) if w > h * 2 else (w, w // 2)
+
+
+def event_photos(events: dict, car_photos: dict, data_dir: Path) -> dict:
+    """Each event's photo as {"data", "src", "size"}. One named by car_photo is that make-page photo's
+    file, alt text, year and credit, so a picture shown in both places is described once."""
+    by_file = {item["data"]["file"]: item for items in car_photos.values() for item in items}
+    found = {}
+    for slug, ev in sorted(events.items()):
+        ph = ev.get("photo")
+        if not ph:
+            continue
+        if "car_photo" in ph:
+            item = by_file[ph["car_photo"]]
+            data = {k: item["data"][k] for k in ("alt_en", "year", *CREDIT_FIELDS) if k in item["data"]}
+            found[slug] = {"data": {**data, "car_photo": ph["car_photo"]},
+                           "src": data_dir / CAR_PHOTOS_DIR / f"{ph['car_photo']}.jpg", "size": item["size"]}
+        else:
+            src = data_dir / PHOTOS_DIR / f"{slug}.jpg"
+            with Image.open(src) as img:
+                found[slug] = {"data": ph, "src": src, "size": img.size}
+    return found
 
 
 def edition_cars(car_photos: dict, make_pages: dict) -> dict:
@@ -145,14 +180,14 @@ def edition_cars(car_photos: dict, make_pages: dict) -> dict:
     return {key: [car for _, car in sorted(pairs, key=lambda p: p[0])] for key, pairs in found.items()}
 
 
-def photo_info(ev: dict, car: dict | None = None) -> dict | None:
-    """What the templates need for an event's photo. Paths are relative to the site root."""
-    ph = ev.get("photo")
-    if not ph:
+def photo_info(slug: str, item: dict | None, car: dict | None = None) -> dict | None:
+    """What the templates need for an event's photo (an event_photos item). Paths are relative to the site root."""
+    if not item:
         return None
-    slug, own = ev["slug"], "credit" not in ph
+    ph, (w, h) = item["data"], event_photo_size(*item["size"])
+    own = "credit" not in ph
     return {"alt": ph["alt_en"], "year": ph["year"], "own": own, "stem": f"static/photos/{slug}", "car": car,
-            **_sources(f"static/photos/{slug}", PHOTO_WIDTHS[0] // 2), **_credit(ph),
+            **_sources(f"static/photos/{slug}", round(PHOTO_WIDTHS[0] * h / w)), **_credit(ph),
             # A link preview has no room for the credit a licence asks for, so only the
             # site's own photos are ever shared that way.
             "share": f"static/photos/{slug}-share.jpg" if own else None}
@@ -201,10 +236,11 @@ def write_car_photo(item: dict, data_dir: Path, out_dir: Path) -> None:
         _write_share(img, out_dir / info["share"], icc)
 
 
-def write_photo(ev: dict, data_dir: Path, out_dir: Path) -> None:
-    info = photo_info(ev)
-    img = _open_photo(data_dir / PHOTOS_DIR / f"{ev['slug']}.jpg")
+def write_photo(slug: str, item: dict, out_dir: Path) -> None:
+    info = photo_info(slug, item)
+    img = _open_photo(item["src"])
     icc = img.info.get("icc_profile")
-    _write_widths(_crop(img, 2, 1), out_dir, info["stem"], icc)
+    shown = img if event_photo_size(*img.size) == img.size else _crop(img, 2, 1)
+    _write_widths(shown, out_dir, info["stem"], icc)
     if info["share"]:
         _write_share(img, out_dir / info["share"], icc)

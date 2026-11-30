@@ -165,6 +165,19 @@ class PhotoValidationTests(unittest.TestCase):
         self.assertEqual(photos.photo_metadata(p), [])
 
 
+class EventPhotoShapeTests(unittest.TestCase):
+    """2:1 is aimed for; 16:9 to 16:7 is left alone, anything else cropped to 2:1 (spec 4.10)."""
+
+    def test_the_shape_each_photo_is_shown_at(self):
+        for size, shown in (((1600, 900), (1600, 900)),    # 16:9, the squarest kept
+                            ((1600, 700), (1600, 700)),    # 16:7, the widest kept
+                            ((1960, 1000), (1960, 1000)),
+                            ((1600, 901), (1600, 800)),    # just squarer than 16:9
+                            ((1601, 700), (1400, 700)),    # just wider than 16:7
+                            ((3264, 2214), (3264, 1632))):  # the Coppa di Tokyo Bandini, unchanged
+            self.assertEqual(photos.event_photo_size(*size), shown, size)
+
+
 class PhotoOutputTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -176,15 +189,21 @@ class PhotoOutputTests(unittest.TestCase):
         write_event(cls.data, "commons", name_en="Commons Meet", extra=CC_PHOTO)
         write_photo(cls.data, "commons", size=(2000, 1500))
         write_event(cls.data, "bare", name_en="Bare Meet")
+        write_event(cls.data, "wide", name_en="Wide Meet", extra=OWN_PHOTO)
+        write_photo(cls.data, "wide", size=(3000, 1000))
         build.build(cls.data, cls.out)
 
 
     def page(self, rel: str) -> str:
         return (self.out / rel).read_text(encoding="utf-8")
 
-    def test_each_photo_is_written_at_three_widths_in_both_formats_in_two_to_one(self):
-        for slug in ("own", "commons"):
+    def test_a_photo_outside_16_9_to_16_7_is_written_at_three_widths_in_both_formats_in_two_to_one(self):
+        for slug in ("commons", "wide"):
             assert_files(self, self.out / "static/photos", slug, {720: 360, 1080: 540, 1440: 720})
+
+    def test_a_photo_within_16_9_to_16_7_keeps_its_shape(self):
+        # "own" is 1600x900, exactly 16:9 (owner, 2026-11-30).
+        assert_files(self, self.out / "static/photos", "own", {720: 405, 1080: 608, 1440: 810})
 
     def test_no_camera_data_reaches_the_site(self):
         # GPS lives in EXIF, so no EXIF at all means no location either.
@@ -201,7 +220,7 @@ class PhotoOutputTests(unittest.TestCase):
     def test_the_image_has_size_alt_and_three_widths_in_both_formats(self):
         for rel in ("events/own/index.html", "events/own/2026/index.html"):
             html = self.page(rel)
-            assert_picture(self, html, "static/photos/own", 360)
+            assert_picture(self, html, "static/photos/own", 405)
             self.assertIn('alt="A red coupe on the start line"', re.search(r"<img [^>]+>", html).group(0))
 
     def test_an_own_photo_names_its_edition_and_no_one(self):
@@ -603,6 +622,81 @@ class EventPhotoCarTests(unittest.TestCase):
                          '（2024年開催時）、撮影：<a href="https://commons.wikimedia.org/wiki/File:Test.jpg" lang="en">'
                          'Test Author</a>、<a href="https://creativecommons.org/licenses/by-sa/4.0/" lang="en">'
                          'CC BY-SA 4.0</a>')
+
+
+class EventPhotoFromCarPhotoTests(unittest.TestCase):
+    """An event photo can be a make page's own photo, named by car_photo: one file, one description (spec 4.10)."""
+    ENTRY = {**CAR_PHOTO, "car_year": 1970, "event": "meet-b", "year": 2026, "edition": "2026"}
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = temp_dir(cls)
+        cls.data, cls.out = cls.tmp / "data", cls.tmp / "site"
+        write_car_site(cls.data, {"Nissan": [cls.ENTRY]})
+        write_event(cls.data, "meet-b", name_en="Meet B", extra="photo:\n  car_photo: datsun-meet-b\n")
+        build.build(cls.data, cls.out)
+
+    def page(self, rel: str) -> str:
+        return (self.out / rel).read_text(encoding="utf-8")
+
+    def caption(self, rel: str) -> str:
+        return " ".join(re.search(r"(?s)<figcaption>(.*?)</figcaption>", self.page(rel)).group(1).split())
+
+    def test_the_caption_names_the_car_and_links_its_make_page_with_no_credit(self):
+        self.assertEqual(self.caption("events/meet-b/index.html"),
+                         'Photo: 1970 <a href="../../cars/nissan/">Datsun Car</a> at the 2026 event')
+        self.assertEqual(self.caption("events/meet-b/2026/index.html"),
+                         'Photo: 1970 <a href="../../../cars/nissan/">Datsun Car</a> at the 2026 event')
+
+    def test_the_hero_takes_the_car_photos_alt_text_and_is_cropped_like_any_event_photo(self):
+        # 1500x1000 is squarer than 16:9, so the event's copy is cropped to 2:1.
+        html = self.page("events/meet-b/index.html")
+        assert_picture(self, html, "static/photos/meet-b", 360)
+        self.assertIn('alt="A white Datsun Car coupe"', re.search(r"<img [^>]+>", html).group(0))
+        assert_files(self, self.out / "static/photos", "meet-b", {720: 360, 1080: 540, 1440: 720})
+
+    def test_it_is_the_events_share_image(self):
+        meta = HeadParser(self.page("events/meet-b/index.html")).meta
+        self.assertTrue(meta["og:image"].startswith(f"{settings.SITE_URL}/static/photos/meet-b-share.jpg?v="))
+        with Image.open(self.out / "static/photos/meet-b-share.jpg") as img:
+            self.assertEqual(img.size, settings.SHARE_SIZE)
+
+
+class EventPhotoFromCarPhotoValidationTests(unittest.TestCase):
+    ENTRY = EventPhotoFromCarPhotoTests.ENTRY
+
+    def errors(self, photo: str, entry=None, event_file=False) -> str:
+        tmp = temp_dir(self)
+        write_car_site(tmp / "data", {"Nissan": [entry or self.ENTRY]})
+        write_event(tmp / "data", "meet-b", name_en="Meet B", extra=photo)
+        if event_file:
+            write_photo(tmp / "data", "meet-b")
+        return errors_for(tmp / "data", tmp / "site")
+
+    def test_a_car_photo_no_entry_names_is_refused(self):
+        msg = self.errors("photo:\n  car_photo: datsun-meet-z\n")
+        self.assertIn("events/meet-b.yml", msg)
+        self.assertIn("datsun-meet-z", msg)
+
+    def test_a_car_photo_from_another_event_is_refused(self):
+        msg = self.errors("photo:\n  car_photo: datsun-meet-b\n",
+                          entry={**CAR_PHOTO, "car_year": 1970, "event": "meet-d", "year": 2026})
+        self.assertIn("events/meet-b.yml", msg)
+        self.assertIn("meet-d", msg)
+
+    def test_a_car_photo_with_no_event_is_refused(self):
+        msg = self.errors("photo:\n  car_photo: datsun-meet-b\n", entry=CAR_PHOTO)
+        self.assertIn("events/meet-b.yml", msg)
+
+    def test_car_photo_stands_alone(self):
+        # Alt text, year and credit come from car_photos.yml, so they are never written twice.
+        msg = self.errors("photo:\n  car_photo: datsun-meet-b\n  alt_en: A white Datsun Car coupe\n")
+        self.assertIn("events/meet-b.yml", msg)
+        self.assertIn("alt_en", msg)
+
+    def test_a_second_picture_beside_it_is_refused(self):
+        msg = self.errors("photo:\n  car_photo: datsun-meet-b\n", event_file=True)
+        self.assertIn("photos/meet-b.jpg", msg)
 
 
 class PhotoSightingTests(unittest.TestCase):

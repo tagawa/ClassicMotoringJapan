@@ -32,7 +32,7 @@ from languages import (CARS_DESCRIPTION_JA, FILTERS, LANGUAGE_NAMES, LANGUAGES, 
 from machine_files import build_api, build_api_catalog, build_ard_catalog, build_llms_txt
 from maps import MAP_HEIGHT, MAP_WIDTH, japan_path, venue_pin
 from page_meta import build_breadcrumbs, build_website_jsonld, edition_description, event_description
-from photos import car_photo_info, edition_cars, photo_car, photo_info, write_car_photo, write_photo
+from photos import car_photo_info, edition_cars, event_photos, photo_car, photo_info, write_car_photo, write_photo
 from rows import make_rows, month_groups
 from settings import (ABOUT_DESCRIPTION, ARD_PATH, ARD_PREDECESSOR_PATH, CONTENT_SIGNAL, CONTENT_USAGE,
                       FEED_FILE, INDEXNOW_KEY, ISSUES_URL, JA_LEDE, PREFECTURES_JA, ROOT,
@@ -81,7 +81,8 @@ def build(data_dir: Path, out_dir: Path,
     make_pages = {member: page["path"] for page in car_groups for member in page["members"]}
     car_photos = load_car_photos(data_dir, groups, events, editions, {page["name"] for page in car_groups})
     photographed = edition_cars(car_photos, make_pages)
-    og, cards, errors = plan_cards(events, rows)
+    heroes = event_photos(events, car_photos, data_dir)
+    og, cards, errors = plan_cards(events, rows, heroes)
     if errors:
         raise BuildError(errors)
     for page in car_groups:
@@ -90,6 +91,10 @@ def build(data_dir: Path, out_dir: Path,
             info = car_photo_info(item, rows, events)
             if info["share"]:
                 og[page["path"]] = {"url": f"{SITE_URL}/{info['share']}", "alt": info["alt"]}
+
+    def hero(slug: str) -> dict | None:
+        item = heroes.get(slug)
+        return photo_info(slug, item, photo_car(item["data"], car_photos, make_pages)) if item else None
 
     def make_env(lang: str) -> Environment:
         # One environment per language: the same filter names, bound to that language's formatters.
@@ -118,9 +123,8 @@ def build(data_dir: Path, out_dir: Path,
     # by name with no link tag, so that one is copied to the site root instead.
     shutil.copytree(static_dir, out_dir / "static", ignore=shutil.ignore_patterns("favicon.ico"))
     shutil.copy2(static_dir / "favicon.ico", out_dir / "favicon.ico")
-    for ev in events.values():
-        if ev.get("photo"):
-            write_photo(ev, data_dir, out_dir)
+    for slug, item in heroes.items():
+        write_photo(slug, item, out_dir)
     for items in car_photos.values():
         for item in items:
             write_car_photo(item, data_dir, out_dir)
@@ -168,7 +172,7 @@ def build(data_dir: Path, out_dir: Path,
                 title=TEXT[lang]["event_title"](ev.get(f"name_{lang}") or ev["name_en"]),
                 description=event_description(ev) if lang == "en" else shown["description"],
                 ev=shown, rows=ev_rows, verified=verified, pin=venue_pin(ev),
-                photo=photo_info(ev, photo_car(ev, car_photos, make_pages)), og_image=og[slug],
+                photo=hero(ev["slug"]), og_image=og[slug],
                 # The Event blocks stay on the English page: one event, described once.
                 jsonld=[r["jsonld"] for r in ev_rows if lang == "en" and not r["has_page"] and r["jsonld"]]))
             sitemap.append((f"{SITE_URL}/{home}{path}", verified))
@@ -189,7 +193,7 @@ def build(data_dir: Path, out_dir: Path,
                 canonical=f"{SITE_URL}/{home}{r['path']}",
                 title=f"{r['full_name']}{TEXT[lang]['title_sep']}{r['parts_phrase']}",
                 description=edition_description(r) if lang == "en" else r["description"],
-                ev=ev, r=r, ed=ed, photo=photo_info(ev, photo_car(ev, car_photos, make_pages)), og_image=og[r["path"]], make_pages=make_pages,
+                ev=ev, r=r, ed=ed, photo=hero(ev["slug"]), og_image=og[r["path"]], make_pages=make_pages,
                 photographed=photographed.get((slug, r["id"]), []),
                 jsonld=[block for block in (event_block, crumbs) if block]))
             sitemap.append((f"{SITE_URL}/{home}{r['path']}", ed["last_verified"]))

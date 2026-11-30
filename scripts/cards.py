@@ -106,7 +106,7 @@ def draw_card(layout: dict, dots: list[tuple[float, float]], path: Path) -> None
     img.reduce(CARD_SCALE).save(path, "PNG")
 
 
-def plan_cards(events: dict, rows: list[dict]) -> tuple[dict, list, list[str]]:
+def plan_cards(events: dict, rows: list[dict], photos: dict) -> tuple[dict, list, list[str]]:
     """The share image for every page, the cards to draw, and any name too long for one.
 
     Returns (og by page key, [(path, layout, dots)], errors). Page keys are "site", an event
@@ -134,7 +134,7 @@ def plan_cards(events: dict, rows: list[dict]) -> tuple[dict, list, list[str]]:
          [("Japanese and imported", "muted"), ("Dates, access and admission", "muted")],
          pins(*(venue_pin(ev) for _, ev in sorted(events.items()))), "SITE_NAME")
     for slug, ev in sorted(events.items()):
-        photo = photo_info(ev)
+        photo = photo_info(slug, photos.get(slug))
         shared = {"url": f"{SITE_URL}/{photo['share']}", "alt": photo["alt"]} if photo and photo["share"] else None
         if shared:
             og[slug] = shared

@@ -12,7 +12,7 @@ from formatting import LINK_RE, prose_blocks, prose_text
 from maps import COURSE_VIEWBOX, course_steps
 from page_meta import event_description
 from photos import (CAR_PHOTOS_DIR, PHOTOS_DIR, PHOTO_LICENSES, PHOTO_MIN_WIDTH, _open_photo, car_photo_problem,
-                    photo_metadata)
+                    event_photo_size, photo_metadata)
 from settings import COUNTRIES, PAGE_MIN_EDITIONS, PREFECTURES_JA, SHARE_SIZE
 
 STATUSES = {"confirmed", "tentative", "cancelled"}
@@ -31,6 +31,8 @@ YOUTUBE_ID_RE = re.compile(r"^[A-Za-z0-9_-]{11}$")
 PHOTO_REQUIRED = {"alt_en": "str", "year": "int"}
 # Someone else's photo: all three, or none for the site's own.
 PHOTO_CREDIT = {"credit": "str", "license": "license", "source_url": "url"}
+# Or a make page's photo, named alone: its alt text, year and credit come from car_photos.yml.
+PHOTO_FROM_CAR = {"car_photo": "str"}
 # A make page's photo (spec 4.12).
 CAR_PHOTO_REQUIRED = {"file": "str", "make": "str", "model": "str", "alt_en": "str"}
 CAR_PHOTO_OPTIONAL = {"car_year": "int", "event": "str", "year": "int", "edition": "str", **PHOTO_CREDIT}
@@ -292,7 +294,9 @@ def _check_value(kind: str, v, where: str, errors: list[str]) -> None:
             errors.append(f"{where}: must be one of {sorted(PHOTO_LICENSES)}, the licences that allow "
                           f"cropping and ask only for a credit, got {v!r}")
     elif kind == "photo":
-        if _check_fields(v, PHOTO_REQUIRED, PHOTO_CREDIT, where, errors):
+        if isinstance(v, dict) and "car_photo" in v:
+            _check_fields(v, PHOTO_FROM_CAR, {}, where, errors)
+        elif _check_fields(v, PHOTO_REQUIRED, PHOTO_CREDIT, where, errors):
             given = [k for k in PHOTO_CREDIT if k in v]
             if 0 < len(given) < len(PHOTO_CREDIT):
                 errors.append(f"{where}: give credit, license and source_url together for someone "
@@ -599,6 +603,9 @@ def load_and_validate(data_dir: Path) -> tuple[dict, list]:
         elif path.stem in events and "photo" not in events[path.stem]:
             # Otherwise a photo could go live with no alt text and no credit.
             errors.append(f"{rel} has no photo field in events/{path.stem}.yml")
+        elif path.stem in events and "car_photo" in (events[path.stem].get("photo") or {}):
+            errors.append(f"{rel}: events/{path.stem}.yml takes its photo from car_photo, so this picture "
+                          f"would never be shown; delete it")
 
     if errors:
         raise ValidationError(errors)
@@ -627,7 +634,8 @@ def _read_photo(src: Path, data_dir: Path, rel: str, errors: list[str]) -> tuple
 
 
 def _check_photo(ev: dict, data_dir: Path, rel: str, errors: list[str]) -> None:
-    if not isinstance(ev.get("photo"), dict):
+    # A car_photo's file is checked with car_photos.yml, and any make-page photo is big enough.
+    if not isinstance(ev.get("photo"), dict) or "car_photo" in ev["photo"]:
         return
     src = data_dir / PHOTOS_DIR / f"{ev['slug']}.jpg"
     size = _read_photo(src, data_dir, rel, errors)
@@ -635,11 +643,12 @@ def _check_photo(ev: dict, data_dir: Path, rel: str, errors: list[str]) -> None:
         return
     w, h = size
     src_rel = src.relative_to(data_dir).as_posix()
-    # The hero is cropped to 2:1 and the share image to 1200x630, so both have to fit.
-    need_h = max(PHOTO_MIN_WIDTH // 2, SHARE_SIZE[1])
-    if w < PHOTO_MIN_WIDTH or h < need_h:
-        errors.append(f"{src_rel}: {w}x{h} is too small. It needs at least {PHOTO_MIN_WIDTH} wide and "
-                      f"{need_h} high, so the page stays sharp on a high-density screen")
+    # The hero may be cropped (spec 4.10) and the share image is 1200x630, so both have to fit.
+    shown_w, _ = event_photo_size(w, h)
+    if shown_w < PHOTO_MIN_WIDTH or h < SHARE_SIZE[1]:
+        cropped = f", {shown_w} wide once cropped to 2:1," if shown_w != w else ""
+        errors.append(f"{src_rel}: {w}x{h}{cropped} is too small. It needs at least {PHOTO_MIN_WIDTH} wide "
+                      f"and {SHARE_SIZE[1]} high, so the page stays sharp on a high-density screen")
 
 
 def load_car_photos(data_dir: Path, groups: dict[str, list[str]], events: dict, editions: list,
@@ -702,6 +711,19 @@ def load_car_photos(data_dir: Path, groups: dict[str, list[str]], events: dict, 
                 errors.append(f"{src.relative_to(data_dir).as_posix()}: {problem}")
             elif size:
                 found.setdefault(key, []).append({"data": ph, "size": size})
+    entries = {ph.get("file"): ph for items in listed.values() if isinstance(items, list)
+               for ph in items if isinstance(ph, dict)}
+    for slug, ev in sorted(events.items()):
+        photo = ev.get("photo")
+        file = photo.get("car_photo") if isinstance(photo, dict) else None
+        if file is None:
+            continue
+        at, ph = f"events/{slug}.yml: photo: car_photo", entries.get(file)
+        if ph is None:
+            errors.append(f"{at}: {file!r} is not a file named in car_photos.yml")
+        elif ph.get("event") != slug or "year" not in ph:
+            errors.append(f"{at}: {file} must be a photo taken at this event, but its entry in car_photos.yml "
+                          f"gives event {ph.get('event')!r}. Give it event: {slug} and the year it was taken")
     folder = data_dir / CAR_PHOTOS_DIR
     for p in sorted(folder.glob("*")) if folder.is_dir() else []:
         if p.name.startswith("."):
