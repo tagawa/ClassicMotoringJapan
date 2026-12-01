@@ -32,7 +32,8 @@ from languages import (CARS_DESCRIPTION_JA, FILTERS, LANGUAGE_NAMES, LANGUAGES, 
 from machine_files import build_api, build_api_catalog, build_ard_catalog, build_llms_txt
 from maps import MAP_HEIGHT, MAP_WIDTH, japan_path, venue_pin
 from page_meta import build_breadcrumbs, build_website_jsonld, edition_description, event_description
-from photos import car_photo_info, edition_cars, event_photos, photo_car, photo_info, write_car_photo, write_photo
+from photos import (car_grid_info, car_photo_info, edition_cars, event_photos, photo_car, photo_info,
+                    write_car_grid_photo, write_car_photo, write_photo)
 from rows import make_rows, month_groups
 from settings import (ABOUT_DESCRIPTION, ARD_PATH, ARD_PREDECESSOR_PATH, CONTENT_SIGNAL, CONTENT_USAGE,
                       FEED_FILE, HOME_LEDE, INDEXNOW_KEY, ISSUES_URL, JA_HOME_LEDE, JA_LEDE, PREFECTURES_JA, ROOT,
@@ -86,7 +87,7 @@ def build(data_dir: Path, out_dir: Path,
     if errors:
         raise BuildError(errors)
     for page in car_groups:
-        # One photo per group for now (spec 4.12); someone else's is never shared (8.3).
+        # The first photo is the page's (spec 4.12); someone else's is never shared (8.3).
         for item in car_photos.get(page["name"], [])[:1]:
             info = car_photo_info(item, rows, events)
             if info["share"]:
@@ -126,8 +127,9 @@ def build(data_dir: Path, out_dir: Path,
     for slug, item in heroes.items():
         write_photo(slug, item, out_dir)
     for items in car_photos.values():
-        for item in items:
-            write_car_photo(item, data_dir, out_dir)
+        write_car_photo(items[0], data_dir, out_dir)
+        for item in items[1:]:
+            write_car_grid_photo(item, data_dir, out_dir)
     for rel, layout, dots in cards:
         draw_card(layout, dots, out_dir / rel)
     for image in og.values():
@@ -215,7 +217,8 @@ def build(data_dir: Path, out_dir: Path,
         if errors := unlisted_photo_events(with_photos, car_photos):
             raise BuildError(errors)
         pages = [{**page, **group_text(page, lang),
-                  "photo": next((car_photo_info(item, lang_rows, events) for item in car_photos.get(page["name"], [])), None)}
+                  "photo": next((car_photo_info(item, lang_rows, events) for item in car_photos.get(page["name"], [])), None),
+                  "photos": [car_grid_info(item, lang_rows, events) for item in car_photos.get(page["name"], [])[1:]]}
                  for page in with_photos]
         make_lines = make_index(rows, makes, groups, pages)
         root = "../" * (1 + home.count("/"))

@@ -137,6 +137,14 @@ class TextTests(unittest.TestCase):
         for key in languages.TEXT["en"]:
             self.assertFalse(hasattr(dict, key), key)
 
+    def test_no_text_says_a_photo_was_edited(self):
+        # No caption says a photo was cropped, resized or blurred, in either language (owner,
+        # 2026-11-27, spec 4.10). A design for change 2 brought "edited" and 加工あり back.
+        for lang in languages.LANGUAGES:
+            for key, value in languages.TEXT[lang].items():
+                text = str(value) if not callable(value) else ""
+                self.assertNotRegex(text.lower(), "edited|加工", f"{lang}: {key}")
+
     def test_the_japanese_text_has_no_unmarked_latin(self):
         self.assertEqual(unmarked_latin("Map"), ["Map"])
         for key, value in languages.TEXT["ja"].items():

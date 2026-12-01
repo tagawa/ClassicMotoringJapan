@@ -364,9 +364,17 @@ class CarPhotoValidationTests(unittest.TestCase):
         self.assertIn("car_photos.yml: Nissan", msg)
         self.assertIn("Lotus", msg)
 
-    def test_a_second_photo_waits_for_change_2(self):
-        msg = self.errors({"Nissan": [CAR_PHOTO, {**CAR_PHOTO, "file": "two"}]}, files=("datsun-meet-b", "two"))
-        self.assertIn("one photo per group until Photos change 2 ships", msg)
+    def test_five_photos_give_the_page_photo_and_four_under_photos(self):
+        files = [f"datsun-{n}" for n in range(1, 6)]
+        self.accepts({"Nissan": [{**CAR_PHOTO, "file": f} for f in files]}, files=files)
+        html = (self.out / "cars/nissan/index.html").read_text(encoding="utf-8")
+        self.assertEqual(html.count('<figure class="hero">'), 1)
+        self.assertEqual(html.count('<figure class="photo">'), 4)
+
+    def test_a_sixth_photo_is_refused(self):
+        files = [f"datsun-{n}" for n in range(1, 7)]
+        msg = self.errors({"Nissan": [{**CAR_PHOTO, "file": f} for f in files]}, files=files)
+        self.assertIn("car_photos.yml: Nissan: 5 photos at most, the page's photo and 4 under Photos", msg)
 
     def test_an_unknown_field_is_refused(self):
         self.assertIn("unknown field 'colour'", self.errors({"Nissan": [{**CAR_PHOTO, "colour": "White"}]}))
@@ -546,6 +554,12 @@ class CarPhotoPageTests(unittest.TestCase):
             with Image.open(p) as im:
                 self.assertEqual(dict(im.getexif()), {}, p.name)
                 self.assertEqual(im.info.get("icc_profile"), b"profile bytes", p.name)
+
+    def test_one_photo_has_no_photos_section(self):
+        html = self.page("cars/nissan/index.html")
+        self.assertNotIn('id="photos"', html)
+        self.assertNotIn('class="photos"', html)
+        self.assertNotIn("-grid-", html)
 
     def test_the_caption_links_the_edition(self):
         self.assertEqual(self.caption(), 'Photo: 1970 Datsun Car at <a href="../../events/meet-b/2026/">Meet B 2026</a>')
@@ -828,6 +842,107 @@ class CarPhotoCaptionTests(unittest.TestCase):
         save_jpeg(tmp / "photos" / "cars" / "dirty.jpg", meta=("xmp",))
         self.assertEqual(photos.photos_with_metadata(tmp),
                          ["photos/cars/dirty.jpg carries XMP: run it through tools/photo.py"])
+
+
+GRID_SIZES = 'sizes="(min-width: 720px) 332px, (min-width: 632px) calc((100vw - 56px) / 2), calc(100vw - 32px)"'
+CREDITED = {"credit": "Test Author", "license": "CC BY-SA 4.0",
+            "source_url": "https://commons.wikimedia.org/wiki/File:Test.jpg"}
+# The page's photo, then two under "Photos": one of the owner's taken at an edition with a page,
+# and someone else's, 4:3 and 2:1 so the 3:2 crop is seen from both sides (spec 4.12).
+GRID_ENTRIES = [CAR_PHOTO,
+                {**CAR_PHOTO, "file": "datsun-two", "car_year": 1970, "event": "meet-b", "year": 2026,
+                 "edition": "2026", "alt_en": "A blue Datsun Car at Meet B"},
+                {**CAR_PHOTO, "file": "datsun-three", "alt_en": "A grey Datsun Car parked", **CREDITED}]
+
+
+def write_grid_site(data: Path) -> None:
+    write_car_site(data, {"Nissan": GRID_ENTRIES}, files=("datsun-meet-b",), icc=b"profile bytes")
+    save_jpeg(data / "photos/cars/datsun-two.jpg", (1600, 1200), icc=b"profile bytes")
+    save_jpeg(data / "photos/cars/datsun-three.jpg", (2000, 1000), icc=b"profile bytes")
+
+
+class CarPhotoGridTests(unittest.TestCase):
+    """A make page's photos after the first, under "Photos" (spec 4.12)."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = temp_dir(cls)
+        cls.data, cls.out = cls.tmp / "data", cls.tmp / "site"
+        write_grid_site(cls.data)
+        build.build(cls.data, cls.out)
+
+    def page(self, rel="cars/nissan/index.html") -> str:
+        return (self.out / rel).read_text(encoding="utf-8")
+
+    def figures(self, rel="cars/nissan/index.html") -> list[str]:
+        block = re.search(r'(?s)<div class="photos">(.*?)\n</div>', self.page(rel)).group(1)
+        return re.findall(r'(?s)<figure class="photo">(.*?)</figure>', block)
+
+    def captions(self, rel="cars/nissan/index.html") -> list[str]:
+        return [" ".join(re.search(r"(?s)<figcaption>(.*?)</figcaption>", f).group(1).split())
+                for f in self.figures(rel)]
+
+    def test_the_hero_is_the_first_photo(self):
+        hero = re.search(r'(?s)<figure class="hero">(.*?)</figure>', self.page()).group(1)
+        self.assertIn("datsun-meet-b-720.jpg", hero)
+
+    def test_the_rest_follow_in_file_order(self):
+        figures = self.figures()
+        self.assertEqual(len(figures), 2)
+        self.assertIn("datsun-two-grid-720.jpg", figures[0])
+        self.assertIn("datsun-three-grid-720.jpg", figures[1])
+
+    def test_the_section_sits_after_the_event_tables_and_before_the_folded_lists(self):
+        self.assertRegex(self.page(), r'(?s)id="undated-events".*?</div>\s*<h2 id="photos">Photos</h2>\s*'
+                                      r'<div class="photos">.*?</div>\s*<details class="all-cars">')
+
+    def test_each_photo_is_3_2_at_three_widths_lazy_loaded(self):
+        for figure, stem, alt in zip(self.figures(), ("datsun-two", "datsun-three"),
+                                     ("A blue Datsun Car at Meet B", "A grey Datsun Car parked")):
+            source = re.search(r"<source [^>]+>", figure).group(0)
+            img = re.search(r"<img [^>]+>", figure).group(0)
+            self.assertIn('type="image/webp"', source)
+            for tag, ext in ((source, "webp"), (img, "jpg")):
+                self.assertRegex(tag, 'srcset="' + ", ".join(
+                    rf"\.\./\.\./static/photos/cars/{stem}-grid-{w}\.{ext} {w}w" for w in (360, 720, 1080)) + '"')
+                self.assertIn(GRID_SIZES, tag)
+            self.assertIn(f'src="../../static/photos/cars/{stem}-grid-720.jpg"', img)
+            self.assertIn('width="720" height="480"', img)
+            self.assertIn('loading="lazy"', img)
+            self.assertIn(f'alt="{alt}"', img)
+
+    def test_captions_name_the_car_and_where_it_was_seen_without_photo(self):
+        self.assertEqual(self.captions(), [
+            '1970 Datsun Car at <a href="../../events/meet-b/2026/">Meet B 2026</a>',
+            'Datsun Car<span class="credit">Photo by <a href="https://commons.wikimedia.org/wiki/File:Test.jpg">'
+            'Test Author</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></span>'])
+
+    def test_the_japanese_page(self):
+        html = self.page("ja/cars/nissan/index.html")
+        self.assertIn('<h2 id="photos">写真</h2>', html)
+        self.assertEqual(self.captions("ja/cars/nissan/index.html"), [
+            '1970年式 <span lang="en">Datsun Car</span>（<a href="../../events/meet-b/2026/">テストイベント 2026年</a>開催時）',
+            '<span lang="en">Datsun Car</span><span class="credit">撮影：'
+            '<a href="https://commons.wikimedia.org/wiki/File:Test.jpg" lang="en">Test Author</a>、'
+            '<a href="https://creativecommons.org/licenses/by-sa/4.0/" lang="en">CC BY-SA 4.0</a></span>'])
+        for figure in self.figures("ja/cars/nissan/index.html"):
+            self.assertIn('lang="en"', re.search(r"<img [^>]+>", figure).group(0))
+
+    def test_grid_files_are_3_2_from_4_3_and_2_1_with_no_exif_and_the_profile_kept(self):
+        folder = self.out / "static/photos/cars"
+        for stem in ("datsun-two-grid", "datsun-three-grid"):
+            assert_files(self, folder, stem, {360: 240, 720: 480, 1080: 720})
+        for p in folder.glob("*-grid-*"):
+            with Image.open(p) as im:
+                self.assertEqual(dict(im.getexif()), {}, p.name)
+                self.assertEqual(im.info.get("icc_profile"), b"profile bytes", p.name)
+
+    def test_only_the_page_photo_gets_hero_files_and_only_the_others_get_grid_files(self):
+        names = {p.name for p in (self.out / "static/photos/cars").iterdir()}
+        self.assertEqual(names, {f"datsun-meet-b-{w}.{ext}" for w in (720, 1080, 1440) for ext in ("jpg", "webp")}
+                         | {"datsun-meet-b-share.jpg"}
+                         | {f"datsun-{n}-grid-{w}.{ext}" for n in ("two", "three") for w in (360, 720, 1080)
+                            for ext in ("jpg", "webp")})
 
 
 if __name__ == "__main__":

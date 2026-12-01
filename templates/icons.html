@@ -82,6 +82,19 @@
 {% endif %}
 {%- endmacro %}
 
+{# A make page's photos under "Photos" (spec 4.12): one per row on a phone, two from 632px,
+   where a pair is 332px each in the 688px column. #}
+{% set grid_sizes = "(min-width: 720px) 332px, (min-width: 632px) calc((100vw - 56px) / 2), calc(100vw - 32px)" %}
+{% macro grid_photo(photo, root, caption) -%}
+<figure class="photo">
+  <picture>
+    <source type="image/webp" srcset="{{ srcset(photo.webp_srcset, root) }}" sizes="{{ grid_sizes }}">
+    <img src="{{ root }}{{ photo.src }}" srcset="{{ srcset(photo.srcset, root) }}" sizes="{{ grid_sizes }}" width="{{ photo.width }}" height="{{ photo.height }}" loading="lazy" alt="{{ photo.alt }}"{{ mark_en }}>
+  </picture>
+  <figcaption>{{ caption }}{% if not photo.own %}<span class="credit">{{ t.photo_by_line }}<a href="{{ photo.source_url }}"{{ mark_en }}>{{ photo.credit }}</a>{{ t.sep }}<a href="{{ photo.license_url }}"{{ mark_en }}>{{ photo.license }}</a></span>{% endif %}</figcaption>
+</figure>
+{%- endmacro %}
+
 {# An event's photo on its event and edition pages. When the same picture is a make page's,
    the caption names the car and links that page (spec 4.10). #}
 {% macro event_hero(photo, root, home) -%}

@@ -13,12 +13,18 @@ PHOTOS_DIR = "photos"
 # and would otherwise take the 1440 (spec 4.10).
 PHOTO_WIDTHS = (720, 1080, 1440)
 PHOTO_MIN_WIDTH = PHOTO_WIDTHS[-1]
+# The width every img tag names, for a browser without srcset.
+IMG_WIDTH = 720
 PHOTO_QUALITY = 80
 # Make-page photos (spec 4.12) keep their own shape, between these two ratios; a wider one is
 # cropped to the widest, since a panorama shows a car as a strip.
 CAR_PHOTOS_DIR = "photos/cars"
 CAR_RATIO_MIN = (4, 3)
 CAR_RATIO_MAX = (2, 1)
+# A make page's photos after the first (spec 4.12): cropped to one shape so a row lines up, at
+# the widths one per row on a phone or two side by side need.
+GRID_RATIO = (3, 2)
+GRID_WIDTHS = (360, 720, 1080)
 # Event photos (spec 4.10) aim for 2:1, but one already between these two ratios keeps its
 # shape, for a picture a 2:1 crop would spoil (owner, 2026-11-30).
 EVENT_RATIO_MIN = (16, 9)
@@ -100,16 +106,17 @@ def _save_webp(img: Image.Image, path: Path, icc: bytes | None) -> None:
     img.save(path, "WEBP", quality=PHOTO_QUALITY, method=4, **extra)
 
 
-def _sources(stem: str, height: int) -> dict:
-    """The hero's files, relative to the site root: the JPEG img and the WebP source."""
-    return {"src": f"{stem}-{PHOTO_WIDTHS[0]}.jpg",
-            "srcset": [(f"{stem}-{w}.jpg", w) for w in PHOTO_WIDTHS],
-            "webp_srcset": [(f"{stem}-{w}.webp", w) for w in PHOTO_WIDTHS],
-            "width": PHOTO_WIDTHS[0], "height": height}
+def _sources(stem: str, height: int, widths: tuple[int, ...] = PHOTO_WIDTHS) -> dict:
+    """A photo's files, relative to the site root: the JPEG img and the WebP source."""
+    return {"src": f"{stem}-{IMG_WIDTH}.jpg",
+            "srcset": [(f"{stem}-{w}.jpg", w) for w in widths],
+            "webp_srcset": [(f"{stem}-{w}.webp", w) for w in widths],
+            "width": IMG_WIDTH, "height": height}
 
 
-def _write_widths(img: Image.Image, out_dir: Path, stem: str, icc: bytes | None) -> None:
-    for w in PHOTO_WIDTHS:
+def _write_widths(img: Image.Image, out_dir: Path, stem: str, icc: bytes | None,
+                  widths: tuple[int, ...] = PHOTO_WIDTHS) -> None:
+    for w in widths:
         sized = img.resize((w, round(w * img.height / img.width)), Image.LANCZOS)
         _save_jpeg(sized, out_dir / f"{stem}-{w}.jpg", icc)
         _save_webp(sized, out_dir / f"{stem}-{w}.webp", icc)
@@ -196,7 +203,7 @@ def photo_info(slug: str, item: dict | None, car: dict | None = None) -> dict | 
     ph, (w, h) = item["data"], event_photo_size(*item["size"])
     own = "credit" not in ph
     return {"alt": ph["alt_en"], "year": ph["year"], "own": own, "stem": f"static/photos/{slug}", "car": car,
-            **_sources(f"static/photos/{slug}", round(PHOTO_WIDTHS[0] * h / w)), **_credit(ph),
+            **_sources(f"static/photos/{slug}", round(IMG_WIDTH * h / w)), **_credit(ph),
             # A link preview has no room for the credit a licence asks for, so only the
             # site's own photos are ever shared that way.
             "share": f"static/photos/{slug}-share.jpg" if own else None}
@@ -229,10 +236,23 @@ def car_photo_info(item: dict, rows: list[dict], events: dict) -> dict:
     row = next((r for r in rows if r["slug"] == ph.get("event") and r["id"] == ph.get("edition")
                 and r["has_page"]), None)
     return {"alt": ph["alt_en"], "own": own, "stem": stem,
-            **_sources(stem, round(PHOTO_WIDTHS[0] * h / w)), **_credit(ph),
+            **_sources(stem, round(IMG_WIDTH * h / w)), **_credit(ph),
             "share": f"{stem}-share.jpg" if own else None,
             "car_year": ph.get("car_year"), "car": f"{ph['make']} {ph['model']}",
             "ev": events.get(ph.get("event")), "year": ph.get("year"), "row": row}
+
+
+def car_grid_info(item: dict, rows: list[dict], events: dict) -> dict:
+    """What a make page needs for a photo under "Photos": the caption of car_photo_info, the 3:2 files."""
+    info = car_photo_info(item, rows, events)
+    height = IMG_WIDTH * GRID_RATIO[1] // GRID_RATIO[0]
+    return {**info, **_sources(f"{info['stem']}-grid", height, GRID_WIDTHS), "share": None}
+
+
+def write_car_grid_photo(item: dict, data_dir: Path, out_dir: Path) -> None:
+    img = _open_photo(data_dir / CAR_PHOTOS_DIR / f"{item['data']['file']}.jpg")
+    _write_widths(_crop(img, *GRID_RATIO), out_dir, f"{car_photo_info(item, [], {})['stem']}-grid",
+                  img.info.get("icc_profile"), GRID_WIDTHS)
 
 
 def write_car_photo(item: dict, data_dir: Path, out_dir: Path) -> None:

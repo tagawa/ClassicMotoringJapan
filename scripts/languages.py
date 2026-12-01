@@ -57,9 +57,13 @@ TEXT = {
         # An event photo that is also a make page's (spec 4.10); car arrives as markup, a link.
         "photo_car_caption": lambda car, year: Markup("Photo: {} at the {} event").format(car, year),
         "photographed_heading": "Car photos from this event",
-        # A make page's photo (spec 4.12). car and where arrive as markup, the second a link or empty.
-        "car_photo_caption": lambda car, where: Markup("Photo: {}").format(car)
-                                                 + (Markup(" at {}").format(where) if where else ""),
+        # A make page's photos (spec 4.12): the car and where it was seen. car and where arrive as
+        # markup, the second a link or empty. The page's photo prefixes it with "Photo: ".
+        "car_seen": lambda car, where: Markup("{}").format(car) + (Markup(" at {}").format(where) if where else ""),
+        "photo_prefix": "Photo: ",
+        "photos_heading": "Photos",
+        # Under "Photos", someone else's photo is credited on a line of its own.
+        "photo_by_line": "Photo by ",
         "car_year": lambda year: f"{year} ",
         "photo_year": lambda year: f"{year}",
         "photo_by": ", by ",
@@ -180,8 +184,10 @@ TEXT = {
         "photo_caption": lambda year: f"写真：{year}年開催時",
         "photo_car_caption": lambda car, year: Markup("写真：{}（{}年開催時）").format(car, year),
         "photographed_heading": "この開催時に撮影された車の写真",
-        "car_photo_caption": lambda car, where: Markup("写真：{}").format(car)
-                                                 + (Markup("（{}開催時）").format(where) if where else ""),
+        "car_seen": lambda car, where: Markup("{}").format(car) + (Markup("（{}開催時）").format(where) if where else ""),
+        "photo_prefix": "写真：",
+        "photos_heading": "写真",
+        "photo_by_line": "撮影：",
         "car_year": lambda year: f"{year}年式 ",
         "photo_year": lambda year: f"{year}年",
         "photo_by": "、撮影：",

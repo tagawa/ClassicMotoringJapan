@@ -36,6 +36,9 @@ PHOTO_FROM_CAR = {"car_photo": "str"}
 # A make page's photo (spec 4.12).
 CAR_PHOTO_REQUIRED = {"file": "str", "make": "str", "model": "str", "alt_en": "str"}
 CAR_PHOTO_OPTIONAL = {"car_year": "int", "event": "str", "year": "int", "edition": "str", **PHOTO_CREDIT}
+# The page's photo and four under "Photos": each adds about 330px on a phone, and more would
+# bury the folded entry lists (spec 4.12).
+CAR_PHOTOS_MAX = 5
 
 URL_RE = re.compile(r"^https?://\S+$")
 
@@ -673,8 +676,9 @@ def load_car_photos(data_dir: Path, groups: dict[str, list[str]], events: dict, 
         if not isinstance(items, list) or not items:
             errors.append(f"{where}: must be a list of photos, each starting '- file:'")
             continue
-        if len(items) > 1:
-            errors.append(f"{where}: one photo per group until Photos change 2 ships")
+        if len(items) > CAR_PHOTOS_MAX:
+            errors.append(f"{where}: {CAR_PHOTOS_MAX} photos at most, the page's photo "
+                          f"and {CAR_PHOTOS_MAX - 1} under Photos")
             continue
         for i, ph in enumerate(items, 1):
             at = f"{where}: photo {i}"

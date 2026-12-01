@@ -257,6 +257,15 @@ summary { cursor: pointer; font-weight: 600; }
 .hero picture { display: block; }
 .hero img { display: block; width: 100%; height: auto; border-radius: 8px; }
 .hero figcaption { margin-top: 8px; color: #5C5C5C; }
+/* A make page's other photos (spec 4.12): one per row on a phone, two where both fit at 288px,
+   from a 632px viewport. A lone last photo keeps its pair's width rather than filling the row. */
+.photos { display: flex; flex-wrap: wrap; margin-left: -24px; }
+.photos > .photo { flex: 1 1 288px; margin: 0 0 24px 24px; }
+@media (min-width: 632px) { .photos > .photo { max-width: calc(50% - 24px); } }
+.photo picture { display: block; }
+.photo img { display: block; width: 100%; height: auto; border-radius: 8px; }
+.photo figcaption { margin-top: 8px; }
+.photo .credit { display: block; color: #5C5C5C; }
 
 /* A 16:9 box held by padding, since the old browsers the site supports lack aspect-ratio.
    Vertical padding percentages are of the width, which is what makes the trick work. */
@@ -341,6 +350,7 @@ summary { cursor: pointer; font-weight: 600; }
   .ja { color: #A8A8A8; }
   .breadcrumbs { color: #A8A8A8; }
   .hero figcaption { color: #A8A8A8; }
+  .photo .credit { color: #A8A8A8; }
   a { color: #D0636A; }
   a:focus-visible, summary:focus-visible, .table-wrap:focus-visible { outline-color: #D0636A; }
   .month h3 { border-bottom-color: #EBEBEB; }

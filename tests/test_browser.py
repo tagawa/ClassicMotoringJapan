@@ -666,5 +666,77 @@ class HeroFileChoiceTest(unittest.TestCase):
                 self.assertEqual(self.chosen(width, scale), name)
 
 
+@unittest.skipIf(sync_playwright is None, "playwright not installed")
+class MakePagePhotosTest(unittest.TestCase):
+    """Spec 4.12: a make page's photos under "Photos", one per row on a phone, two from 632px."""
+
+    @classmethod
+    def setUpClass(cls):
+        from test_photos import write_grid_site
+        cls.tmp = temp_dir(cls)
+        write_grid_site(cls.tmp / "data")
+        build.build(cls.tmp / "data", cls.tmp / "site")
+        cls.url = (cls.tmp / "site" / "cars" / "nissan" / "index.html").as_uri()
+        try:
+            cls.pw = sync_playwright().start()
+            cls.browser = cls.pw.chromium.launch()
+        except Exception as e:
+            raise unittest.SkipTest(f"chromium unavailable: {e}")
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.browser.close()
+        cls.pw.stop()
+
+    def open(self, width: int, scale: int = 1):
+        # A fresh context each time, so no file is already in the cache to sway the choice.
+        ctx = self.browser.new_context(viewport={"width": width, "height": 844}, device_scale_factor=scale)
+        self.addCleanup(ctx.close)
+        page = ctx.new_page()
+        page.goto(self.url)
+        return page
+
+    def boxes(self, width: int) -> list[tuple[int, int, int]]:
+        """Each figure's left, top and width under "Photos"."""
+        page = self.open(width)
+        # The fixture has two there; a copy of the first makes a lone last one on a desktop.
+        page.evaluate("() => { var f = document.querySelector('.photos .photo');"
+                      " f.parentNode.appendChild(f.cloneNode(true)); }")
+        return [tuple(round(v) for v in b) for b in page.eval_on_selector_all(
+            ".photos .photo", "fs => fs.map(f => { var r = f.getBoundingClientRect(); return [r.left, r.top, r.width]; })")]
+
+    def test_one_per_row_on_a_phone(self):
+        boxes = self.boxes(390)
+        self.assertEqual(len(boxes), 3)
+        self.assertEqual({w for _, _, w in boxes}, {358})
+        self.assertEqual(len({top for _, top, _ in boxes}), 3)
+
+    def test_two_per_row_on_a_desktop_and_a_lone_last_photo_keeps_their_width(self):
+        (l1, t1, w1), (l2, t2, w2), (l3, t3, w3) = self.boxes(1280)
+        self.assertEqual((w1, w2, w3), (332, 332, 332))
+        self.assertEqual(t1, t2)
+        self.assertGreater(t3, t1)
+        self.assertEqual(l3, l1)
+
+    def test_no_sideways_scroll_at_320px(self):
+        page = self.open(320)
+        self.assertLessEqual(*page.evaluate(
+            "() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]"))
+
+    def chosen(self, width: int, scale: int) -> str:
+        page = self.open(width, scale)
+        img = page.locator(".photos img").first
+        img.scroll_into_view_if_needed()
+        page.wait_for_function("(() => { var i = document.querySelector('.photos img');"
+                               " return i.complete && i.currentSrc; })()")
+        return img.evaluate("img => img.currentSrc").rsplit("/", 1)[1]
+
+    def test_each_screen_gets_the_smallest_webp_wide_enough(self):
+        for width, scale, name in ((390, 3, "datsun-two-grid-1080.webp"), (390, 2, "datsun-two-grid-720.webp"),
+                                   (1280, 2, "datsun-two-grid-720.webp"), (1280, 1, "datsun-two-grid-360.webp")):
+            with self.subTest(width=width, scale=scale):
+                self.assertEqual(self.chosen(width, scale), name)
+
+
 if __name__ == "__main__":
     unittest.main()
