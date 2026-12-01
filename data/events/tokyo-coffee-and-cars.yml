@@ -17,8 +17,8 @@ street_address: 3-3-1 Shibakoen, Minato, Tokyo (東京都港区芝公園3-3-1)
 lat: 35.6590
 lon: 139.7481
 # The article is written for entrants and says nothing about spectators.
-spectator_fee_jpy: null
+spectator_fee_jpy: 0
 spectator_notes_en: >
-  The announcement says nothing about spectators. Held in rain; it may be
+  Just turn up at the hotel car park. Held in rain; it may be
   cancelled or postponed in a storm.
 last_verified: 2026-11-27

@@ -96,10 +96,11 @@ class JapanesePageTests(unittest.TestCase):
         self.assertIn("<title>日本のクラシックカーイベント | Classic Motoring Japan</title>", self.html)
         # Break points for word-break: keep-all, or the heading splits mid-word on a phone.
         self.assertIn("<h1>日本の<wbr>クラシックカー<wbr>イベント</h1>", self.html)
-        lede = settings.JA_LEDE
-        self.assertNotIn("英語", lede)
-        self.assertIn(f'<p class="lede">{lede}</p>', self.html)
-        self.assertIn(f'<meta name="description" content="{lede}">', self.html)
+        self.assertNotIn("英語", settings.JA_LEDE)
+        # The heading already says 日本のクラシックカーイベント; the snippet cannot rely on it.
+        self.assertIn(f'<p class="lede">{settings.JA_HOME_LEDE}</p>', self.html)
+        self.assertIn(f'<meta name="description" content="{settings.JA_LEDE}">', self.html)
+        self.assertNotEqual(settings.JA_HOME_LEDE, settings.JA_LEDE)
 
     def test_a_japanese_name_is_shown_and_a_latin_one_is_marked_english(self):
         self.assertIn('<a href="events/meet/">テストイベント</a>', self.row("2026-10-18"))

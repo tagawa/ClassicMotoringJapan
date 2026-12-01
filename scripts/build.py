@@ -35,7 +35,7 @@ from page_meta import build_breadcrumbs, build_website_jsonld, edition_descripti
 from photos import car_photo_info, edition_cars, event_photos, photo_car, photo_info, write_car_photo, write_photo
 from rows import make_rows, month_groups
 from settings import (ABOUT_DESCRIPTION, ARD_PATH, ARD_PREDECESSOR_PATH, CONTENT_SIGNAL, CONTENT_USAGE,
-                      FEED_FILE, INDEXNOW_KEY, ISSUES_URL, JA_LEDE, PREFECTURES_JA, ROOT,
+                      FEED_FILE, HOME_LEDE, INDEXNOW_KEY, ISSUES_URL, JA_HOME_LEDE, JA_LEDE, PREFECTURES_JA, ROOT,
                       SHARE_SIZE, SITE_LEDE, SITE_NAME, SITE_URL, YOUTUBE_CHANNEL_URL)
 from validate import BuildError, load_and_validate, load_car_photos, load_make_groups, load_makes
 
@@ -150,6 +150,7 @@ def build(data_dir: Path, out_dir: Path,
         write(f"{home}index.html", envs[lang].get_template("home.html").render(
             **common, **pair("", lang, root), root=root, home="", canonical=f"{SITE_URL}/{home}",
             title=f"{TEXT[lang]['home_title']} | {SITE_NAME}", description=SITE_LEDE if lang == "en" else JA_LEDE,
+            lede=HOME_LEDE if lang == "en" else JA_HOME_LEDE,
             og_image=og["site"], months=months_text(month_groups(local_rows(rows, lang)), lang),
             years=years_text(year_chart(rows), rows, lang), latest=latest,
             # The WebSite block describes the whole site, once.

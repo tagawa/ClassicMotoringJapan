@@ -727,7 +727,7 @@ class SiteCopyTests(unittest.TestCase):
     def test_the_lede_stands_alone_as_a_description(self):
         # It is also the search snippet, the share text and the llms.txt summary, where no
         # heading sits above it to say what the site covers.
-        for phrase in ("classic cars", "Japan", "Japanese and imported"):
+        for phrase in ("Classic car events", "Japan"):
             self.assertIn(phrase, settings.SITE_LEDE)
 
     def test_the_about_page_says_both_japanese_and_imported_cars(self):

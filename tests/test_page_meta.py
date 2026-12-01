@@ -51,6 +51,13 @@ class PageDescriptionTests(unittest.TestCase):
     def test_the_home_page_is_described_by_the_site_lede(self):
         self.assertEqual(self.description("index.html"), settings.SITE_LEDE)
 
+    def test_the_home_page_lede_leaves_out_what_its_heading_says(self):
+        # The heading already says "Classic car events in Japan"; the snippet cannot rely on it.
+        page = (self.out / "index.html").read_text(encoding="utf-8")
+        lede = unescape(re.search(r'<p class="lede">(.*?)</p>', page).group(1))
+        self.assertEqual(lede, settings.HOME_LEDE)
+        self.assertNotEqual(settings.HOME_LEDE, settings.SITE_LEDE)
+
     def test_an_event_page_is_described_by_the_first_sentence_of_its_summary(self):
         # A snippet shows about 155 characters, and a summary can run to 75 words.
         self.assertEqual(self.description("events/tour/index.html"), "A tour past Test Park and the harbour.")

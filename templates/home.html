@@ -3,7 +3,7 @@
 {% set stop = '<span class="visually-hidden">. </span>' | safe %}
 {% block main %}
 <h1>{{ t.home_heading }}</h1>
-<p class="lede">{{ description }}</p>
+<p class="lede">{{ lede }}</p>
 {% if japan %}
 <svg class="venue-map-defs" width="0" height="0" aria-hidden="true" focusable="false"><defs><path id="japan" d="{{ japan }}"/></defs></svg>
 {% endif %}

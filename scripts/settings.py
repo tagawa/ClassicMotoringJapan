@@ -9,8 +9,9 @@ SITE_NAME = "Classic Motoring Japan"
 SITE_URL = "https://classicmotoringjapan.com"
 # Also the search snippet, the share text and the llms.txt summary, so it has to say
 # what the site covers without the home page's heading above it.
-SITE_LEDE = ("Events across Japan for classic cars, Japanese and imported: when and where to watch, "
-             "how to get there, and what you'll see.")
+SITE_LEDE = "Classic car events across Japan: When, where, and what you'll see."
+# Under the home page's "Classic car events in Japan" heading, which says the rest.
+HOME_LEDE = "When, where, and what you'll see."
 ABOUT_DESCRIPTION = ("How Classic Motoring Japan's event listings are translated from, and checked "
                      "against, each organiser's own announcements.")
 ISSUES_URL = "https://github.com/tagawa/ClassicMotoringJapan/issues"
@@ -66,7 +67,9 @@ def _star(cx: float, cy: float, r: float) -> str:
 
 
 # The /ja/ page's lede and meta description, the same sentence, as on the home page.
-JA_LEDE = "日本各地で開かれる、国産車・輸入車のクラシックカーイベントの日程、会場、入場料です。"
+JA_LEDE = "日本各地で開かれる、国産車・輸入車のクラシックカーイベントの日程、会場、入場料など"
+# Under the heading 日本のクラシックカーイベント, as HOME_LEDE is under the English one.
+JA_HOME_LEDE = "日程、会場、入場料など"
 
 # The /ja/ page's prefecture names, keyed by the romanised form the data uses (no macrons).
 # Validation rejects any other value, so a typo or a first event in a new prefecture
