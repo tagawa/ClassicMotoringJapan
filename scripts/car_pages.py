@@ -104,10 +104,11 @@ def _group_of(groups: dict[str, list[str]]) -> dict[str, str]:
     return {member: name for name, members in groups.items() for member in members}
 
 
-def _lists_summary(lists: int, photos: int) -> str:
-    """As the edition page folds its cars: "1 entry list" alone, "All 3 ..." otherwise."""
-    text = _n(lists, "entry list") + (f" and {_n(photos, 'photo')}" if photos else "")
-    return f"All {text}" if lists + photos > 1 else text
+def _lists_summary(lists: int, photographed: int) -> str:
+    """As the edition page folds its cars: "1 entry list" alone, "All 3 ..." otherwise. photographed
+    counts the folded list's Photographed rows, one per edition however many photos it gave."""
+    text = _n(lists, "entry list") + (f" and {_n(photographed, 'photographed event')}" if photographed else "")
+    return f"All {text}" if lists + photographed > 1 else text
 
 
 def _join(names: list[str]) -> str:

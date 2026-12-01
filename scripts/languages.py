@@ -454,7 +454,7 @@ def group_text(page: dict, lang: str) -> dict:
         return {}
     plain = "・".join(page["named"])
     counted = [x for x in page["lists"] if x["count"] is not None]
-    total, photos = sum(x["count"] for x in counted), len(page["lists"]) - len(counted)
+    total, photographed = sum(x["count"] for x in counted), len(page["lists"]) - len(counted)
     lines = []
     for line in page["events"]:
         r = line["row"]
@@ -472,7 +472,7 @@ def group_text(page: dict, lang: str) -> dict:
         "description": f"{plain}が参加した日本のクラシックカーイベントと次回日程（公開エントリーリストより）。",
         "totals": f"エントリーリスト{len(counted)}件に計{total}台",
         "lists_summary": f"エントリーリスト{'全' if len(page['lists']) > 1 else ''}{len(counted)}件"
-                         + (f"と写真{photos}件" if photos else ""),
+                         + (f"と撮影{photographed}件" if photographed else ""),
         "lists": [{**x, "when": fmt_range_ja(x["row"]["ed"]["start"], x["row"]["ed"]["end"]),
                    "text": "撮影" if x["count"] is None else f"{x['count']}台"} for x in page["lists"]],
         "events": lines,

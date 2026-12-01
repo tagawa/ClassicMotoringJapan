@@ -32,6 +32,29 @@ Bristol:
     credit: Mr.choppers
     license: CC BY-SA 3.0
     source_url: "https://commons.wikimedia.org/wiki/File:1960_Bristol_406_in_Silver_(Tokyo),_front_right.jpg"
+Citroën:
+  - file: citroen-traction-avant_coppa-di-tokyo_2024
+    make: Citroën
+    model: Traction Avant
+    car_year: 1953
+    event: coppa-di-tokyo
+    year: 2024
+    edition: "2024"
+    alt_en: A black 1953 Citroën Traction Avant saloon with cream wheels, rally number 19, driving along a Tokyo street
+    credit: Mr.choppers
+    license: CC BY-SA 3.0
+    source_url: "https://commons.wikimedia.org/wiki/File:1953_Citro%C3%ABn_Traction_Avant_11CV_L%C3%A9g%C3%A8re_in_black,_front_right.jpg"
+  - file: citroen-ami-super_coppa-di-tokyo_2024
+    make: Citroën
+    model: Ami Super
+    car_year: 1973
+    event: coppa-di-tokyo
+    year: 2024
+    edition: "2024"
+    alt_en: A green 1973 Citroën Ami Super estate, rally number 84, parked among other rally cars
+    credit: Mr.choppers
+    license: CC BY-SA 3.0
+    source_url: "https://commons.wikimedia.org/wiki/File:1973_Citro%C3%ABn_Ami_Super_Break_in_Vert_Argente,_front_left_side.jpg"
 TVR:
   - file: tvr-grantura_shcc_2024
     make: TVR

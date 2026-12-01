@@ -725,9 +725,10 @@ class PhotoSightingTests(unittest.TestCase):
     """A make page's events table also holds the events its photos were taken at (spec 4.11, 4.12).
     meet-d's 2026 list has no Nissan-group car, so only the photo puts Meet D on the Nissan page."""
 
-    def build_with(self, entry) -> Path:
+    def build_with(self, *entries) -> Path:
         tmp = temp_dir(self)
-        write_car_site(tmp / "data", {"Nissan": [entry]})
+        files = [e["file"] for e in entries]
+        write_car_site(tmp / "data", {"Nissan": list(entries)}, files=files)
         build.build(tmp / "data", tmp / "site")
         return tmp / "site"
 
@@ -759,13 +760,21 @@ class PhotoSightingTests(unittest.TestCase):
         site = self.build_with({**CAR_PHOTO, "car_year": 1970, "event": "meet-d", "year": 2026, "edition": "2026"})
         html = (site / "cars/nissan/index.html").read_text(encoding="utf-8")
         folded = re.search(r'(?s)<details class="all-cars">.*?</details>', html).group(0)
-        self.assertIn("<summary>All 3 entry lists and 1 photo</summary>", folded)
+        self.assertIn("<summary>All 3 entry lists and 1 photographed event</summary>", folded)
         self.assertRegex(folded, r'<td><a href="\.\./\.\./events/meet-d/2026/">Meet D 2026</a></td>'
                                  r'<td>10 May 2026</td><td>Photographed</td>')
         ja = (site / "ja/cars/nissan/index.html").read_text(encoding="utf-8")
         folded_ja = re.search(r'(?s)<details class="all-cars">.*?</details>', ja).group(0)
-        self.assertIn("<summary>エントリーリスト全3件と写真1件</summary>", folded_ja)
+        self.assertIn("<summary>エントリーリスト全3件と撮影1件</summary>", folded_ja)
         self.assertIn("<td>撮影</td>", folded_ja)
+
+    def test_two_photos_from_one_edition_are_one_photographed_event(self):
+        entry = {**CAR_PHOTO, "car_year": 1970, "event": "meet-d", "year": 2026, "edition": "2026"}
+        site = self.build_with(entry, {**entry, "file": "datsun-meet-d-two"})
+        html = (site / "cars/nissan/index.html").read_text(encoding="utf-8")
+        folded = re.search(r'(?s)<details class="all-cars">.*?</details>', html).group(0)
+        self.assertIn("<summary>All 3 entry lists and 1 photographed event</summary>", folded)
+        self.assertEqual(folded.count("<td>Photographed</td>"), 1)
 
     def test_without_an_edition_the_folded_list_is_unchanged(self):
         site = self.build_with({**CAR_PHOTO, "car_year": 1970, "event": "meet-d", "year": 2024})
