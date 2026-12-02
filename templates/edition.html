@@ -76,7 +76,7 @@
 <nav class="on-this-page" aria-label="{{ t.on_this_page }}">
   <span>{{ t.on_this_page }}</span>
 {% for jump in r.jumps %}
-  <a href="#{{ jump.id }}">{{ jump.text }}</a>
+  <a href="#{{ jump.id }}" data-fathom="Section link used">{{ jump.text }}</a>
 {% endfor %}
 </nav>
 {% endif %}

@@ -806,7 +806,7 @@ class OnThisPageTests(unittest.TestCase):
 
     def jumps(self, html: str) -> list[tuple[str, str]]:
         nav = re.search(r'(?s)<nav class="on-this-page" aria-label="On this page">(.*?)</nav>', html)
-        return re.findall(r'<a href="(#[^"]+)">([^<]+)</a>', nav.group(1)) if nav else []
+        return re.findall(r'<a href="(#[^"]+)"[^>]*>([^<]+)</a>', nav.group(1)) if nav else []
 
     def test_each_section_in_page_order_with_what_it_holds(self):
         html = self.page(VIDEOS + CARS + ROUTE)

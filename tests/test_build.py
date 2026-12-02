@@ -765,6 +765,7 @@ class FathomEventTests(unittest.TestCase):
         "Google Calendar feed help opened": r"<details data-fathom=",
         "Entry list opened": r'<details class="all-cars"',
         "Source opened": r'<a href="https://example\.com/',
+        "Section link used": r'<a href="#(videos|cars|route|course)"',
         "Video played": None,
         "404 page shown": None,
     }
