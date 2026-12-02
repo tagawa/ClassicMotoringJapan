@@ -218,7 +218,8 @@ class CalendarLinksTest(unittest.TestCase):
         return count
 
     def test_offered_until_midnight_in_japan(self):
-        self.assertEqual(self.links_at("2026-10-19T14:00:00Z"), 2)
+        # A pair in the Dates table and a pair in the next-date block.
+        self.assertEqual(self.links_at("2026-10-19T14:00:00Z"), 4)
 
     def test_gone_once_the_day_has_ended_in_japan(self):
         self.assertEqual(self.links_at("2026-10-19T15:30:00Z"), 0)
@@ -515,7 +516,9 @@ class GreyWhenGoneTest(unittest.TestCase):
         cls.tmp = temp_dir(cls)
         data = cls.tmp / "data"
         write_event(data, "meet", name_en="Meet", extra="lat: 34.9756\nlon: 138.3828\n")
-        write_instance(data, "meet", 2026, instance_yaml("meet", 2026, "2026-10-19", "2026-10-19"))
+        # An entry list gives the edition a page of its own, whose When row also turns Held.
+        write_instance(data, "meet", 2026, instance_yaml("meet", 2026, "2026-10-19", "2026-10-19", extra=(
+            'list_as_of: 2026-09-15\ncars:\n  - entry_no: "01"\n    make: Test\n    model: Car\n')))
         build.build(data, cls.tmp / "site")
         cls.site = cls.tmp / "site"
         try:
@@ -550,6 +553,18 @@ class GreyWhenGoneTest(unittest.TestCase):
                 # 00:30 on 20 Oct in Japan: the day has ended.
                 self.assertEqual(self.status("2026-10-19T15:30:00Z", scheme), ["status held", self.MUTED[scheme]])
                 self.assertEqual(self.status("2026-10-19T14:00:00Z", scheme), ["status", self.BRAND[scheme]])
+
+    def test_the_edition_pages_when_row_turns_held(self):
+        for scheme in ("light", "dark"):
+            with self.subTest(scheme=scheme):
+                for instant, word, colour in (("2026-10-19T15:30:00Z", "Held", self.MUTED[scheme]),
+                                              ("2026-10-19T14:00:00Z", "Confirmed", self.BRAND[scheme])):
+                    page = self.open("events/meet/2026/index.html", instant, scheme)
+                    found = page.evaluate("""() => {
+                      var status = document.querySelector('.facts .edition-status');
+                      return [status.textContent, getComputedStyle(status.querySelector('.dot')).backgroundColor];
+                    }""")
+                    self.assertEqual(found, [word, colour])
 
     def test_a_past_map_dot_on_the_home_page_is_muted(self):
         for scheme in ("light", "dark"):
@@ -742,3 +757,129 @@ class MakePagePhotosTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+@unittest.skipIf(sync_playwright is None, "playwright not installed")
+class ComingUpBrowserTest(unittest.TestCase):
+    """The event page's next-date block shows the first edition not ended in Japan (spec 5)."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = temp_dir(cls)
+        data = cls.tmp / "data"
+        editions = {
+            "soon-meet": [(2026, "2026-12-13", "confirmed"), (2027, "2027-04-01", "confirmed")],
+            "cancelled-next": [(2025, "2025-05-10", "confirmed"), (2026, "2026-11-01", "cancelled"),
+                               (2027, "2027-05-09", "confirmed")],
+            "cancelled-last": [(2024, "2024-05-11", "confirmed"), (2025, "2025-05-10", "confirmed"),
+                               (2026, "2026-05-10", "cancelled")],
+        }
+        for slug, eds in editions.items():
+            write_event(data, slug)
+            for year, day, status in eds:
+                write_instance(data, slug, year, instance_yaml(slug, year, day, day, status=status))
+        build.build(data, cls.tmp / "site")
+        try:
+            cls.pw = sync_playwright().start()
+            cls.browser = cls.pw.chromium.launch()
+        except Exception as e:
+            raise unittest.SkipTest(f"chromium unavailable: {e}")
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.browser.close()
+        cls.pw.stop()
+
+    def shown(self, slug: str, utc_instant: str | None, javascript: bool = True) -> dict:
+        ctx = self.browser.new_context(timezone_id="Europe/London", java_script_enabled=javascript)
+        page = ctx.new_page()
+        if utc_instant:
+            page.clock.set_fixed_time(utc_instant)
+        page.goto((self.tmp / "site" / "events" / slug / "index.html").as_uri())
+        result = {
+            "items": [item.get_attribute("data-ends") for item in page.locator(".coming-up-item:visible").all()],
+            "status": page.locator(".coming-up-item:visible .coming-up-status").all_inner_texts(),
+            "none": page.locator(".coming-up-none").is_visible(),
+            "held": page.locator(".last-held:visible").all_inner_texts(),
+        }
+        ctx.close()
+        return result
+
+    def test_shows_first_edition_not_ended(self):
+        self.assertEqual(self.shown("soon-meet", "2026-12-10T03:00:00Z")["items"], ["2026-12-13"])
+
+    def test_still_shown_on_its_last_day_in_japan(self):
+        # 23:00 on the 13th in Japan, then 00:30 on the 14th.
+        self.assertEqual(self.shown("soon-meet", "2026-12-13T14:00:00Z")["items"], ["2026-12-13"])
+        self.assertEqual(self.shown("soon-meet", "2026-12-13T15:30:00Z")["items"], ["2027-04-01"])
+
+    def test_cancelled_next_edition_is_shown_as_cancelled(self):
+        shown = self.shown("cancelled-next", "2026-10-01T03:00:00Z")
+        self.assertEqual((shown["items"], shown["status"]), (["2026-11-01"], ["Cancelled"]))
+
+    def test_not_announced_names_last_edition_held(self):
+        shown = self.shown("cancelled-last", "2026-12-01T03:00:00Z")
+        self.assertEqual((shown["items"], shown["none"]), ([], True))
+        self.assertEqual(shown["held"], ["Last held Sat 10 May 2025"])
+
+    def test_without_javascript_the_latest_edition_shows(self):
+        shown = self.shown("cancelled-next", None, javascript=False)
+        self.assertEqual((shown["items"], shown["none"]), (["2027-05-09"], False))
+
+
+@unittest.skipIf(sync_playwright is None, "playwright not installed")
+class MonthLinksTest(unittest.TestCase):
+    """The home page's month links follow the months the script leaves under Upcoming (spec 5)."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = temp_dir(cls)
+        data = cls.tmp / "data"
+        for slug, year, day in (("early", 2026, "2026-12-06"), ("late", 2026, "2026-12-27"), ("new-year", 2027, "2027-01-10")):
+            write_event(data, slug)
+            write_instance(data, slug, year, instance_yaml(slug, year, day, day))
+        build.build(data, cls.tmp / "site")
+        try:
+            cls.pw = sync_playwright().start()
+            cls.browser = cls.pw.chromium.launch()
+        except Exception as e:
+            raise unittest.SkipTest(f"chromium unavailable: {e}")
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.browser.close()
+        cls.pw.stop()
+
+    def links_at(self, utc_instant: str) -> dict:
+        ctx = self.browser.new_context(timezone_id="Europe/London")
+        page = ctx.new_page()
+        page.clock.set_fixed_time(utc_instant)
+        page.goto((self.tmp / "site" / "index.html").as_uri())
+        found = page.evaluate("""() => {
+          var out = {links: [], duplicates: []}, seen = {};
+          var items = document.querySelectorAll('.month-links li');
+          for (var i = 0; i < items.length; i++) {
+            if (!items[i].hidden) out.links.push([items[i].querySelector('a').textContent,
+                                                  items[i].querySelector('.count').textContent]);
+          }
+          var ids = document.querySelectorAll('[id]');
+          for (var j = 0; j < ids.length; j++) {
+            if (seen[ids[j].id]) out.duplicates.push(ids[j].id);
+            seen[ids[j].id] = true;
+          }
+          return out;
+        }""")
+        ctx.close()
+        return found
+
+    def test_a_month_split_by_today_counts_what_is_left(self):
+        found = self.links_at("2026-12-20T03:00:00Z")
+        self.assertEqual(found["links"], [["Dec 2026", "1"], ["Jan 2027", "1"], ["Past events", "1"]])
+        # December is headed in both lists: the copy must not take the heading's id.
+        self.assertEqual(found["duplicates"], [])
+
+    def test_a_month_gone_by_loses_its_link(self):
+        self.assertEqual(self.links_at("2027-01-01T03:00:00Z")["links"], [["Jan 2027", "1"], ["Past events", "2"]])
+
+    def test_before_anything_has_passed_there_is_no_past_link(self):
+        self.assertEqual(self.links_at("2026-12-01T03:00:00Z")["links"], [["Dec 2026", "2"], ["Jan 2027", "1"]])

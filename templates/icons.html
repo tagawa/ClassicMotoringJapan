@@ -42,11 +42,17 @@
 <svg class="icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
 {%- endmacro %}
 
+{# A clock face, its hands at about ten past two, for an edition's hours. #}
+{% macro clock_icon() -%}
+<svg class="icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+{%- endmacro %}
+
 {# One edition into the visitor's own calendar. The caller wraps it in a .calendar-links
    element carrying data-hide-after, so drop_passed() removes it once the last day has ended. #}
 {# A label names the edition to a screen reader where several share a page (WCAG 2.4.4). #}
-{% macro calendar_links(r, root, label=none) %}
-{%- if r.ics_path %}<a href="{{ root }}{{ r.ics_path }}" data-fathom="Calendar file downloaded">{{ calendar_icon() }}{{ t.add_apple }}{{ edition_name(label) }}</a><br><a href="{{ r.google_url }}" data-fathom="Google Calendar form opened">{{ calendar_icon() }}{{ t.add_google }}{{ edition_name(label) }}</a>{% endif -%}
+{# stacked=false leaves the pair to wrap as one row, spaced by the stylesheet. #}
+{% macro calendar_links(r, root, label=none, stacked=true) %}
+{%- if r.ics_path %}<a href="{{ root }}{{ r.ics_path }}" data-fathom="Calendar file downloaded">{{ calendar_icon() }}{{ t.add_apple }}{{ edition_name(label) }}</a>{% if stacked %}<br>{% endif %}<a href="{{ r.google_url }}" data-fathom="Google Calendar form opened">{{ calendar_icon() }}{{ t.add_google }}{{ edition_name(label) }}</a>{% endif -%}
 {% endmacro %}
 
 {% macro edition_name(label) %}{% if label %}<span class="visually-hidden"> ({{ label }})</span>{% endif %}{% endmacro %}
@@ -63,6 +69,36 @@
   })();
 </script>
 {% endmacro %}
+
+{# An edition's status, as the Dates table and the next-date block show it. mark_held() turns
+   Confirmed into Held once the last day has ended. #}
+{% macro status_cell(r) -%}
+{% if r.ed.status == "tentative" %}<span class="dot tentative" aria-hidden="true"></span>{{ t.not_confirmed }}{% elif r.ed.status == "cancelled" %}{{ cancelled_cross() }}{{ t.cancelled }}{% else %}<span class="dot" aria-hidden="true"></span><span data-last-day="{{ r.ed.end.isoformat() }}">{{ t.confirmed }}</span>{% endif %}
+{%- endmacro %}
+
+{% macro mark_held() -%}
+<script>
+  (function () {
+    // A confirmed edition that has run is "Held", with a muted dot. Past means its last day
+    // has ended in Japan, the same test the home page uses to move an entry to Past events.
+    var todayInJapan = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
+    var cells = document.querySelectorAll("[data-last-day]");
+    for (var i = 0; i < cells.length; i++) {
+      if (cells[i].getAttribute("data-last-day") < todayInJapan) {
+        cells[i].textContent = {{ t.held | tojson }};
+        cells[i].parentNode.className += " held";
+      }
+    }
+  })();
+</script>
+{%- endmacro %}
+
+{# Each fact keeps its glyph on its own line when the row wraps. The full stops are hidden,
+   since the glyphs part the facts on screen, but a screen reader still hears each one end. #}
+{# hours=true puts the hours first; the event page's next-date block gives them in its date line. #}
+{% macro event_facts(r, hours=false) -%}
+{% set stop = '<span class="visually-hidden">. </span>' | safe %}<span class="fact-list">{% if hours and r.hours %}<span class="fact">{{ clock_icon() }}{{ r.hours }}{{ stop }}</span>{% endif %}<span class="fact">{{ pin_icon() }}{{ r.prefecture | pref }}{{ stop }}</span><span class="fact{% if r.ev.spectator_fee_jpy is none %} fee-unannounced{% endif %}">{{ ticket_icon() }}{{ r.ev.spectator_fee_jpy | fee }}{{ stop }}</span>{% if r.has_route %}<span class="fact">{{ route_icon() }}{{ t.driven_route }}{{ stop }}</span>{% endif %}{% if r.cutoff_year %}<span class="fact">{{ car_icon() }}{{ t.cars_to(r.cutoff_year) }}{{ stop }}</span>{% endif %}</span>
+{%- endmacro %}
 
 {# The content column less its 16px padding each side, up to the column's 720px (spec 4.10). #}
 {% set hero_sizes = "(max-width: 720px) calc(100vw - 32px), 688px" %}

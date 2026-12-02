@@ -107,7 +107,7 @@ class JapanesePageTests(unittest.TestCase):
         self.assertIn('<a href="events/show/"><span lang="en">Show</span> 秋</a>', self.row("2026-10-31"))
 
     def test_months_dates_and_leaves(self):
-        self.assertIn("<h3>2026年10月</h3>", self.html)
+        self.assertIn('<h3 id="m-2026-10">2026年10月</h3>', self.html)
         row = self.row("2026-10-18")
         self.assertIn('<span class="visually-hidden">10月18日(日)〜19日(月)</span>', row)
         self.assertIn('<span class="leaf-day">日〜月</span><span class="leaf-date">18〜19</span>', row)

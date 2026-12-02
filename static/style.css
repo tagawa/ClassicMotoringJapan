@@ -85,6 +85,27 @@ h1:lang(ja) { word-break: keep-all; overflow-wrap: break-word; }
 .fact { display: inline-block; margin-left: 16px; }
 /* "Not announced" is no use once an event is over; the script moves past entries here. */
 #past-list .fee-unannounced { display: none; }
+/* The home page's month links: one row that wraps, margins on the left as in .fact-list.
+   The counts are for the side column, where each month has a line of its own. */
+.month-links { margin-top: 16px; }
+.month-links ul { margin: 0 0 0 -16px; padding: 0; list-style: none; }
+.month-links li { display: inline-block; margin-left: 16px; }
+.month-links li[hidden] { display: none; }
+.month-links a { display: inline-block; padding: 4px 0; white-space: nowrap; }
+.month-links .count { display: none; }
+/* The event page's next date: its leaf beside the date, ruled like "On this page". */
+.coming-up { margin: 16px 0 24px; padding: 16px 0; border-top: 1px solid #E0E0E0; border-bottom: 1px solid #E0E0E0; }
+.coming-up-item { display: flex; align-items: flex-start; }
+/* The display above would otherwise beat [hidden], showing every edition at once. */
+.coming-up-item[hidden] { display: none; }
+.coming-up .leaf { flex: none; margin: 0 16px 0 0; }
+.coming-up-text { min-width: 0; }
+.coming-up p { margin: 0; }
+.coming-up-when { font-weight: 600; }
+.coming-up .meta { margin-top: 4px; color: #5C5C5C; }
+/* The two calendar links wrap as one row; margins on the left, as in .fact-list. */
+.coming-up .calendar-links { margin: 4px 0 0 -24px; }
+.coming-up .calendar-links a { margin-left: 24px; }
 
 .badge {
   display: inline-block;
@@ -154,7 +175,7 @@ tr.calendar-links td { border-top-style: hidden; padding-top: 0; }
 /* Whatever the width, a status keeps its dot beside its word. */
 .dates-table .status { white-space: nowrap; }
 /* Gone is grey, as a past date's leaf band and bar already are. */
-.dates-table .status.held .dot { background: #5C5C5C; }
+.held .dot { background: #5C5C5C; }
 /* A cross, not a dot: it shares the dot's red family, so the shape carries the difference. */
 .cross { margin-right: 8px; vertical-align: 1px; color: #8E2A1B; }
 
@@ -361,6 +382,8 @@ summary { cursor: pointer; font-weight: 600; }
   .strips .chart-rest .chart-when { color: #A8A8A8; }
   .all-cars { border-top-color: #333333; border-bottom-color: #333333; }
   .events .meta { color: #A8A8A8; }
+  .coming-up .meta { color: #A8A8A8; }
+  .coming-up { border-top-color: #333333; border-bottom-color: #333333; }
   .month h2 { border-bottom-color: #EBEBEB; }
   .badge { background: #3A300F; color: #F3D98B; }
   .badge.cancelled { background: #3A1C16; color: #F2A493; }
@@ -384,7 +407,7 @@ summary { cursor: pointer; font-weight: 600; }
   .chip { border-color: #333333; }
   .dot { background: #D0636A; }
   .dot.tentative { background: #F3D98B; }
-  .dates-table .status.held .dot { background: #A8A8A8; }
+  .held .dot { background: #A8A8A8; }
   .cross { color: #F2A493; }
   .venue-map use { fill: #333333; }
   .course-frame { border-color: #333333; }

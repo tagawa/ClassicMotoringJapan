@@ -300,19 +300,23 @@ class PastEditionTests(unittest.TestCase):
         self.assertLess(nav.index("Previous event"), nav.index("Next event"))
         self.assertIn('<span class="bar" aria-hidden="true">|</span>', nav)
 
-    def test_the_latest_edition_has_no_forward_link_and_no_bar(self):
+    def test_the_latest_edition_says_the_next_is_not_announced(self):
+        # Spec v71: it links the event page's dates rather than ending the line.
         nav = self.nav(2027)
-        self.assertNotIn("Next event", nav)
-        self.assertNotIn('class="bar"', nav)
+        self.assertIn('<a href="../../../events/meet/#dates">Next event: not announced', nav)
+        self.assertIn('class="bar"', nav)
 
     def test_the_earliest_edition_has_no_back_link(self):
         self.assertNotIn("Previous event", self.nav(2026))
 
-    def test_a_lone_edition_has_no_nav_at_all(self):
+    def test_a_lone_edition_has_only_the_not_announced_step(self):
         shutil.rmtree(self.data / "events" / "meet")
         write_instance(self.data, "meet", 2026, instance_yaml("meet", 2026, "2026-10-18", "2026-10-19",
                                                               extra=CARS))
-        self.assertNotIn("edition-steps", self.page(2026))
+        nav = self.nav(2026)
+        self.assertIn("Next event: not announced", nav)
+        self.assertNotIn("Previous event", nav)
+        self.assertNotIn('class="bar"', nav)
 
     def test_a_neighbour_without_a_page_links_to_the_event_page(self):
         write_instance(self.data, "meet", 2025, instance_yaml("meet", 2025, "2025-10-19", "2025-10-19"))
@@ -675,7 +679,8 @@ class HeldEditionTests(unittest.TestCase):
         self.assertIn('<span data-last-day="2025-10-19">Confirmed</span>', self.html)
 
     def test_cancelled_and_tentative_editions_keep_their_words(self):
-        self.assertEqual(self.html.count("data-last-day="), 1)
+        table = re.search(r'(?s)<table class="dates-table".*?</table>', self.html).group(0)
+        self.assertEqual(table.count("data-last-day="), 1)
         self.assertIn("Cancelled</td>", self.html)
         self.assertIn("Not confirmed</td>", self.html)
 
@@ -956,3 +961,125 @@ class DatesTableMarkupTests(unittest.TestCase):
             "a calendar-links row does not start with a spacer cell",
         ])
         self.assertEqual(dates_table_problems("<table></table>"), ["no table with class dates-table"])
+
+
+class ComingUpTests(unittest.TestCase):
+    """The event page leads with its next date, one block per edition, the browser showing one (spec 5)."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = temp_dir(cls)
+        data, cls.out = cls.tmp / "data", cls.tmp / "site"
+        write_event(data, "next-test", extra="summary_en: A test meeting.\n")
+        write_instance(data, "next-test", 2026, instance_yaml(
+            "next-test", 2026, "2026-05-10", "2026-05-10",
+            extra='start_time: "10:00"\nend_time: "14:30"\n' + cars_yaml([1965])))
+        write_instance(data, "next-test", 2027, instance_yaml("next-test", 2027, "2027-05-09", "2027-05-09",
+                                                              status="tentative", verified="2026-10-01"))
+        write_event(data, "cancelled-last")
+        for stem, day, status in ((2024, "2024-05-11", "confirmed"), (2025, "2025-05-10", "confirmed"),
+                                  (2026, "2026-05-10", "cancelled")):
+            write_instance(data, "cancelled-last", stem, instance_yaml(
+                "cancelled-last", stem, day, day, status=status, extra=cars_yaml([1965]) if stem == 2024 else ""))
+        write_event(data, "quiet-meet")
+        build.build(data, cls.out)
+
+    def page(self, slug: str, home: str = "") -> str:
+        return (self.out / f"{home}events/{slug}/index.html").read_text(encoding="utf-8")
+
+    def block(self, html: str) -> str:
+        return re.search(r'(?s)<section class="coming-up".*?</section>', html).group(0)
+
+    def items(self, html: str) -> list[tuple[str, bool, str]]:
+        """Each item as (data-ends, hidden, its markup)."""
+        return [(m.group(1), m.group(2) is not None, m.group(3)) for m in re.finditer(
+            r'(?s)<div class="coming-up-item" data-ends="([^"]+)"( hidden)?>(.*?)\n</div>', self.block(html))]
+
+    def none(self, html: str) -> str:
+        return re.search(r'(?s)<div class="coming-up-none" hidden>.*?\n</div>', self.block(html)).group(0)
+
+    def test_block_comes_before_photo_and_summary(self):
+        html = self.page("next-test")
+        self.assertLess(html.index('<section class="coming-up"'), html.index('class="lede"'))
+        # A Japanese page leaves English prose out (spec 6.6), so it has no summary to follow.
+        for home in ("", "ja/"):
+            html = self.page("next-test", home)
+            self.assertLess(html.index('<section class="coming-up"'), html.index("<h2"), home)
+
+    def test_one_item_per_edition_oldest_first_all_but_last_hidden(self):
+        for home in ("", "ja/"):
+            html = self.page("cancelled-last", home)
+            self.assertEqual([(ends, hidden) for ends, hidden, _ in self.items(html)],
+                             [("2024-05-11", True), ("2025-05-10", True), ("2026-05-10", False)], home)
+            self.assertIn('<div class="coming-up-none" hidden>', html, home)
+
+    def test_item_shows_date_status_facts_and_calendar_links(self):
+        timed, tentative = self.items(self.page("next-test"))
+        markup = timed[2]
+        self.assertIn("Sun 10 May 2026, 10:00 to 14:30 Japan time", markup)
+        self.assertIn('<span data-last-day="2026-05-10">Confirmed</span>', markup)
+        self.assertIn('<span class="fact-list">', markup)
+        self.assertRegex(markup, r'<p class="calendar-links" data-hide-after="2026-05-10">'
+                                 r'<a href="[^"]+\.ics"[^>]*>.*?</a><a href="https://calendar\.google\.com/')
+        self.assertIn("Not confirmed", tentative[2])
+        self.assertNotIn("calendar-links", tentative[2])
+        self.assertIn("2026年5月10日", self.items(self.page("next-test", "ja/"))[0][2])
+
+    def test_not_announced_block(self):
+        none = self.none(self.page("cancelled-last"))
+        self.assertIn("Next date not announced", none)
+        # The page's own Last verified date: one date on the page (owner, 2026-12-02).
+        self.assertIn('Checked 2026-09-20, against <a href="https://example.com/cancelled-last/">example.com</a>', none)
+        held = re.findall(r'<p class="last-held" data-ends="([^"]+)" hidden>Last held (.*?)</p>', none)
+        self.assertEqual([ends for ends, _ in held], ["2024-05-11", "2025-05-10"])
+        self.assertRegex(held[0][1], r'^<a href="[./]*events/cancelled-last/2024/">Sat 11 May 2024</a>$')
+        self.assertEqual(held[1][1], "Sat 10 May 2025")
+        self.assertIn('<span class="fact-list">', none)
+        self.assertIn("次回日程は未発表", self.none(self.page("cancelled-last", "ja/")))
+
+    def test_checked_date_is_the_pages_last_verified(self):
+        html = self.page("next-test")
+        self.assertIn("Checked 2026-10-01, against", self.none(html))
+        self.assertIn("<dd>2026-10-01</dd>", html)
+
+    def test_no_block_without_editions(self):
+        self.assertNotIn("coming-up", self.page("quiet-meet"))
+
+
+class EditionStatusTests(unittest.TestCase):
+    """An edition page's When row carries its status, and the last edition says what comes next (spec 5)."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = temp_dir(cls)
+        cls.out = cls.tmp / "site"
+        make_fixture(cls.tmp / "data")
+        # A later edition, so 2026-autumn has a next event to link.
+        write_instance(cls.tmp / "data", "hill-climb", "2027-spring",
+                       instance_yaml("hill-climb", 2027, "2027-04-11", "2027-04-11"))
+        build.build(cls.tmp / "data", cls.out)
+
+    def page(self, path: str) -> str:
+        return (self.out / path / "index.html").read_text(encoding="utf-8")
+
+    def steps(self, html: str) -> str:
+        return re.search(r'(?s)<nav class="edition-steps".*?</nav>', html).group(0)
+
+    def test_when_row_carries_status(self):
+        html = self.page("events/autumn-rally/2026")
+        when = re.search(r"(?s)<dt>When</dt>\s*<dd>(.*?)</dd>", html).group(1)
+        self.assertRegex(when, r'Japan time each day<br><span class="edition-status"><span class="dot" aria-hidden="true">'
+                               r'</span><span data-last-day="2026-10-19">Confirmed</span></span>')
+
+    def test_last_edition_says_next_not_announced(self):
+        for home, words in (("", "Next event: not announced"), ("ja/", "次回：未発表")):
+            steps = self.steps(self.page(f"{home}events/autumn-rally/2026"))
+            self.assertRegex(steps, r'<a href="[./]*(ja/)?events/autumn-rally/#dates">' + words, home)
+        # An edition with a later one keeps its link to it.
+        steps = self.steps(self.page("events/hill-climb/2026-autumn"))
+        self.assertIn("Next event: Spring 2027", steps)
+        self.assertNotIn("not announced", steps)
+
+    def test_dates_heading_has_its_anchor(self):
+        for home in ("", "ja/"):
+            self.assertIn('<h2 id="dates">', self.page(f"{home}events/autumn-rally"), home)

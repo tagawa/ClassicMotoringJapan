@@ -82,6 +82,7 @@ TEXT = {
         "other_events": "Other events",
         "previous_event": "Previous event: ",
         "next_event": "Next event: ",
+        "not_announced": "not announced",
         "cancelled_suffix": " (cancelled)",
         "unconfirmed_suffix": " (dates not confirmed)",
         "videos_of": lambda label: f"Videos of the {label} event",
@@ -140,6 +141,7 @@ TEXT = {
         "driven_route": "Driven route",
         "cars_to": lambda year: f"Cars to {year}",
         "past_events": "Past events",
+        "months_label": "Months",
         "show_past": "Show past events",
         "show_before": "Show ",
         "show_one": " event",
@@ -161,6 +163,10 @@ TEXT = {
         "col_next_date": "Next date",
         "col_latest": "Cars, latest list",
         "next_not_announced": "Next date not announced",
+        # event.html, the next-date block
+        "next_date_label": "Next date",
+        "checked": "Checked ",
+        "last_held": "Last held ",
         "no_date": "No date announced yet",
         "entry_lists": "Entry lists",
         "col_date": "Date",
@@ -205,6 +211,7 @@ TEXT = {
         "other_events": "ほかの回",
         "previous_event": "前回：",
         "next_event": "次回：",
+        "not_announced": "未発表",
         "cancelled_suffix": "（中止）",
         "unconfirmed_suffix": "（日程未確定）",
         "videos_of": lambda label: f"{label}の動画",
@@ -263,6 +270,7 @@ TEXT = {
         "driven_route": "ルート走行",
         "cars_to": lambda year: f"{year}年式まで",
         "past_events": "過去のイベント",
+        "months_label": "月別",
         "show_past": "過去のイベントを表示",
         "show_before": "過去の",
         "show_one": "件を表示",
@@ -284,6 +292,9 @@ TEXT = {
         "col_next_date": "次回",
         "col_latest": "台数（最新のリスト）",
         "next_not_announced": "次回日程は未発表",
+        "next_date_label": "次回の日程",
+        "checked": "確認日：",
+        "last_held": "前回の開催：",
         "no_date": "日程未発表",
         "entry_lists": "エントリーリスト",
         "col_date": "日程",
@@ -422,7 +433,7 @@ def months_text(months: list[dict], lang: str) -> list[dict]:
     """The home list's month headings and date leaves in another language."""
     if lang != "ja":
         return months
-    return [{**month, "label": fmt_month_ja(month["key"]),
+    return [{**month, "label": fmt_month_ja(month["key"]), "short": fmt_month_ja(month["key"]),
              "days": [{**day, "when": fmt_span_ja(day["start"], day["end"]), "leaf": leaf_ja(day["start"], day["end"])}
                       for day in month["days"]]} for month in months]
 
@@ -495,13 +506,16 @@ def row_text(r: dict, lang: str) -> dict:
                  "route": (f"ルート（{len(route)}日間）" if len(route) > 1 else "ルート（1日）") if route else "ルート"}
     parts_phrase = "・".join(names[name_] for name_ in r["sections"])
     when = span_ja(ed["start"], ed["end"], year=True)
-    when_full = when
+    when_full, hours = when, None
     if r["is_timed"]:
         when_full += f" {ed['start_time']}〜{ed['end_time']}" + ("（各日）" if r["rrule"] else "")
+        hours = f"{ed['start_time']}〜{ed['end_time']}" + ("（各日）" if r["rrule"] else "")
     status = {"cancelled": "中止。", "tentative": "日程未確定。"}.get(ed["status"], "")
     venue = r["venue_ja"] or r["venue"]
     out = {
         "label": label, "full_name": f"{name} {label}", "when_full": when_full,
+        "leaf": leaf_ja(ed["start"], ed["end"]),
+        "hours": hours,
         "display_name": local("ja", ev, "name") + (f" {word}" if (word := edition_word_ja(r["id"])) else ""),
         "parts_phrase": parts_phrase, "cars_label": cars_label,
         "cars_caveat": "出走車両は変更・欠場の可能性があります" if entry_list else "展示内容は変更の可能性があります",

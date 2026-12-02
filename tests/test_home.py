@@ -169,7 +169,7 @@ class HomeMonthGroupTests(unittest.TestCase):
 
 
     def test_a_heading_per_month_in_date_order(self):
-        self.assertEqual(re.findall(r"<h3>(.*?)</h3>", self.list), ["October 2026", "November 2026", "February 2027"])
+        self.assertEqual(re.findall(r"<h3[^>]*>(.*?)</h3>", self.list), ["October 2026", "November 2026", "February 2027"])
 
     def test_each_month_is_marked_for_the_script_that_splits_past_from_upcoming(self):
         self.assertEqual(re.findall(r'<div class="month" data-month="([^"]+)">', self.list),
@@ -259,3 +259,58 @@ class HomeTimeAwareTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class HomeHoursAndMonthLinksTests(unittest.TestCase):
+    """A timed edition's hours lead its facts, and a row of month links leads to each month (spec 5)."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = temp_dir(cls)
+        data = cls.tmp / "data"
+        write_event(data, "timed", name_en="Timed")
+        write_instance(data, "timed", 2026, instance_yaml("timed", 2026, "2026-12-06", "2026-12-06",
+                                                          extra='start_time: "10:00"\nend_time: "14:30"\n'))
+        write_event(data, "two-day", name_en="Two Day")
+        write_instance(data, "two-day", 2026, instance_yaml("two-day", 2026, "2026-12-26", "2026-12-27",
+                                                            extra='start_time: "09:00"\nend_time: "16:00"\n'))
+        write_event(data, "untimed", name_en="Untimed")
+        write_instance(data, "untimed", 2027, instance_yaml("untimed", 2027, "2027-01-10", "2027-01-10"))
+        build.build(data, cls.tmp / "site")
+        cls.html = {home: (cls.tmp / "site" / home / "index.html").read_text(encoding="utf-8") for home in ("", "ja")}
+
+    def meta(self, name: str, home: str = "") -> str:
+        return re.search(r'(?s)>' + name + r'</a>.*?<p class="meta">(.*?)</p>', self.html[home]).group(1)
+
+    def facts(self, name: str, home: str = "") -> list[str]:
+        return re.findall(r'<span class="fact(?: [^"]*)?">(.*?)<span class="visually-hidden">', self.meta(name, home))
+
+    def test_timed_edition_shows_hours_first(self):
+        first = self.facts("Timed")[0]
+        self.assertIn('<circle cx="12" cy="12" r="9"/>', first)
+        self.assertTrue(first.endswith("10:00 to 14:30"), first)
+        self.assertNotIn('r="9"', self.meta("Untimed"))
+        self.assertEqual(len(self.facts("Untimed")), 2)
+
+    def test_multi_day_hours_say_each_day(self):
+        self.assertTrue(self.facts("Two Day")[0].endswith("09:00 to 16:00 each day"))
+        ja = re.findall(r'<span class="fact(?: [^"]*)?">(.*?)<span class="visually-hidden">',
+                        re.search(r'(?s)<li data-end="2026-12-27">.*?<p class="meta">(.*?)</p>', self.html["ja"]).group(1))
+        self.assertTrue(ja[0].endswith("09:00〜16:00（各日）"), ja[0])
+
+    def test_month_links_follow_the_months(self):
+        html = self.html[""]
+        nav = re.search(r'(?s)<nav class="month-links" aria-label="Months">(.*?)</nav>', html)
+        self.assertLess(html.index('id="years"'), html.index('class="month-links"'))
+        self.assertLess(html.index('class="month-links"'), html.index('id="upcoming"'))
+        links = re.findall(r'<li data-month="([^"]+)"( hidden)?><a href="#([^"]+)" data-fathom="Month link used">'
+                           r'([^<]+)</a> <span class="count">(\d+)</span></li>', nav.group(1))
+        self.assertEqual(links, [("2026-12", "", "m-2026-12", "Dec 2026", "2"),
+                                 ("2027-01", "", "m-2027-01", "Jan 2027", "1"),
+                                 ("past", " hidden", "past-h", "Past events", "0")])
+        self.assertEqual(re.findall(r'<h3 id="(m-[^"]+)">', html), ["m-2026-12", "m-2027-01"])
+
+    def test_month_links_in_japanese(self):
+        nav = re.search(r'(?s)<nav class="month-links" aria-label="月別">(.*?)</nav>', self.html["ja"]).group(1)
+        self.assertIn(">2026年12月</a>", nav)
+        self.assertIn(">過去のイベント</a>", nav)

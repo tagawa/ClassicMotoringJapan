@@ -1,14 +1,41 @@
 {% extends "base.html" %}
-{% from "icons.html" import map_link, cancelled_cross, calendar_links, drop_passed, event_hero %}
+{% from "icons.html" import map_link, calendar_links, drop_passed, event_hero, status_cell, mark_held, event_facts %}
 {% block main %}
 <h1>{{ local(ev, "name") }}</h1>
 {% if ev.name_ja and lang == "en" %}<p class="ja" lang="ja">{{ ev.name_ja }}</p>{% endif %}
+{% if rows %}
+{# Every edition is rendered, oldest first, because the build never reads the clock: the script
+   below shows the first not yet ended in Japan. Without it, the latest edition shows. #}
+<section class="coming-up" aria-label="{{ t.next_date_label }}">
+{% for r in rows %}
+<div class="coming-up-item" data-ends="{{ r.ed.end.isoformat() }}"{% if not loop.last %} hidden{% endif %}>
+  <span class="leaf" aria-hidden="true"><span class="leaf-day">{{ r.leaf[0] }}</span><span class="leaf-date">{{ r.leaf[1] }}</span></span>
+  <div class="coming-up-text">
+    <p class="coming-up-when">{{ r.when_full }}</p>
+    <p class="coming-up-status">{{ status_cell(r) }}</p>
+    <p class="meta">{{ event_facts(r) }}</p>
+{% if r.ics_path %}
+    <p class="calendar-links" data-hide-after="{{ r.ed.end.isoformat() }}">{{ calendar_links(r, root, stacked=false) }}</p>
+{% endif %}
+  </div>
+</div>
+{% endfor %}
+<div class="coming-up-none" hidden>
+  <p class="coming-up-when">{{ t.next_not_announced }}</p>
+  <p>{{ t.checked }}{{ verified | ymd }}{{ t.against_open }}<a href="{{ ev.official_url }}">{{ ev.official_url | domain }}</a>{{ t.against_close }}</p>
+{% for r in rows if r.ed.status != "cancelled" %}
+  <p class="last-held" data-ends="{{ r.ed.end.isoformat() }}" hidden>{{ t.last_held }}{% if r.has_page %}<a href="{{ home }}{{ r.path }}">{{ r.when_full }}</a>{% else %}{{ r.when_full }}{% endif %}</p>
+{% endfor %}
+  <p class="meta">{{ event_facts(rows | last) }}</p>
+</div>
+</section>
+{% endif %}
 {{ event_hero(photo, root, home) }}
 {% if ev.summary_en %}
 {{ ev.summary_en | prose_para("lede") }}
 {% endif %}
 
-<h2>{{ t.dates }}</h2>
+<h2 id="dates">{{ t.dates }}</h2>
 {% if rows %}
 {% set show_details = rows | selectattr("has_page") | list %}
 <div class="table-wrap" tabindex="0" role="region" aria-label="{{ t.dates }}">
@@ -20,7 +47,7 @@
       <tr role="row">
         <th class="edition num" scope="row" role="rowheader">{{ r.label }}</th>
         <td class="dates" role="cell">{{ r.when_full }}</td>
-        <td class="status" role="cell">{% if r.ed.status == "tentative" %}<span class="dot tentative" aria-hidden="true"></span>{{ t.not_confirmed }}{% elif r.ed.status == "cancelled" %}{{ cancelled_cross() }}{{ t.cancelled }}{% else %}<span class="dot" aria-hidden="true"></span><span data-last-day="{{ r.ed.end.isoformat() }}">{{ t.confirmed }}</span>{% endif %}</td>
+        <td class="status" role="cell">{{ status_cell(r) }}</td>
 {% if show_details %}
         <td class="details" role="cell">{% if r.has_page %}<a href="{{ home }}{{ r.path }}">{{ r.parts_phrase }}</a>{% endif %}</td>
 {% endif %}
@@ -79,18 +106,30 @@
 {{ drop_passed() }}
 {% endif %}
 {% if rows %}
+{{ mark_held() }}
 <script>
   (function () {
-    // A confirmed edition that has run is "Held", with a muted dot. Past means its last day
-    // has ended in Japan, the same test the home page uses to move an entry to Past events.
+    // The next-date block: the first edition whose last day has not ended in Japan, or, with
+    // none, "not announced" and the last edition held.
     var todayInJapan = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
-    var cells = document.querySelectorAll("[data-last-day]");
-    for (var i = 0; i < cells.length; i++) {
-      if (cells[i].getAttribute("data-last-day") < todayInJapan) {
-        cells[i].textContent = {{ t.held | tojson }};
-        cells[i].parentNode.className += " held";
+    var items = document.querySelectorAll(".coming-up-item"), shown = null, i;
+    for (i = 0; i < items.length; i++) {
+      if (!shown && items[i].getAttribute("data-ends") >= todayInJapan) {
+        shown = items[i];
+        items[i].removeAttribute("hidden");
+      } else {
+        items[i].setAttribute("hidden", "");
       }
     }
+    if (shown) return;
+    var none = document.querySelector(".coming-up-none");
+    if (!none) return;
+    none.removeAttribute("hidden");
+    var held = none.querySelectorAll(".last-held"), last = null;
+    for (i = 0; i < held.length; i++) {
+      if (held[i].getAttribute("data-ends") < todayInJapan) last = held[i];
+    }
+    if (last) last.removeAttribute("hidden");
   })();
 </script>
 {% endif %}

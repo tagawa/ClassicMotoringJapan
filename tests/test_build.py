@@ -766,6 +766,7 @@ class FathomEventTests(unittest.TestCase):
         "Entry list opened": r'<details class="all-cars"',
         "Source opened": r'<a href="https://example\.com/',
         "Section link used": r'<a href="#(videos|cars|route|course)"',
+        "Month link used": r'<a href="#(m-\d{4}-\d{2}|past-h)"',
         "Video played": None,
         "404 page shown": None,
     }
@@ -806,8 +807,10 @@ class FathomEventTests(unittest.TestCase):
                 self.assertIsNotNone(self.ELEMENTS[name], f"{rel}: {name} is sent by a script, not an element")
                 self.assertRegex(tag, self.ELEMENTS[name], f"{rel}: {name}")
         html = self.pages["events/autumn-rally/2026/index.html"]
+        # The month links are on the home page alone.
         self.assertEqual({name for _, name in self.counted(html)},
-                         {name for name, tag in self.ELEMENTS.items() if tag})
+                         {name for name, tag in self.ELEMENTS.items() if tag} - {"Month link used"})
+        self.assertIn("Month link used", {n for _, n in self.counted(self.pages["index.html"])})
 
     def test_new_events_sit_on_english_and_japanese_pages_alike(self):
         for home in ("", "ja/"):

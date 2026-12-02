@@ -91,6 +91,7 @@ def make_rows(events: dict, editions: list, makes: dict | None = None) -> list[d
             "cutoff_year": ed.get("cutoff_year") or ev.get("cutoff_year"),
             "when": fmt_range(ed["start"], ed["end"]),
             "when_day": fmt_span(ed["start"], ed["end"]),
+            "leaf": fmt_leaf(ed["start"], ed["end"]),
             # A list published before the event can still change, but once we have
             # re-checked the source after the event ended, what we show is the last word.
             "chart": route_chart(ed.get("route")),
@@ -119,6 +120,7 @@ def make_rows(events: dict, editions: list, makes: dict | None = None) -> list[d
             r["day_end_dt"] = _local_dt(ed["start"], ed["end_time"])
             days = (ed["end"] - ed["start"]).days + 1
             r["rrule"] = f"FREQ=DAILY;COUNT={days}" if days > 1 else None
+            r["hours"] = f"{ed['start_time']} to {ed['end_time']}" + (" each day" if days > 1 else "")
             r["when_full"] = (f"{fmt_span(ed['start'], ed['end'], year=True)}, "
                               f"{ed['start_time']} to {ed['end_time']} Japan time"
                               + (" each day" if days > 1 else ""))
@@ -157,11 +159,13 @@ def month_groups(rows: list[dict]) -> list[dict]:
         start, end = r["ed"]["start"], r["ed"]["end"]
         key = f"{start:%Y-%m}"
         if not months or months[-1]["key"] != key:
-            months.append({"key": key, "label": f"{start:%B %Y}", "days": []})
+            months.append({"key": key, "label": f"{start:%B %Y}", "short": f"{start:%b %Y}", "days": []})
         days = months[-1]["days"]
         day = next((d for d in days if (d["start"], d["end"]) == (start, end)), None)
         if day is None:
             day = {"start": start, "end": end, "when": r["when_day"], "leaf": fmt_leaf(start, end), "rows": []}
             days.append(day)
         day["rows"].append(r)
+    for month in months:
+        month["count"] = sum(len(day["rows"]) for day in month["days"])
     return months
