@@ -25,6 +25,10 @@ videos:
   - youtube_id: JcWXRzkxLzI
     label_en: Cars leaving the start line in Shiodome
     label_ja: 汐留のスタートラインを出る車両
+  # Video by Auto Talk with Yuki.
+  - youtube_id: hqwR4kPZFpQ
+    label_en: The start and finish in Shiodome
+    label_ja: 汐留でのスタートとゴール
 # From the 2026 guide. On the edition, not the event: the 2025 entry list has
 # later cars and no source gives that year's limit.
 cutoff_year: 1976
