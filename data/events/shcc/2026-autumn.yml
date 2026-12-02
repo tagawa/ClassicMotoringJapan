@@ -235,6 +235,10 @@ videos:
   - youtube_id: nmMIb9Kqa8Y
     label_en: Time trial runs and the paddock at Oiso Long Beach
     label_ja: 大磯ロングビーチでのタイムトライアルとパドック
+  # The club's own channel (湘南ヒストリックカークラブch).
+  - youtube_id: OgKiQj30L54
+    label_en: The cars, and the time trial runs
+    label_ja: 参加車両紹介と走行
 course:
   # Written by tools/course.py from course20261108.pdf. Rerun it rather than editing by hand.
   line:

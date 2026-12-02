@@ -15,3 +15,7 @@ videos:
   - youtube_id: BfJF_w3AvRw
     label_en: The cars on show, and visitors' cars
     label_ja: 展示車両と来場者の車
+  # Video by 39-Car Life.
+  - youtube_id: G0fv3N5Ho-E
+    label_en: The cars arriving, and the day until closing
+    label_ja: 朝の入場から閉会まで
