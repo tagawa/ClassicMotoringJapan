@@ -12,11 +12,52 @@ html {
 }
 body { margin: 0; font-size: 16px; line-height: 1.6; }
 
+/* The frame: 1104 inside its padding, room for a 720 main column, 48 between and a 336 side
+   column (spec 6.5). Text keeps the 720 measure; the rest of the frame is for the side column
+   and for sections that are not text. */
 .site-header, main, .site-footer {
-  max-width: 720px;
+  max-width: 1136px;
   margin: 0 auto;
   padding-left: 16px;
   padding-right: 16px;
+}
+main > *, .site-footer > *, .page-main, .page-side { max-width: 720px; }
+main > .page-columns, main > .videos, main > .route-columns { max-width: none; }
+/* Rows that hang left for their margins keep a 720 column: 24px for photos, 32px for strips. */
+main > .photos { max-width: 744px; }
+main > .strips { max-width: 752px; }
+/* Side column beside the main one from the first window where no row of SHCC's Dates table
+   runs past 2 lines beside a side column of at least 288 (the narrowest photo or video).
+   Found by SideColumnLayoutTest's sweep, 2026-12-02. Narrower, the two stack in source order. */
+@media (min-width: 960px) {
+  .page-columns { display: flex; align-items: flex-start; }
+  .page-main { flex: 1 1 588px; min-width: 0; }
+  .page-side { order: 2; flex: 1 1 288px; max-width: 336px; margin-left: 48px; }
+  .page-side > :first-child { margin-top: 0; }
+  .page-side-sticky { position: sticky; top: 16px; }
+  /* Too narrow for labels beside the facts, so they stack as on a phone. */
+  .page-side .facts { grid-template-columns: 1fr; gap: 4px; }
+  .page-side .facts dd { margin-bottom: 16px; }
+  /* Nor room for both edition links on one line: they stack, as on a phone. */
+  .page-side .edition-steps .step { display: block; }
+  .page-side .edition-steps .bar { display: none; }
+  .page-side .edition-steps .bar + .step { margin-top: 8px; }
+  /* The home page's month links become a list, each month on a line with its count. */
+  .page-side .month-links { margin-top: 24px; padding-top: 16px; border-top: 1px solid #E0E0E0; }
+  .page-side .month-links ul { margin-left: 0; }
+  .page-side .month-links li { display: block; margin-left: 0; }
+  .page-side .month-links li[hidden] { display: none; }
+  .page-side .month-links .count { display: inline; float: right; padding: 4px 0; color: #5C5C5C; }
+}
+/* Route map beside the day chart and tables from the first window where no route table row
+   runs past 2 lines (or past its own height when stacked) beside a 336 map. La Festa Autunno's long place
+   names need about 704 of the tables' 720, so this is close to the full frame.
+   Found by EditionWideLayoutTest's sweep, 2026-12-02. */
+@media (min-width: 1120px) {
+  .route-columns { display: flex; align-items: flex-start; }
+  .route-figure { flex: 0 0 336px; max-width: 336px; position: sticky; top: 16px; }
+  .route-timetable { flex: 1 1 720px; max-width: 720px; min-width: 0; margin-left: 48px; }
+  .route-timetable > :first-child { margin-top: 0; }
 }
 .site-header { padding-top: 24px; padding-bottom: 32px; }
 
@@ -355,6 +396,10 @@ summary { cursor: pointer; font-weight: 600; }
   .dates-table tr.calendar-links { display: block; padding-top: 0; border-top: 0; }
 }
 
+/* No content-defined break: without these rules nothing scrolls sideways from 640 down to 400,
+   and lines wrap a little more at each step from about 620 (sweep of the home, SHCC and two
+   edition pages, 2026-12-02). 480 is kept as a judgement of when the 160px label column
+   leaves the text too narrow, not as a measured width. */
 @media (max-width: 480px) {
   .facts { grid-template-columns: 1fr; gap: 4px; }
   /* The date goes above its events; each thumbnail stays beside its own event. */
@@ -383,6 +428,8 @@ summary { cursor: pointer; font-weight: 600; }
   .all-cars { border-top-color: #333333; border-bottom-color: #333333; }
   .events .meta { color: #A8A8A8; }
   .coming-up .meta { color: #A8A8A8; }
+  .page-side .month-links { border-top-color: #333333; }
+  .page-side .month-links .count { color: #A8A8A8; }
   .coming-up { border-top-color: #333333; border-bottom-color: #333333; }
   .month h2 { border-bottom-color: #EBEBEB; }
   .badge { background: #3A300F; color: #F3D98B; }

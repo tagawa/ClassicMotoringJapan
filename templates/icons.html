@@ -100,8 +100,8 @@
 {% set stop = '<span class="visually-hidden">. </span>' | safe %}<span class="fact-list">{% if hours and r.hours %}<span class="fact">{{ clock_icon() }}{{ r.hours }}{{ stop }}</span>{% endif %}<span class="fact">{{ pin_icon() }}{{ r.prefecture | pref }}{{ stop }}</span><span class="fact{% if r.ev.spectator_fee_jpy is none %} fee-unannounced{% endif %}">{{ ticket_icon() }}{{ r.ev.spectator_fee_jpy | fee }}{{ stop }}</span>{% if r.has_route %}<span class="fact">{{ route_icon() }}{{ t.driven_route }}{{ stop }}</span>{% endif %}{% if r.cutoff_year %}<span class="fact">{{ car_icon() }}{{ t.cars_to(r.cutoff_year) }}{{ stop }}</span>{% endif %}</span>
 {%- endmacro %}
 
-{# The content column less its 16px padding each side, up to the column's 720px (spec 4.10). #}
-{% set hero_sizes = "(max-width: 720px) calc(100vw - 32px), 688px" %}
+{# The window less the frame's 16px padding each side, up to the main column's 720px (spec 4.10, 6.5). #}
+{% set hero_sizes = "(max-width: 752px) calc(100vw - 32px), 720px" %}
 {% macro srcset(files, root) %}{% for src, w in files %}{{ root }}{{ src }} {{ w }}w{{ ", " if not loop.last }}{% endfor %}{% endmacro %}
 
 {# A photo under the heading, on event, edition and make pages. The caller gives the caption's
@@ -119,8 +119,8 @@
 {%- endmacro %}
 
 {# A make page's photos under "Photos" (spec 4.12): one per row on a phone, two from 632px,
-   where a pair is 332px each in the 688px column. #}
-{% set grid_sizes = "(min-width: 720px) 332px, (min-width: 632px) calc((100vw - 56px) / 2), calc(100vw - 32px)" %}
+   where a pair is 348px each in the 720px column. #}
+{% set grid_sizes = "(min-width: 752px) 348px, (min-width: 632px) calc((100vw - 56px) / 2), calc(100vw - 32px)" %}
 {% macro grid_photo(photo, root, caption) -%}
 <figure class="photo">
   <picture>

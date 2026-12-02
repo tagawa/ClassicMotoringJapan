@@ -7,6 +7,10 @@
 <svg class="venue-map-defs" width="0" height="0" aria-hidden="true" focusable="false"><defs><path id="japan" d="{{ japan }}"/></defs></svg>
 {% endif %}
 
+{# The year strip and month links first, so a phone shows them above the list; on a wide
+   window they move into the side column and stay in view (spec 5, 6.5). #}
+<div class="page-columns">
+<div class="page-side page-side-sticky">
 {% if years %}
 <div id="years">
 <ol class="chart years">
@@ -34,7 +38,8 @@
     <li data-month="past" hidden><a href="#past-h" data-fathom="Month link used">{{ t.past_events }}</a> <span class="count">0</span></li>
   </ul>
 </nav>
-
+</div>
+<div class="page-main">
 <section id="upcoming" aria-labelledby="upcoming-h">
 {# Every edition, oldest first, until the script below moves the past ones out. Only then
    is "Upcoming" true, so the script sets it and a reader without JavaScript never sees it. #}
@@ -83,6 +88,8 @@
     <div id="past-list"></div>
   </details>
 </section>
+</div>
+</div>
 
 {% endblock %}
 

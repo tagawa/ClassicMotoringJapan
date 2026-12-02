@@ -3,7 +3,11 @@
 {% block main %}
 <h1>{{ local(ev, "name") }}</h1>
 {% if ev.name_ja and lang == "en" %}<p class="ja" lang="ja">{{ ev.name_ja }}</p>{% endif %}
+{# The next-date block first, so a phone shows it above the photo; on a wide window it moves
+   into the side column beside the rest (spec 6.5). #}
+<div class="page-columns">
 {% if rows %}
+<div class="page-side page-side-sticky">
 {# Every edition is rendered, oldest first, because the build never reads the clock: the script
    below shows the first not yet ended in Japan. Without it, the latest edition shows. #}
 <section class="coming-up" aria-label="{{ t.next_date_label }}">
@@ -29,7 +33,9 @@
   <p class="meta">{{ event_facts(rows | last) }}</p>
 </div>
 </section>
+</div>
 {% endif %}
+<div class="page-main">
 {{ event_hero(photo, root, home) }}
 {% if ev.summary_en %}
 {{ ev.summary_en | prose_para("lede") }}
@@ -99,6 +105,8 @@
   <dt>{{ t.last_verified }}</dt>
   <dd>{{ verified | ymd }}</dd>
 </dl>
+</div>
+</div>
 {% endblock %}
 
 {% block scripts %}

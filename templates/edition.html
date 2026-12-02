@@ -29,7 +29,17 @@
 </nav>
 <h1>{{ local(ev, "name") }} {{ r.label }}</h1>
 {% if ev.name_ja and lang == "en" %}<p class="ja" lang="ja">{{ ev.name_ja }}</p>{% endif %}
+{# Beside a photo, on a wide window, the facts and the ways on sit in a side column (spec 6.5).
+   Not sticky: the sections below use the frame's full width. #}
+{% if photo %}
+<div class="page-columns">
+<div class="page-main">
+{% endif %}
 {{ event_hero(photo, root, home) }}
+{% if photo %}
+</div>
+<div class="page-side">
+{% endif %}
 
 {% if ed.status == "tentative" %}
 <p class="note"><a href="{{ ed.source_url }}">{{ ed.source_url | domain }}</a>{{ t.unconfirmed_after }}</p>
@@ -81,6 +91,10 @@
 {% endfor %}
 </nav>
 {% endif %}
+{% if photo %}
+</div>
+</div>
+{% endif %}
 
 {% for section in r.sections %}
 {% if section == "route" %}
@@ -91,7 +105,8 @@
 {% endif %}
 {% if r.route_map %}
 {% set rm = r.route_map %}
-<figure class="course">
+<div class="route-columns">
+<figure class="course route-figure">
   <div class="course-frame" style="padding-top: {{ rm.shape }}%">
   <svg class="route-map" viewBox="{{ rm.viewbox }}" role="img" aria-label="{{ t.route_map_label }}" focusable="false">
     <rect class="route-sea" x="0" y="0" width="{{ rm.width }}" height="{{ rm.height }}"/>
@@ -116,6 +131,7 @@
   </div>
   <figcaption>{{ t.route_map_caption }}{% if rm.overnights %}{{ t.route_map_overnight }}{% endif %}</figcaption>
 </figure>
+<div class="route-timetable">
 {% endif %}
 {% if r.chart %}
 <ol class="chart">
@@ -149,6 +165,10 @@
   </table>
 </div>
 {% endfor %}
+{% if r.route_map %}
+</div>
+</div>
+{% endif %}
 
 {% elif section == "cars" %}
 <h2 id="cars">{{ r.cars_label }}</h2>

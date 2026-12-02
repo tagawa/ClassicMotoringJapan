@@ -64,7 +64,7 @@ def write_photo(data: Path, slug: str, size=(1600, 900), meta=()) -> None:
     save_jpeg(data / "photos" / f"{slug}.jpg", size, meta)
 
 
-SIZES = 'sizes="(max-width: 720px) calc(100vw - 32px), 688px"'
+SIZES = 'sizes="(max-width: 752px) calc(100vw - 32px), 720px"'
 
 
 def assert_picture(case: unittest.TestCase, html: str, stem: str, height: int) -> None:
@@ -854,7 +854,7 @@ class CarPhotoCaptionTests(unittest.TestCase):
                          ["photos/cars/dirty.jpg carries XMP: run it through tools/photo.py"])
 
 
-GRID_SIZES = 'sizes="(min-width: 720px) 332px, (min-width: 632px) calc((100vw - 56px) / 2), calc(100vw - 32px)"'
+GRID_SIZES = 'sizes="(min-width: 752px) 348px, (min-width: 632px) calc((100vw - 56px) / 2), calc(100vw - 32px)"'
 CREDITED = {"credit": "Test Author", "license": "CC BY-SA 4.0",
             "source_url": "https://commons.wikimedia.org/wiki/File:Test.jpg"}
 # The page's photo, then two under "Photos": one of the owner's taken at an edition with a page,

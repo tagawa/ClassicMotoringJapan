@@ -3,6 +3,7 @@
 Needs Playwright with Chromium. Skipped when Playwright isn't installed, which is
 the normal case here and on GitHub (see the README's local checks).
 """
+import re
 import sys
 import unittest
 from pathlib import Path
@@ -730,7 +731,7 @@ class MakePagePhotosTest(unittest.TestCase):
 
     def test_two_per_row_on_a_desktop_and_a_lone_last_photo_keeps_their_width(self):
         (l1, t1, w1), (l2, t2, w2), (l3, t3, w3) = self.boxes(1280)
-        self.assertEqual((w1, w2, w3), (332, 332, 332))
+        self.assertEqual((w1, w2, w3), (348, 348, 348))
         self.assertEqual(t1, t2)
         self.assertGreater(t3, t1)
         self.assertEqual(l3, l1)
@@ -883,3 +884,254 @@ class MonthLinksTest(unittest.TestCase):
 
     def test_before_anything_has_passed_there_is_no_past_link(self):
         self.assertEqual(self.links_at("2026-12-01T03:00:00Z")["links"], [["Dec 2026", "2"], ["Jan 2027", "1"]])
+
+
+# Rows that have wrapped past two lines. Two lines plus the 8px top and bottom padding and the
+# 1px border measure 68px; the bar is half a line above that, so rounding cannot cross it. Rows of the Dates table that are not calendar links, or of the
+# route tables, by the selector given.
+LONG_ROWS = """(selector) => {
+  var rows = document.querySelectorAll(selector), long = [];
+  for (var i = 0; i < rows.length; i++) {
+    var cell = rows[i].querySelector('th, td');
+    var line = parseFloat(getComputedStyle(cell).lineHeight);
+    if (rows[i].getBoundingClientRect().height > 2.5 * line + 17) long.push(rows[i].textContent.replace(/\\s+/g, ' ').slice(0, 40));
+  }
+  return long;
+}"""
+DATES_ROWS = ".dates-table tbody tr:not(.calendar-links)"
+STYLESHEET = Path(__file__).resolve().parent.parent / "static" / "style.css"
+
+
+def media_block(marker: str) -> tuple[int, str]:
+    """The width and the rules of the media query that follows the comment starting with marker."""
+    found = re.search(r"(?s)/\* " + re.escape(marker) + r".*?\*/\s*@media \(min-width: (\d+)px\) \{\n(.*?)\n\}",
+                      STYLESHEET.read_text(encoding="utf-8"))
+    return int(found.group(1)), found.group(2)
+
+
+@unittest.skipIf(sync_playwright is None, "playwright not installed")
+class SideColumnLayoutTest(unittest.TestCase):
+    """The side column sits beside the main one from the first window where the Dates table still fits (spec 6.5)."""
+
+    MARKER = "Side column beside the main one"
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = temp_dir(cls)
+        # The real data: SHCC's six-edition table is what the Dates table's widths were measured on.
+        build.build(Path(__file__).resolve().parent.parent / "data", cls.tmp / "site")
+        cls.site = cls.tmp / "site"
+        try:
+            cls.pw = sync_playwright().start()
+            cls.browser = cls.pw.chromium.launch()
+        except Exception as e:
+            raise unittest.SkipTest(f"chromium unavailable: {e}")
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.browser.close()
+        cls.pw.stop()
+
+    def open(self, width: int, path: str = "events/shcc/index.html", style: str = ""):
+        page = self.browser.new_page(viewport={"width": width, "height": 800})
+        self.addCleanup(page.close)
+        page.goto((self.site / path).as_uri())
+        if style:
+            page.add_style_tag(content=style)
+        return page
+
+    def box(self, page, selector: str) -> dict:
+        return page.locator(selector).first.bounding_box()
+
+    def test_breakpoint_sweep(self):
+        width, rules = media_block(self.MARKER)
+        # Check the check: a phone's stacked table has rows past two lines.
+        self.assertGreater(len(self.open(400).evaluate(LONG_ROWS, DATES_ROWS)), 0)
+        first = next((w for w in range(700, 1201, 10)
+                      if not self.open(w, style=rules).evaluate(LONG_ROWS, DATES_ROWS)), None)
+        self.assertIsNotNone(first, "no window from 700 to 1200 fits the Dates table beside the side column")
+        self.assertEqual(width, first)
+        # And with the stylesheet as it is, no wider window breaks it either.
+        for w in range(width, 1201, 20):
+            with self.subTest(width=w):
+                self.assertEqual(self.open(w).evaluate(LONG_ROWS, DATES_ROWS), [])
+
+    def test_stacked_below_the_breakpoint(self):
+        page = self.open(media_block(self.MARKER)[0] - 1)
+        self.assertLessEqual(self.box(page, ".page-side")["y"] + self.box(page, ".page-side")["height"],
+                             self.box(page, ".page-main")["y"] + 1)
+
+    def test_side_by_side_from_the_breakpoint(self):
+        page = self.open(media_block(self.MARKER)[0])
+        main, side = self.box(page, ".page-main"), self.box(page, ".page-side")
+        self.assertGreaterEqual(side["x"], main["x"] + main["width"] + 48 - 1)
+        self.assertEqual(page.evaluate(OVERFLOW)[0], 0)
+
+    def test_frame_stops_at_1104(self):
+        page = self.open(1600)
+        inner = page.evaluate("() => { var m = document.querySelector('main'), s = getComputedStyle(m);"
+                              " return m.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight); }")
+        self.assertEqual(inner, 1104)
+        self.assertEqual(self.box(page, ".page-side")["width"], 336)
+
+    def test_side_stays_in_view(self):
+        page = self.open(1280)
+        page.locator("h2", has_text="Visiting").scroll_into_view_if_needed()
+        self.assertAlmostEqual(self.box(page, ".page-side")["y"], 16, delta=1)
+
+    def test_text_keeps_its_measure(self):
+        page = self.open(1600)
+        widths = page.evaluate("() => Array.prototype.map.call(document.querySelectorAll('main p, main h1'),"
+                               " function (p) { return p.getBoundingClientRect().width; })")
+        self.assertGreater(len(widths), 3)
+        self.assertLessEqual(max(widths), 720)
+
+    def test_page_without_side_column_starts_at_frame_edge(self):
+        page = self.open(1600, "about/index.html")
+        self.assertEqual(self.box(page, "main h1")["x"], self.box(page, ".brand")["x"])
+        self.assertLessEqual(self.box(page, "main p")["width"], 720)
+
+
+# Each route table row's height, by its index across the page.
+ROUTE_HEIGHTS = """() => Array.prototype.map.call(document.querySelectorAll('.route-timetable tbody tr'), function (r) {
+  return [r.getBoundingClientRect().height, parseFloat(getComputedStyle(r.querySelector('td')).lineHeight)];
+})"""
+STACK_ROUTE = ".route-columns { display: block !important; } .route-timetable { margin-left: 0 !important; }"
+
+
+@unittest.skipIf(sync_playwright is None, "playwright not installed")
+class EditionWideLayoutTest(unittest.TestCase):
+    """On a wide window an edition page uses the frame: facts beside the photo, videos in threes,
+    the route map beside its timetable (spec 4.8, 5, 6.5)."""
+
+    ROUTE_MARKER = "Route map beside the day chart"
+    COPPA = "events/coppa-di-tokyo/2026/index.html"
+    FESTA = "events/la-festa-autunno/2026/index.html"
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = temp_dir(cls)
+        build.build(Path(__file__).resolve().parent.parent / "data", cls.tmp / "site")
+        cls.site = cls.tmp / "site"
+        try:
+            cls.pw = sync_playwright().start()
+            cls.browser = cls.pw.chromium.launch()
+        except Exception as e:
+            raise unittest.SkipTest(f"chromium unavailable: {e}")
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.browser.close()
+        cls.pw.stop()
+
+    def open(self, width: int, path: str, style: str = ""):
+        page = self.browser.new_page(viewport={"width": width, "height": 800})
+        self.addCleanup(page.close)
+        page.goto((self.site / path).as_uri())
+        if style:
+            page.add_style_tag(content=style)
+        return page
+
+    def box(self, page, selector: str) -> dict:
+        return page.locator(selector).first.bounding_box()
+
+    def test_photo_in_main_and_facts_steps_and_jumps_in_side(self):
+        page = self.open(1280, self.COPPA)
+        for selector in (".page-main .hero", ".page-side .facts", ".page-side .edition-steps", ".page-side .on-this-page"):
+            self.assertEqual(page.locator(selector).count(), 1, selector)
+        # Not sticky: the sections below use the frame's full width.
+        self.assertEqual(page.locator(".page-side-sticky").count(), 0)
+
+    def test_facts_beside_photo(self):
+        page = self.open(1280, self.COPPA)
+        hero, side = self.box(page, ".page-main .hero"), self.box(page, ".page-side")
+        self.assertLessEqual(abs(side["y"] - hero["y"]), 8)
+        self.assertGreaterEqual(side["x"], hero["x"] + hero["width"] + 48 - 1)
+
+    def test_three_videos_in_a_row(self):
+        tops = [round(b["y"]) for b in (v.bounding_box() for v in self.open(1280, self.COPPA).locator(".videos > .video").all())]
+        self.assertEqual(len(tops), 3)
+        self.assertEqual(len(set(tops)), 1)
+        tops = [round(b["y"]) for b in (v.bounding_box() for v in self.open(900, self.COPPA).locator(".videos > .video").all())]
+        self.assertEqual((tops[0] == tops[1], tops[2] > tops[0]), (True, True))
+
+    def test_route_sweep(self):
+        width, rules = media_block(self.ROUTE_MARKER)
+        # Stacked at 1280, each row's own height: a row already past two lines may stay that tall.
+        base = [h for h, _ in self.open(1280, self.FESTA, STACK_ROUTE).evaluate(ROUTE_HEIGHTS)]
+        self.assertGreater(len(base), 20)
+
+        def long_rows(page) -> int:
+            return sum(1 for (h, line), b in zip(page.evaluate(ROUTE_HEIGHTS), base) if h > max(b + 1, 2.5 * line + 17))
+        # Check the check: a phone squeezes rows past two lines.
+        self.assertGreater(long_rows(self.open(400, self.FESTA, rules)), 0)
+        first = next((w for w in range(700, 1201, 10) if not long_rows(self.open(w, self.FESTA, rules))), None)
+        self.assertIsNotNone(first, "no window from 700 to 1200 fits the route tables beside the map")
+        self.assertEqual(width, first)
+        page = self.open(width, self.FESTA)
+        self.assertEqual(self.box(page, ".route-figure")["width"], 336)
+        self.assertEqual(round(self.box(page, ".route-figure")["y"]), round(self.box(page, ".route-timetable")["y"]))
+
+    def test_route_map_stays_in_view(self):
+        page = self.open(1280, self.FESTA)
+        page.locator(".route-timetable h3").nth(1).scroll_into_view_if_needed()
+        self.assertAlmostEqual(self.box(page, ".route-figure")["y"], 16, delta=1)
+
+
+@unittest.skipIf(sync_playwright is None, "playwright not installed")
+class HomeWideLayoutTest(unittest.TestCase):
+    """On a wide window the home page's year strip and month links sit beside the list, in view (spec 5)."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = temp_dir(cls)
+        build.build(Path(__file__).resolve().parent.parent / "data", cls.tmp / "site")
+        cls.home = (cls.tmp / "site" / "index.html").as_uri()
+        try:
+            cls.pw = sync_playwright().start()
+            cls.browser = cls.pw.chromium.launch()
+        except Exception as e:
+            raise unittest.SkipTest(f"chromium unavailable: {e}")
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.browser.close()
+        cls.pw.stop()
+
+    def open(self, width: int):
+        ctx = self.browser.new_context(viewport={"width": width, "height": 800}, timezone_id="Europe/London")
+        self.addCleanup(ctx.close)
+        page = ctx.new_page()
+        page.clock.set_fixed_time("2026-12-02T03:00:00Z")
+        page.goto(self.home)
+        return page
+
+    def test_strip_and_month_links_beside_the_list(self):
+        page = self.open(1280)
+        self.assertEqual(page.locator(".page-side #years").count(), 1)
+        self.assertEqual(page.locator(".page-side .month-links").count(), 1)
+        main, side = page.locator(".page-main").bounding_box(), page.locator(".page-side").bounding_box()
+        self.assertGreaterEqual(side["x"], main["x"] + main["width"] + 48 - 1)
+
+    def test_each_month_on_its_own_line_with_its_count_at_the_right(self):
+        rows = self.open(1280).evaluate("""() => Array.prototype.filter.call(document.querySelectorAll('.month-links li'),
+          function (li) { return !li.hidden; }).map(function (li) {
+            var box = li.getBoundingClientRect(), count = li.querySelector('.count').getBoundingClientRect();
+            return [box.top, box.right - count.right, count.width];
+          })""")
+        self.assertGreater(len(rows), 3)
+        self.assertEqual(len({round(top) for top, _, _ in rows}), len(rows))
+        for _, gap, width in rows:
+            self.assertLessEqual(gap, 1)
+            self.assertGreater(width, 0)
+
+    def test_side_stays_in_view(self):
+        page = self.open(1280)
+        page.locator("#m-2027-01").scroll_into_view_if_needed()
+        self.assertAlmostEqual(page.locator(".page-side").bounding_box()["y"], 16, delta=1)
+
+    def test_stacked_below_the_breakpoint(self):
+        page = self.open(media_block(SideColumnLayoutTest.MARKER)[0] - 1)
+        side, main = page.locator(".page-side").bounding_box(), page.locator(".page-main").bounding_box()
+        self.assertLessEqual(side["y"] + side["height"], main["y"] + 1)
+        self.assertFalse(page.locator(".month-links .count").first.is_visible())

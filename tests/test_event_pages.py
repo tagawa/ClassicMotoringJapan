@@ -1083,3 +1083,15 @@ class EditionStatusTests(unittest.TestCase):
     def test_dates_heading_has_its_anchor(self):
         for home in ("", "ja/"):
             self.assertIn('<h2 id="dates">', self.page(f"{home}events/autumn-rally"), home)
+
+
+class EditionColumnsTests(unittest.TestCase):
+    """An edition page has a side column only beside a photo (spec 5, 6.5)."""
+
+    def test_no_photo_no_columns(self):
+        tmp = temp_dir(self)
+        make_fixture(tmp / "data")
+        build.build(tmp / "data", tmp / "site")
+        html = (tmp / "site/events/autumn-rally/2026/index.html").read_text(encoding="utf-8")
+        self.assertIn('<dl class="facts">', html)
+        self.assertNotIn("page-columns", html)
