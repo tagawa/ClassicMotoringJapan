@@ -176,7 +176,10 @@ def make_index(rows: list[dict], makes: dict, groups: dict[str, list[str]], page
         # A visitor scans for the make they follow, so a member whose page is titled by
         # another make first says which page holds it.
         note = page["title"] if page and page["named"][0] != make else None
-        lines.append({"make": make, "page": page, "page_note": note,
+        # Only on the make the photo shows: a Datsun beside the word Nissan would mislabel it.
+        photo = page and page.get("photo")
+        thumb = photo["thumb"] if photo and photo["make"] == make else None
+        lines.append({"make": make, "page": page, "page_note": note, "thumb": thumb,
                       "country": makes.get(make), "cars": cars, "events": events})
     return lines
 

@@ -314,14 +314,18 @@ def unplaced_links(html: str) -> tuple[int, list[str]]:
             elif tag == "th" and self.row is not None and a.get("scope") == "row":
                 self.row[0] = True
             elif tag == "a":
-                self.link = [a.get("aria-label") or "", a.get("href"), bool(a.get("aria-label"))]
+                self.link = [a.get("aria-label") or "", a.get("href"), bool(a.get("aria-label")),
+                             a.get("aria-hidden") == "true"]
 
         def handle_data(self, data):
             if self.link is not None and not self.link[2]:
                 self.link[0] += data
 
         def handle_endtag(self, tag):
-            if tag == "a" and self.link is not None:
+            # A link hidden from screen readers is never read out, so it repeats nothing.
+            if tag == "a" and self.link is not None and self.link[3]:
+                self.link = None
+            elif tag == "a" and self.link is not None:
                 text = " ".join(self.link[0].split())
                 self.links.append((text, self.link[1]))
                 if self.row is not None:
@@ -353,6 +357,9 @@ class RowHeaderTests(unittest.TestCase):
                 '<tr><th scope="row">Charlie</th><td><a href="/c/2026/">2 in 2026</a></td></tr>'
                 '<tr><td>Delta</td><td><a href="/d/2026/">2 in 2026</a></td></tr>'
                 '<tr><td><a href="/cars/fiat/">Fiat</a></td><td><a href="/cars/fiat/">Fiat</a></td></tr>'
+                # Hidden from screen readers (the /cars/ thumbnails), so never read out as "".
+                '<tr><td><a href="/cars/fiat/" aria-hidden="true"><img alt=""></a></td></tr>'
+                '<tr><td><a href="/cars/audi/" aria-hidden="true"><img alt=""></a></td></tr>'
                 '</tbody></table>')
         self.assertEqual(unplaced_links(html), (6, ["1 in 2026", "2 in 2026"]))
 

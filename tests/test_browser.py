@@ -404,9 +404,11 @@ class CarsIndexWidthTest(unittest.TestCase):
         page.goto((self.tmp / "site" / "cars" / "index.html").as_uri())
         box = page.locator(".table-wrap").first
         rows = page.locator(".table-wrap tbody tr").count()
+        thumbs = page.locator(".table-wrap .make-thumb").count()
         scroll, client = box.evaluate("el => [el.scrollWidth, el.clientWidth]")
         page.close()
         self.assertGreater(rows, 50, "expected the real list of makes")
+        self.assertGreater(thumbs, 0, "expected a make's thumbnail, the widest thing a make cell can hold")
         self.assertLessEqual(scroll, client)
 
 

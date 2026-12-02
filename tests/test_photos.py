@@ -549,7 +549,7 @@ class CarPhotoPageTests(unittest.TestCase):
 
     def test_written_files_carry_no_exif_and_keep_the_colour_profile(self):
         written = sorted((self.out / "static/photos/cars").iterdir())
-        self.assertEqual(len(written), 7, "three widths in two formats, and the share image")
+        self.assertEqual(len(written), 9, "three widths in two formats, the share image and two thumbnails")
         for p in written:
             with Image.open(p) as im:
                 self.assertEqual(dict(im.getexif()), {}, p.name)
@@ -603,9 +603,10 @@ class CarPhotoPageTests(unittest.TestCase):
         pages = sorted(p.relative_to(bare / "site") for p in (bare / "site").rglob("*.html"))
         self.assertGreater(len(pages), 10)
         for rel in pages:
-            # The make page shows the photo; the edition page lists it (spec 4.12).
+            # The make page shows the photo; the edition page lists it (spec 4.12); /cars/ shows its thumbnail.
             if rel.as_posix() in ("cars/nissan/index.html", "ja/cars/nissan/index.html",
-                                  "events/meet-b/2026/index.html", "ja/events/meet-b/2026/index.html"):
+                                  "events/meet-b/2026/index.html", "ja/events/meet-b/2026/index.html",
+                                  "cars/index.html", "ja/cars/index.html"):
                 continue
             self.assertEqual((self.out / rel).read_bytes(), (bare / "site" / rel).read_bytes(), rel)
 
@@ -949,9 +950,54 @@ class CarPhotoGridTests(unittest.TestCase):
     def test_only_the_page_photo_gets_hero_files_and_only_the_others_get_grid_files(self):
         names = {p.name for p in (self.out / "static/photos/cars").iterdir()}
         self.assertEqual(names, {f"datsun-meet-b-{w}.{ext}" for w in (720, 1080, 1440) for ext in ("jpg", "webp")}
-                         | {"datsun-meet-b-share.jpg"}
+                         | {"datsun-meet-b-share.jpg", "datsun-meet-b-thumb-64.jpg", "datsun-meet-b-thumb-128.jpg"}
                          | {f"datsun-{n}-grid-{w}.{ext}" for n in ("two", "three") for w in (360, 720, 1080)
                             for ext in ("jpg", "webp")})
+
+
+class CarIndexThumbnailTests(unittest.TestCase):
+    """/cars/ (spec 5): the Nissan group's first photo is a Datsun, so only the Datsun row shows it."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = temp_dir(cls)
+        cls.data, cls.out = cls.tmp / "data", cls.tmp / "site"
+        write_car_site(cls.data, {"Nissan": [CarPhotoPageTests.ENTRY]})
+        build.build(cls.data, cls.out)
+
+    def make_cell(self, make: str, rel="cars/index.html") -> str:
+        html = (self.out / rel).read_text(encoding="utf-8")
+        cells = re.findall(r"(?s)<tr><td[^>]*>(.*?)</td>", html)
+        return next(c for c in cells if re.search(rf">{re.escape(make)}(<|$)", c))
+
+    def test_the_datsun_row_ends_with_its_thumbnail_linked_like_the_name(self):
+        for rel, root in (("cars/index.html", "../"), ("ja/cars/index.html", "../../")):
+            with self.subTest(rel=rel):
+                cell = self.make_cell("Datsun", rel)
+                name_href = re.search(r'<a href="([^"]+)">Datsun</a>', cell).group(1)
+                thumb = re.search(r'<a class="make-thumb"([^>]*)><img ([^>]*)></a>$', cell)
+                self.assertIsNotNone(thumb, cell)
+                link, img = thumb.groups()
+                self.assertIn(f'href="{name_href}"', link)
+                self.assertIn('tabindex="-1"', link)
+                self.assertIn('aria-hidden="true"', link)
+                stem = f"{root}static/photos/cars/datsun-meet-b-thumb"
+                self.assertIn(f'src="{stem}-64.jpg"', img)
+                self.assertIn(f'srcset="{stem}-64.jpg 1x, {stem}-128.jpg 2x"', img)
+                for attr in ('alt=""', 'width="64"', 'height="48"', 'loading="lazy"'):
+                    self.assertIn(attr, img)
+
+    def test_the_groups_other_makes_and_a_make_without_a_page_have_none(self):
+        for make in ("Nissan", "Nissan Diesel", "Lotus"):
+            self.assertNotIn("make-thumb", self.make_cell(make), make)
+
+    def test_thumbnails_are_4_3_jpegs_at_64_and_128_with_no_webp(self):
+        folder = self.out / "static/photos/cars"
+        for w, h in ((64, 48), (128, 96)):
+            with Image.open(folder / f"datsun-meet-b-thumb-{w}.jpg") as im:
+                self.assertEqual((im.size, im.format), ((w, h), "JPEG"))
+                self.assertEqual(dict(im.getexif()), {})
+        self.assertEqual(list(folder.glob("*-thumb-*.webp")), [])
 
 
 if __name__ == "__main__":

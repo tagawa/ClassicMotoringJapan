@@ -185,6 +185,9 @@ td.flagged { text-indent: -32px; }
 .make-table .num { text-align: right; }
 .make-table th:last-child, .make-table td:last-child { padding-right: 0; }
 .make-page { display: block; text-indent: 0; color: #5C5C5C; }
+/* /cars/: a make's thumbnail under its name, clear of the flag's indent like the page note. */
+.make-thumb { display: block; width: 64px; margin-top: 8px; text-indent: 0; }
+.make-thumb img { display: block; border-radius: 8px; }
 
 details { margin-top: 48px; }
 summary { cursor: pointer; font-weight: 600; }
