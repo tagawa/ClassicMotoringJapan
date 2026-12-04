@@ -2,7 +2,8 @@ slug: asuka-fujiwara-classic-car-festival
 name_en: Asuka-Fujiwara Classic Car Festival
 name_ja: 飛鳥・藤原クラシックカーフェスティバル
 organizer: まほろばコネクト共同事業体 (Mahoroba Connect joint venture, led by Asuka Biso Co., Ltd.)
-official_url: https://www.yamatosanzan.com/
+# The site's home page returned 404 on 2026-12-04; its event category lists every year's posts.
+official_url: https://www.yamatosanzan.com/category/%e3%82%a4%e3%83%99%e3%83%b3%e3%83%88/
 summary_en: |
   A one-day show of about 100 Japanese and imported cars at Asuka village.
   Each class has its own limit:

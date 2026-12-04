@@ -1,0 +1,29 @@
+slug: classic-car-festa-yokosuka
+name_en: Classic Car Festa in Yokosuka
+name_ja: 旧車フェスタ in Yokosuka
+organizer: 旧車フェスタ in Yokosuka 実行委員会 (organising committee), with AutoShop CAT, Revival Cafe and FuReRu
+# Found through JAF Mate's 2026 listing; searches for the name did not turn it up.
+# Both sides of the 2027 flyer are on minkara: userid/2251740/blog/49444663/.
+official_url: https://kyu-syafest-y-ec.jimdosite.com/
+# Verny Park and the 2026 car count are from JAF Mate's 2026 listing
+# (jafmate.jp/car/traffic_topics_20260305_1198848.html).
+summary_en: >
+  A one-day show of 150 to 200 Japanese and imported cars built up to 1995,
+  or approved by the organising committee, with food stalls, a market and a
+  stage. 2027 is the 4th, and moves to Mikasa Park from Verny Park, where the
+  3rd showed about 50 cars in March 2026.
+prefecture: Kanagawa
+venue_en: Mikasa Park, special display area
+venue_ja: 三笠公園 特設展示エリア
+street_address: 82 Inaokacho, Yokosuka, Kanagawa (神奈川県横須賀市稲岡町82)
+# OSM's pin for the park; GSI's pin for the address falls in Tomaricho, outside it.
+lat: 35.2854
+lon: 139.6740
+nearest_station: Yokosuka-chuo (Keikyu main line), about 15 minutes' walk
+typical_scale: 150 to 200 cars
+spectator_fee_jpy: 0
+spectator_notes_en: >
+  Held in rain and cancelled in a storm. The display cars leave from 15:00; the
+  market stays open until 16:00.
+cutoff_year: 1995
+last_verified: 2026-12-04

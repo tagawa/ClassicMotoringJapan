@@ -3,6 +3,8 @@ name_en: Vecchio Bambino
 name_ja: ベッキオ・バンビーノ
 organizer: ベッキオ・バンビーノ実行委員会 (Vecchio Bambino organising committee)
 official_url: https://vecchiobambino.com/
+# Once the next rally is announced, the last one's pages move to a numbered folder
+# (/2026_1/ spring, /2026_2/ autumn) and the old paths 404: repoint source_url then.
 summary_en: >
   A two-day charity rally around Okayama Prefecture, first run in 2011 and held
   every spring and autumn since 2015. Both 2026 events left Okayama Gokoku

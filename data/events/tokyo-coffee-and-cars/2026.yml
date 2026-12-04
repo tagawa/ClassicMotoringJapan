@@ -7,7 +7,7 @@ end: 2026-12-13
 start_time: "08:00"
 end_time: "11:00"
 source_url: https://octane.jp/articles/detail/11825
-last_verified: 2026-11-27
+last_verified: 2026-12-04
 sequence: 0
 # The morning session's limit, new in 2026.
 cutoff_year: 1990
