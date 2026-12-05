@@ -6,7 +6,7 @@ import shutil
 import unittest
 from html.parser import HTMLParser
 
-from helpers import (CARS, cars_yaml, display_cars_yaml, instance_yaml, jsonld_blocks, make_fixture, ROOT,
+from helpers import (build_site, CARS, cars_yaml, display_cars_yaml, instance_yaml, jsonld_blocks, make_fixture, ROOT,
                      ROUTE, ROUTE_ONE_DAY, temp_dir, unfold, write_event, write_instance)
 import build  # noqa: E402
 import settings  # noqa: E402
@@ -21,7 +21,7 @@ class VerifiedPlacementTests(unittest.TestCase):
         cls.tmp = temp_dir(cls)
         cls.out = cls.tmp / "site"
         make_fixture(cls.tmp / "data")
-        build.build(cls.tmp / "data", cls.out)
+        build_site(cls.tmp / "data", cls.out)
         cls.edition = (cls.out / "events/autumn-rally/2026/index.html").read_text(encoding="utf-8")
         cls.event = (cls.out / "events/autumn-rally/index.html").read_text(encoding="utf-8")
 
@@ -33,7 +33,7 @@ class VerifiedPlacementTests(unittest.TestCase):
         # Named by its domain: a source is often a listing, a blog or a video, not the organiser.
         self.assertRegex(self.facts(self.edition),
                          r'<dt>Last verified</dt>\s*<dd>2026-09-20, against '
-                         r'<a href="https://example.com/autumn-rally/2026/" data-fathom="Source opened: Edition">example.com</a></dd>')
+                         r'<a href="https://example.com/autumn-rally/2026/">example.com</a></dd>')
 
     def test_on_an_edition_page_it_comes_before_the_entry_list_and_route(self):
         self.assertLess(self.edition.index("Last verified"), self.edition.index("<h2"))
@@ -41,7 +41,7 @@ class VerifiedPlacementTests(unittest.TestCase):
     def test_an_event_page_gives_the_date_beside_the_source(self):
         # The date is the latest check of the event or any edition, so it names no one source.
         self.assertRegex(self.facts(self.event),
-                         r'<dt>Source</dt>\s*<dd><a href="https://example.com/autumn-rally/" data-fathom="Source opened: Event">example.com</a> '
+                         r'<dt>Source</dt>\s*<dd><a href="https://example.com/autumn-rally/">example.com</a> '
                          r'\(Japanese\)</dd>\s*<dt>Last verified</dt>\s*<dd>2026-09-20</dd>')
 
     def test_no_page_calls_a_source_the_organisers(self):
@@ -57,7 +57,7 @@ class VerifiedPlacementTests(unittest.TestCase):
         write_event(tmp / "data", "meet", extra=event_extra)
         text = instance_yaml("meet", 2026, "2026-10-18", "2026-10-18", status=status, extra=CARS)
         write_instance(tmp / "data", "meet", 2026, text.replace("https://example.com/meet/2026/", url))
-        build.build(tmp / "data", tmp / "site")
+        build_site(tmp / "data", tmp / "site")
         return ((tmp / "site/events/meet/index.html").read_text(encoding="utf-8"),
                 (tmp / "site/events/meet/2026/index.html").read_text(encoding="utf-8"))
 
@@ -72,11 +72,11 @@ class VerifiedPlacementTests(unittest.TestCase):
 
     def test_the_domain_drops_www(self):
         _, edition = self.page(url="https://www.listing.example.org/events/123")
-        self.assertIn('against <a href="https://www.listing.example.org/events/123" data-fathom="Source opened: Edition">listing.example.org</a>', edition)
+        self.assertIn('against <a href="https://www.listing.example.org/events/123">listing.example.org</a>', edition)
 
     def test_a_tentative_edition_names_its_source_by_domain(self):
         _, edition = self.page(url="https://listing.example.org/1", status="tentative")
-        self.assertIn('<p class="note"><a href="https://listing.example.org/1" data-fathom="Source opened: Edition not confirmed">listing.example.org</a> '
+        self.assertIn('<p class="note"><a href="https://listing.example.org/1">listing.example.org</a> '
                       'does not confirm these dates yet.</p>', edition)
 
     def test_the_footer_no_longer_repeats_it(self):
@@ -99,7 +99,7 @@ class EntryListProvisionalTests(unittest.TestCase):
                                      extra=CARS, verified=verified))
         out = self.tmp / "site"
         shutil.rmtree(out, ignore_errors=True)
-        build.build(self.data, out)
+        build_site(self.data, out)
         return (out / "events/meet/2026/index.html").read_text(encoding="utf-8")
 
     def test_list_is_provisional_while_the_event_is_still_ahead_of_our_last_check(self):
@@ -142,7 +142,7 @@ class VideoTests(unittest.TestCase):
 
 
     def page(self, stem) -> str:
-        build.build(self.data, self.tmp / "site")
+        build_site(self.data, self.tmp / "site")
         return (self.tmp / f"site/events/meet/{stem}/index.html").read_text(encoding="utf-8")
 
     def test_videos_alone_earn_the_edition_its_own_page(self):
@@ -162,9 +162,8 @@ class VideoTests(unittest.TestCase):
 
     def test_each_video_links_to_youtube_by_its_label_alone(self):
         html = self.page(2025)
-        self.assertIn('<a href="https://www.youtube.com/watch?v=fIJCC_4IcE0" data-fathom="Video opened on YouTube">Day 2</a>', html)
-        # Visible text only: the caption link's Fathom event name says "on YouTube" inside the tag.
-        self.assertNotIn("on YouTube", re.sub(r"<[^>]+>", "", html))
+        self.assertIn('<a href="https://www.youtube.com/watch?v=fIJCC_4IcE0">Day 2</a>', html)
+        self.assertNotIn("on YouTube", html)
 
     def test_a_later_edition_links_to_the_latest_earlier_videos(self):
         link = re.search(r'<a href="../../../events/meet/2025/#videos">(.*?)</a>', self.page(2026)).group(1)
@@ -197,7 +196,7 @@ class VideoTests(unittest.TestCase):
         frame = re.search(r"<iframe[^>]*>", html).group(0)
         self.assertIn('title="Test Event 2025, Day 1"', frame)
         self.assertIn('loading="lazy"', frame)
-        self.assertIn('<a href="https://www.youtube.com/watch?v=t3UUnZ7g5P0" data-fathom="Video opened on YouTube">Day 1</a>', html)
+        self.assertIn('<a href="https://www.youtube.com/watch?v=t3UUnZ7g5P0">Day 1</a>', html)
 
     def test_an_edition_with_its_own_videos_borrows_none(self):
         html = self.page(2025)
@@ -214,7 +213,7 @@ class VideoTests(unittest.TestCase):
 
     def test_a_borrowed_video_alone_does_not_earn_an_edition_page(self):
         write_instance(self.data, "meet", 2027, instance_yaml("meet", 2027, "2027-10-18", "2027-10-18"))
-        build.build(self.data, self.tmp / "site")
+        build_site(self.data, self.tmp / "site")
         self.assertFalse((self.tmp / "site/events/meet/2027").exists())
 
     def test_a_twice_yearly_event_names_the_season_as_well_as_the_year(self):
@@ -228,12 +227,12 @@ class VideoTests(unittest.TestCase):
         self.assertIn(">From the Spring 2026 event</h2>", html)
 
     def test_the_event_page_names_videos_among_the_edition_contents(self):
-        build.build(self.data, self.tmp / "site")
+        build_site(self.data, self.tmp / "site")
         html = (self.tmp / "site/events/meet/index.html").read_text(encoding="utf-8")
         self.assertIn('href="../../events/meet/2025/">Videos</a>', html)
 
     def test_the_json_feed_carries_the_videos(self):
-        build.build(self.data, self.tmp / "site")
+        build_site(self.data, self.tmp / "site")
         feed = json.loads((self.tmp / "site/api/events.json").read_text(encoding="utf-8"))
         by_year = {e["year"]: e for e in feed["events"]}
         self.assertEqual(by_year[2025]["videos"][1], {"youtube_id": "fIJCC_4IcE0", "label_en": "Day 2"})
@@ -244,14 +243,14 @@ class VideoTests(unittest.TestCase):
             "meet", 2025, "2025-10-18", "2025-10-18",
             extra=VIDEOS.replace("t3UUnZ7g5P0", "https://www.youtube.com/watch?v=t3UUnZ7g5P0")))
         with self.assertRaises(validate.ValidationError) as ctx:
-            build.build(self.data, self.tmp / "site")
+            build_site(self.data, self.tmp / "site")
         self.assertIn("videos item 1: youtube_id", str(ctx.exception))
 
     def test_a_video_without_a_label_is_rejected(self):
         write_instance(self.data, "meet", 2025, instance_yaml(
             "meet", 2025, "2025-10-18", "2025-10-18", extra=VIDEOS.replace("    label_en: Day 1\n", "")))
         with self.assertRaises(validate.ValidationError) as ctx:
-            build.build(self.data, self.tmp / "site")
+            build_site(self.data, self.tmp / "site")
         self.assertIn("videos item 1: missing required field 'label_en'", str(ctx.exception))
 
 
@@ -270,7 +269,7 @@ class PastEditionTests(unittest.TestCase):
 
 
     def page(self, stem) -> str:
-        build.build(self.data, self.tmp / "site")
+        build_site(self.data, self.tmp / "site")
         return (self.tmp / f"site/events/meet/{stem}/index.html").read_text(encoding="utf-8")
 
     def test_an_edition_with_videos_leads_with_them_then_the_cars(self):
@@ -353,7 +352,7 @@ class EventNotesLinkTests(unittest.TestCase):
         write_event(tmp / "data", "meet", extra=extra)
         write_instance(tmp / "data", "meet", 2026,
                        instance_yaml("meet", 2026, "2026-10-18", "2026-10-18", extra=CARS))
-        build.build(tmp / "data", tmp / "site")
+        build_site(tmp / "data", tmp / "site")
         return (tmp / "site/events/meet/2026/index.html").read_text(encoding="utf-8")
 
     def test_every_kind_of_note_is_named(self):
@@ -382,7 +381,7 @@ class EntryListHeadingTests(unittest.TestCase):
         data = tmp / "data"
         write_event(data, "meet")
         write_instance(data, "meet", 2026, instance_yaml("meet", 2026, "2026-10-18", "2026-10-18", extra=cars))
-        build.build(data, tmp / "site")
+        build_site(data, tmp / "site")
         return (tmp / "site" / "events" / "meet" / "2026" / "index.html").read_text(encoding="utf-8")
 
     def subheadings(self, html: str) -> list[str]:
@@ -405,7 +404,7 @@ class EntryListHeadingTests(unittest.TestCase):
 
     def test_the_table_folds_away_under_the_strips_that_summarise_it(self):
         html = self.page(cars_yaml([1929, 1955, 1955]))
-        folded = re.search(r'(?s)<details class="all-cars" data-fathom="Entry list opened">\s*<summary>All 3 cars</summary>.*?</details>', html)
+        folded = re.search(r'(?s)<details class="all-cars">\s*<summary>All 3 cars</summary>.*?</details>', html)
         self.assertIsNotNone(folded)
         self.assertIn("<table>", folded.group(0))
 
@@ -415,7 +414,7 @@ class EntryListHeadingTests(unittest.TestCase):
     def test_a_numbered_list_without_years_has_no_decade_heading(self):
         html = self.page('list_as_of: 2026-09-15\ncars:\n  - entry_no: "01"\n    make: Test\n    model: Car\n')
         self.assertEqual(self.subheadings(html), ["By make"])
-        self.assertIn('<details class="all-cars" data-fathom="Entry list opened">', html)
+        self.assertIn('<details class="all-cars">', html)
 
     def test_a_line_up_with_no_strips_shows_its_table_open(self):
         # Nothing above it says what is in it, so folding it would hide the whole list.
@@ -443,7 +442,7 @@ class EntryListFlagTests(unittest.TestCase):
         if makes:
             (data / "makes.yml").write_text(makes, encoding="utf-8")
         write_instance(data, "meet", 2026, instance_yaml("meet", 2026, "2026-10-18", "2026-10-18", extra=cars))
-        build.build(data, tmp / "site")
+        build_site(data, tmp / "site")
         return {"page": (tmp / "site" / "events" / "meet" / "2026" / "index.html").read_text(encoding="utf-8"),
                 "json": (tmp / "site" / "api" / "events.json").read_text(encoding="utf-8")}
 
@@ -554,7 +553,7 @@ class LatinOnlyNameTests(unittest.TestCase):
         write_event(data, "latin-fes", name_en="Latin Fes", name_ja=None)
         write_instance(data, "latin-fes", 2026,
                        instance_yaml("latin-fes", 2026, "2026-11-22", "2026-11-22", extra=ROUTE_ONE_DAY))
-        build.build(data, self.tmp / "site")
+        build_site(data, self.tmp / "site")
         out = self.tmp / "site"
         self.event_html = (out / "events" / "latin-fes" / "index.html").read_text(encoding="utf-8")
         self.edition_html = (out / "events" / "latin-fes" / "2026" / "index.html").read_text(encoding="utf-8")
@@ -585,7 +584,7 @@ class LatinOnlyNameTests(unittest.TestCase):
         data = tmp / "data"
         write_event(data, "meet")
         write_instance(data, "meet", 2026, instance_yaml("meet", 2026, "2026-11-22", "2026-11-22"))
-        build.build(data, tmp / "site")
+        build_site(data, tmp / "site")
         return (tmp / "site" / "events" / "meet" / "index.html").read_text(encoding="utf-8")
 
 
@@ -602,7 +601,7 @@ class UnannouncedFeeTests(unittest.TestCase):
         write_event(data, "fee-pending", name_en="Fee Pending", fee=None)
         write_instance(data, "fee-pending", 2026,
                        instance_yaml("fee-pending", 2026, "2026-11-03", "2026-11-03"))
-        build.build(data, self.tmp / "site")
+        build_site(data, self.tmp / "site")
         self.out = self.tmp / "site"
         self.event_html = (self.out / "events/fee-pending/index.html").read_text(encoding="utf-8")
         self.home_html = (self.out / "index.html").read_text(encoding="utf-8")
@@ -628,7 +627,7 @@ class UnannouncedFeeTests(unittest.TestCase):
         write_event(tmp / "data", "meet", fee=fee)
         write_instance(tmp / "data", "meet", 2026,
                        instance_yaml("meet", 2026, "2026-11-03", "2026-11-03", extra=CARS))
-        build.build(tmp / "data", tmp / "site")
+        build_site(tmp / "data", tmp / "site")
         return {rel: (tmp / "site" / rel).read_text(encoding="utf-8")
                 for rel in ("index.html", "events/meet/2026/index.html")}
 
@@ -672,7 +671,7 @@ class HeldEditionTests(unittest.TestCase):
                                                          status="cancelled"))
         write_instance(data, "meet", 2027, instance_yaml("meet", 2027, "2027-10-17", "2027-10-17",
                                                          status="tentative"))
-        build.build(data, self.tmp / "site")
+        build_site(data, self.tmp / "site")
         self.html = (self.tmp / "site/events/meet/index.html").read_text(encoding="utf-8")
 
 
@@ -708,7 +707,7 @@ class DisplayListTests(unittest.TestCase):
         write_instance(data, "meet", 2026,
                        instance_yaml("meet", 2026, "2026-10-18", "2026-10-18",
                                      extra=display_cars_yaml([("Toyota", "2000GT"), ("Honda", "S500")])))
-        build.build(data, self.tmp / "site")
+        build_site(data, self.tmp / "site")
         self.html = (self.tmp / "site" / "events" / "meet" / "2026" / "index.html").read_text(encoding="utf-8")
         self.event_html = (self.tmp / "site" / "events" / "meet" / "index.html").read_text(encoding="utf-8")
 
@@ -754,7 +753,7 @@ class EditionPrefectureTests(unittest.TestCase):
         write_event(self.tmp / "data", "meet")
         write_instance(self.tmp / "data", "meet", 2026,
                        instance_yaml("meet", 2026, "2026-10-18", "2026-10-18", extra=edition_extra))
-        build.build(self.tmp / "data", self.out)
+        build_site(self.tmp / "data", self.out)
 
     def page(self, rel: str) -> str:
         return (self.out / rel).read_text(encoding="utf-8")
@@ -807,7 +806,7 @@ class OnThisPageTests(unittest.TestCase):
         data = tmp / "data"
         write_event(data, "meet")
         write_instance(data, "meet", 2026, instance_yaml("meet", 2026, "2026-10-18", "2026-10-19", extra=extra))
-        build.build(data, tmp / "site")
+        build_site(data, tmp / "site")
         return (tmp / "site" / "events" / "meet" / "2026" / "index.html").read_text(encoding="utf-8")
 
     def jumps(self, html: str) -> list[tuple[str, str]]:
@@ -929,7 +928,7 @@ class DatesTableMarkupTests(unittest.TestCase):
     def setUpClass(cls):
         cls.tmp = temp_dir(cls)
         make_fixture(cls.tmp / "data")
-        build.build(cls.tmp / "data", cls.tmp / "site")
+        build_site(cls.tmp / "data", cls.tmp / "site")
         cls.pages = {}
         for lang in ("", "ja/"):
             for slug in ("autumn-rally", "culture-day-show", "hill-climb"):
@@ -983,7 +982,7 @@ class ComingUpTests(unittest.TestCase):
             write_instance(data, "cancelled-last", stem, instance_yaml(
                 "cancelled-last", stem, day, day, status=status, extra=cars_yaml([1965]) if stem == 2024 else ""))
         write_event(data, "quiet-meet")
-        build.build(data, cls.out)
+        build_site(data, cls.out)
 
     def page(self, slug: str, home: str = "") -> str:
         return (self.out / f"{home}events/{slug}/index.html").read_text(encoding="utf-8")
@@ -1030,7 +1029,7 @@ class ComingUpTests(unittest.TestCase):
         none = self.none(self.page("cancelled-last"))
         self.assertIn("Next date not announced", none)
         # The page's own Last verified date: one date on the page (owner, 2026-12-02).
-        self.assertIn('Checked 2026-09-20, against <a href="https://example.com/cancelled-last/" data-fathom="Source opened: Event not announced">example.com</a>', none)
+        self.assertIn('Checked 2026-09-20, against <a href="https://example.com/cancelled-last/">example.com</a>', none)
         held = re.findall(r'<p class="last-held" data-ends="([^"]+)" hidden>Last held (.*?)</p>', none)
         self.assertEqual([ends for ends, _ in held], ["2024-05-11", "2025-05-10"])
         self.assertRegex(held[0][1], r'^<a href="[./]*events/cancelled-last/2024/">Sat 11 May 2024</a>$')
@@ -1058,7 +1057,7 @@ class EditionStatusTests(unittest.TestCase):
         # A later edition, so 2026-autumn has a next event to link.
         write_instance(cls.tmp / "data", "hill-climb", "2027-spring",
                        instance_yaml("hill-climb", 2027, "2027-04-11", "2027-04-11"))
-        build.build(cls.tmp / "data", cls.out)
+        build_site(cls.tmp / "data", cls.out)
 
     def page(self, path: str) -> str:
         return (self.out / path / "index.html").read_text(encoding="utf-8")
@@ -1092,7 +1091,7 @@ class EditionColumnsTests(unittest.TestCase):
     def test_no_photo_no_columns(self):
         tmp = temp_dir(self)
         make_fixture(tmp / "data")
-        build.build(tmp / "data", tmp / "site")
+        build_site(tmp / "data", tmp / "site")
         html = (tmp / "site/events/autumn-rally/2026/index.html").read_text(encoding="utf-8")
         self.assertIn('<dl class="facts">', html)
         self.assertNotIn("page-columns", html)

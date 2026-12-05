@@ -6,7 +6,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from helpers import (GROUPS, MAKES, NISSAN_LISTS, cars_yaml, display_cars_yaml, instance_yaml, make_fixture,
+from helpers import (build_site, GROUPS, MAKES, NISSAN_LISTS, cars_yaml, display_cars_yaml, instance_yaml, make_fixture,
                      temp_dir, write_event, write_instance, write_site)
 import build  # noqa: E402
 import validate  # noqa: E402
@@ -23,7 +23,7 @@ class CarsSiteCase(unittest.TestCase):
         cls.tmp = temp_dir(cls)
         cls.data, cls.out = cls.tmp / "data", cls.tmp / "site"
         write_site(cls.data, cls.LISTS)
-        build.build(cls.data, cls.out)
+        build_site(cls.data, cls.out)
 
 
     def page(self, rel: str) -> str:
@@ -141,7 +141,7 @@ class GroupPageTests(CarsSiteCase):
 
     def test_cars_pages_are_byte_identical(self):
         out2 = self.tmp / "site2"
-        build.build(self.data, out2)
+        build_site(self.data, out2)
         files = sorted(p.relative_to(self.out) for p in (self.out / "cars").rglob("*") if p.is_file())
         self.assertEqual(len(files), 2, "expected /cars/ and /cars/nissan/")
         for rel in files:
@@ -161,11 +161,11 @@ class GroupPageTests(CarsSiteCase):
         self.assertNotIn("/cars/lotus/", sitemap)
 
     def test_entry_table_make_links_to_group_page(self):
-        self.assertIn('<a href="../../../cars/nissan/" data-fathom="Make link used: Edition car table">Datsun</a></td>', self.page("events/meet-b/2026/index.html"))
+        self.assertIn('<a href="../../../cars/nissan/">Datsun</a></td>', self.page("events/meet-b/2026/index.html"))
 
     def test_make_without_page_is_not_linked(self):
         html = self.page("events/meet-c/2026/index.html")
-        self.assertIn('<a href="../../../cars/nissan/" data-fathom="Make link used: Edition car table">Nissan Diesel</a></td>', html)
+        self.assertIn('<a href="../../../cars/nissan/">Nissan Diesel</a></td>', html)
         self.assertIn(">Unknown</td>", html)
         self.assertRegex(self.page("events/meet-a/2025/index.html"), r"</svg>Lotus</td>")
 
@@ -203,8 +203,8 @@ class MakeStripLinkTests(CarsSiteCase):
 
     def assert_links_as_the_table_does(self, make: str) -> None:
         html = self.page("events/meet-b/2026/index.html")
-        table_link = re.search(rf'<a href="([^"]+)" data-fathom="Make link used: Edition car table">{make}</a></td>', html).group(1)
-        self.assertEqual(self.label(make), f'<a href="{table_link}" data-fathom="Make link used: Edition make chart">{make}</a>')
+        table_link = re.search(rf'<a href="([^"]+)">{make}</a></td>', html).group(1)
+        self.assertEqual(self.label(make), f'<a href="{table_link}">{make}</a>')
         self.assertEqual(table_link, "../../../cars/nissan/")
 
     def test_make_with_page_links_as_the_table_does(self):
@@ -268,7 +268,7 @@ class CountsTests(CarsSiteCase):
 
     def entry_rows(self) -> dict:
         html = self.page("cars/nissan/index.html")
-        folded = re.search(r'(?s)<details class="all-cars" data-fathom="Entry list opened: Make page">\s*<summary>(.*?)</summary>(.*?)</details>', html)
+        folded = re.search(r'(?s)<details class="all-cars">\s*<summary>(.*?)</summary>(.*?)</details>', html)
         rows = re.findall(r"<tr>.*?</tr>", folded.group(2), re.S)
         return {re.search(r">(Rally A|Show B|Rally C) ", row).group(1): text_of(row) for row in rows[1:]}
 
@@ -281,9 +281,9 @@ class CountsTests(CarsSiteCase):
 
     def test_entry_lists_folded_under_a_count(self):
         html = self.page("cars/nissan/index.html")
-        self.assertRegex(html, r'<details class="all-cars" data-fathom="Entry list opened: Make page">\s*<summary>All 3 entry lists</summary>')
+        self.assertRegex(html, r'<details class="all-cars">\s*<summary>All 3 entry lists</summary>')
         self.assertNotIn('id="entry-lists"', html)
-        self.assertEqual(html.count('<details class="all-cars" data-fathom="Entry list opened: Make page">'), 1)
+        self.assertEqual(html.count('<details class="all-cars">'), 1)
 
     def test_entry_lists_newest_first_with_counts(self):
         rows = self.entry_rows()
@@ -296,12 +296,12 @@ class CountsTests(CarsSiteCase):
         self.assertIn("14 Jun 2026", self.entry_rows()["Rally C"])
         for rel, weekday in (("cars/nissan/index.html", r"\b(Mon|Tue|Wed|Thu|Fri|Sat|Sun)\b"),
                              ("ja/cars/nissan/index.html", r"\([月火水木金土日]\)")):
-            folded = re.search(r'(?s)<details class="all-cars" data-fathom="Entry list opened: Make page">(.*?)</details>', self.page(rel)).group(1)
+            folded = re.search(r'(?s)<details class="all-cars">(.*?)</details>', self.page(rel)).group(1)
             self.assertRegex(folded, r"14 Jun 2026|2026年6月14日")
             self.assertNotRegex(folded, weekday)
 
     def test_display_table_make_links_too(self):
-        self.assertIn('<a href="../../../cars/nissan/" data-fathom="Make link used: Edition car table">Datsun</a></td>', self.page("events/show-b/2026/index.html"))
+        self.assertIn('<a href="../../../cars/nissan/">Datsun</a></td>', self.page("events/show-b/2026/index.html"))
 
     def test_entry_list_links_to_the_edition(self):
         self.assertIn('href="../../events/rally-a/2025/"', self.page("cars/nissan/index.html"))
@@ -359,7 +359,7 @@ class EventsSectionTests(unittest.TestCase):
             write_event(data, slug, name_en=slug.replace("-", " ").title())
             for stem, day, status, cars, as_of, verified in editions:
                 write_edition(data, slug, stem, day, status=status, cars=cars, as_of=as_of, verified=verified)
-        build.build(data, cls.tmp / "site")
+        build_site(data, cls.tmp / "site")
         cls.html = (cls.tmp / "site/cars/nissan/index.html").read_text(encoding="utf-8")
         section = cls.html.split('<h2 id="next-dates">', 1)[1].split("</table>", 1)[0]
         cls.head = re.search(r"(?s)<thead>(.*?)</thead>", section).group(1)
@@ -491,7 +491,7 @@ class CollidingSlugsTests(unittest.TestCase):
             write_site(data, (("meet-a", 2026, ["Lotus"]),), makes="Citroën: FR\nCitroen: FR\nLotus: GB\n",
                        groups=None)
             with self.assertRaises(validate.BuildError) as caught:
-                build.build(data, Path(tmp) / "site")
+                build_site(data, Path(tmp) / "site")
             self.assertIn("cars/citroen/", "\n".join(caught.exception.errors))
 
 
@@ -503,7 +503,7 @@ class HeaderLinkTests(unittest.TestCase):
         cls.tmp = temp_dir(cls)
         cls.out = cls.tmp / "site"
         make_fixture(cls.tmp / "data")
-        build.build(cls.tmp / "data", cls.out)
+        build_site(cls.tmp / "data", cls.out)
 
 
     def nav(self, rel: str) -> str:
@@ -524,7 +524,7 @@ class HeaderLinkTests(unittest.TestCase):
                 self.assertTrue(target.is_file())
 
     def test_japanese_page_names_the_link_in_japanese(self):
-        self.assertIn('<a class="site-nav" data-fathom="Header link used: Cars" href="./cars/">車種</a>', (self.out / "ja/index.html").read_text(encoding="utf-8"))
+        self.assertIn('<a class="site-nav" href="./cars/">車種</a>', (self.out / "ja/index.html").read_text(encoding="utf-8"))
 
     def test_404_link_is_root_absolute(self):
         self.assertIn('href="/cars/"', self.nav("404.html"))

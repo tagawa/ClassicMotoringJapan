@@ -7,7 +7,7 @@ import re
 import unittest
 from urllib.parse import urljoin
 
-from helpers import CARS, instance_yaml, temp_dir, write_event, write_instance
+from helpers import build_site, CARS, instance_yaml, temp_dir, write_event, write_instance
 import build  # noqa: E402
 import settings  # noqa: E402
 
@@ -30,7 +30,7 @@ class AddToCalendarTests(unittest.TestCase):
         write_instance(data, "fair", 2026, instance_yaml("fair", 2026, "2026-11-07", "2026-11-08",
                                                          extra='start_time: "10:00"\nend_time: "17:00"\n'))
         cls.out = cls.tmp / "site"
-        build.build(data, cls.out)
+        build_site(data, cls.out)
 
 
     def html(self, rel: str) -> str:

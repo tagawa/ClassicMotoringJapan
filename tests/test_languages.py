@@ -8,7 +8,7 @@ from html.parser import HTMLParser
 
 from markupsafe import Markup
 
-from helpers import (CARS, ROOT, ROUTE, instance_yaml, make_fixture, temp_dir, write_event, write_instance)
+from helpers import (build_site, CARS, ROOT, ROUTE, instance_yaml, make_fixture, temp_dir, write_event, write_instance)
 import build  # noqa: E402
 import languages  # noqa: E402
 from validate import BuildError, load_and_validate  # noqa: E402
@@ -172,7 +172,7 @@ class TextTests(unittest.TestCase):
         data = tmp / "data"
         make_fixture(data)
         with self.assertRaises(BuildError) as caught:
-            build.build(data, tmp / "site", templates_dir=templates)
+            build_site(data, tmp / "site", templates_dir=templates)
         self.assertIn("nope", str(caught.exception))
 
 
@@ -223,7 +223,7 @@ class JapaneseWordsTests(unittest.TestCase):
         write_event(data, "meet")
         write_instance(data, "meet", "2026-winter", instance_yaml("meet", 2026, "2026-12-06", "2026-12-06", extra=CARS))
         with self.assertRaises(BuildError) as caught:
-            build.build(data, tmp / "site")
+            build_site(data, tmp / "site")
         self.assertIn("winter", str(caught.exception))
 
     def test_eras(self):
@@ -236,7 +236,7 @@ class JapaneseWordsTests(unittest.TestCase):
         write_event(data, "meet", extra="typical_eras:\n  - Edwardian\n")
         write_instance(data, "meet", 2026, instance_yaml("meet", 2026, "2026-12-06", "2026-12-06"))
         with self.assertRaises(BuildError) as caught:
-            build.build(data, tmp / "site")
+            build_site(data, tmp / "site")
         self.assertIn("Edwardian", str(caught.exception))
 
     def test_venue_ja_and_label_ja_are_accepted(self):
@@ -275,7 +275,7 @@ class JapanesePagesTests(unittest.TestCase):
         write_event(data, "parade", name_en="Parade", name_ja="パレード")
         write_instance(data, "parade", 2026, instance_yaml("parade", 2026, "2026-11-15", "2026-11-15", extra=CARS))
         cls.out = cls.tmp / "site"
-        build.build(data, cls.out)
+        build_site(data, cls.out)
 
     def page(self, rel: str) -> str:
         return (self.out / rel).read_text(encoding="utf-8")
@@ -320,7 +320,7 @@ class JapanesePagesTests(unittest.TestCase):
         self.assertIn(">1日目</a>", html)
         self.assertIn('<span lang="en">The cars on show</span>', html)
         self.assertIn("日程未確定", html)
-        self.assertIn('<a class="language" data-fathom="Language switched" href="../../../../events/tour/2026/" lang="en" hreflang="en">English</a>', html)
+        self.assertIn('<a class="language" href="../../../../events/tour/2026/" lang="en" hreflang="en">English</a>', html)
 
     def test_an_entry_list_in_japanese(self):
         html = self.page("ja/events/hill-climb/2026-autumn/index.html")
@@ -328,7 +328,7 @@ class JapanesePagesTests(unittest.TestCase):
         self.assertIn('<th scope="col">年式</th>', html)
         self.assertIn("1920年代", html)
         self.assertIn("2026年9月15日時点。", html)
-        self.assertIn('lang="en"><a href="../../../cars/bentley/" data-fathom="Make link used: Edition car table">Bentley</a>', html)
+        self.assertIn('lang="en"><a href="../../../cars/bentley/">Bentley</a>', html)
 
     def test_an_event_page_in_japanese(self):
         html = self.page("ja/events/tour/index.html")
@@ -344,17 +344,17 @@ class JapanesePagesTests(unittest.TestCase):
         self.assertIn('<span class="chip">戦前</span><span class="chip">1960年代</span>', html)
         self.assertIn("<dd>テストクラブ</dd>", html)
         self.assertNotIn("Shiodome", html)
-        self.assertIn('<dt>情報元</dt>\n  <dd><a href="https://example.com/tour/" data-fathom="Source opened: Event"><span lang="en">example.com</span></a></dd>', html)
+        self.assertIn('<dt>情報元</dt>\n  <dd><a href="https://example.com/tour/"><span lang="en">example.com</span></a></dd>', html)
         self.assertIn("<dd>2026年9月20日</dd>", html)
         self.assertIn(json.dumps("開催済み"), html)
-        self.assertIn('<a class="language" data-fathom="Language switched" href="../../../events/tour/" lang="en" hreflang="en">English</a>', html)
+        self.assertIn('<a class="language" href="../../../events/tour/" lang="en" hreflang="en">English</a>', html)
         # Prose and free text wait for phase 2 (spec 6.6).
         for prose in ("two-day tour", "Test Station", "About 50 cars", "最寄り駅"):
             self.assertNotIn(prose, html)
 
     def test_the_english_event_page_is_unchanged_but_for_its_link_to_japanese(self):
         html = self.page("events/tour/index.html")
-        self.assertIn('<a class="language" data-fathom="Language switched" href="../../ja/events/tour/" lang="ja" hreflang="ja">日本語</a>', html)
+        self.assertIn('<a class="language" href="../../ja/events/tour/" lang="ja" hreflang="ja">日本語</a>', html)
         for text in ("A two-day tour of the coast.", "Nearest station: Test Station", "About 50 cars",
                      '<span class="chip">Prewar</span>', "</a> (Japanese)</dd>", '"Held"'):
             self.assertIn(text, html)
@@ -399,7 +399,7 @@ class JapanesePagesTests(unittest.TestCase):
         self.assertIn("<p>最終確認：2026年9月20日</p>", html)
 
     def test_edition_pages_link_the_japanese_make_page(self):
-        self.assertIn('<a href="../../../cars/bentley/" data-fathom="Make link used: Edition car table">Bentley</a>', self.page("ja/events/parade/2026/index.html"))
+        self.assertIn('<a href="../../../cars/bentley/">Bentley</a>', self.page("ja/events/parade/2026/index.html"))
 
     def test_the_page_note_marks_itself_japanese(self):
         title = Markup('<span lang="en">Nissan</span>・<span lang="en">Datsun</span>')
@@ -409,7 +409,7 @@ class JapanesePagesTests(unittest.TestCase):
 
     def test_the_english_page_links_its_japanese_one(self):
         html = self.page("events/tour/2026/index.html")
-        self.assertIn('<a class="language" data-fathom="Language switched" href="../../../ja/events/tour/2026/" lang="ja" hreflang="ja">日本語</a>', html)
+        self.assertIn('<a class="language" href="../../../ja/events/tour/2026/" lang="ja" hreflang="ja">日本語</a>', html)
 
     def test_the_japanese_home_page_links_the_japanese_edition_page(self):
         html = self.page("ja/index.html")
@@ -423,7 +423,7 @@ class RealDataTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.out = temp_dir(cls) / "site"
-        build.build(ROOT / "data", cls.out)
+        build_site(ROOT / "data", cls.out)
 
     def test_no_year_is_written_twice(self):
         # A year passed in already formatted would read 2026年年.

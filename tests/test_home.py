@@ -5,7 +5,7 @@ import json
 import re
 import unittest
 
-from helpers import CARS, instance_yaml, make_fixture, ROOT, ROUTE, temp_dir, write_event, write_instance
+from helpers import build_site, CARS, instance_yaml, make_fixture, ROOT, ROUTE, temp_dir, write_event, write_instance
 import build  # noqa: E402
 import formatting  # noqa: E402
 
@@ -29,7 +29,7 @@ class HomeRowFactsTests(unittest.TestCase):
                        instance_yaml("show", 2026, "2026-11-03", "2026-11-03", extra="cutoff_year: 1996\n"))
         write_event(data, "meet", name_en="Meet")
         write_instance(data, "meet", 2026, instance_yaml("meet", 2026, "2026-11-08", "2026-11-08"))
-        build.build(data, cls.tmp / "site")
+        build_site(data, cls.tmp / "site")
         html = (cls.tmp / "site" / "index.html").read_text(encoding="utf-8")
         cls.markup = {(name, when[:4]): meta for when, name, meta in re.findall(
             r'(?s)<li data-end="([^"]+)">.*?<a href="[^"]*">([^<]+)</a>.*?<p class="meta">(.*?)</p>', html)}
@@ -132,7 +132,7 @@ class EditionWhenTests(unittest.TestCase):
         data = tmp / "data"
         write_event(data, "meet")
         write_instance(data, "meet", 2026, instance_yaml("meet", 2026, start, end, extra=extra + CARS))
-        build.build(data, tmp / "site")
+        build_site(data, tmp / "site")
         return (tmp / "site" / "events" / "meet" / "2026" / "index.html").read_text(encoding="utf-8")
 
     def test_an_all_day_edition(self):
@@ -160,7 +160,7 @@ class HomeMonthGroupTests(unittest.TestCase):
                                  ("echo", "2026-11-03", "2026-11-03"), ("foxtrot", "2027-02-20", "2027-02-21")):
             write_event(data, slug, name_en=slug.capitalize(), extra="lat: 35.6812\nlon: 139.7671\n")
             write_instance(data, slug, int(start[:4]), instance_yaml(slug, int(start[:4]), start, end))
-        build.build(data, cls.tmp / "site")
+        build_site(data, cls.tmp / "site")
         html = (cls.tmp / "site" / "index.html").read_text(encoding="utf-8")
         cls.list = re.search(r'(?s)<div id="upcoming-list">.*?</section>', html).group(0)
         cls.days = re.findall(r'(?s)<li data-end="[^"]+">\s*<div class="day-when"><time datetime="[^"]+">'
@@ -208,7 +208,7 @@ class HomeHeadingTests(unittest.TestCase):
     def setUpClass(cls):
         cls.tmp = temp_dir(cls)
         make_fixture(cls.tmp / "data")
-        build.build(cls.tmp / "data", cls.tmp / "site")
+        build_site(cls.tmp / "data", cls.tmp / "site")
         cls.html = (cls.tmp / "site" / "index.html").read_text(encoding="utf-8")
 
 
@@ -229,7 +229,7 @@ class HomeTimeAwareTests(unittest.TestCase):
     def setUpClass(cls):
         cls.tmp = temp_dir(cls)
         make_fixture(cls.tmp / "data")
-        build.build(cls.tmp / "data", cls.tmp / "site")
+        build_site(cls.tmp / "data", cls.tmp / "site")
         cls.html = (cls.tmp / "site" / "index.html").read_text(encoding="utf-8")
         cls.script = cls.html[cls.html.index("<script>\n  (function () {"):]
 
@@ -237,7 +237,7 @@ class HomeTimeAwareTests(unittest.TestCase):
     def test_past_events_fold_under_a_heading_and_a_summary_the_script_counts(self):
         # A real h2, so the past months' h3s are not taken for part of Upcoming (WCAG 1.3.1).
         self.assertRegex(self.html, r'<section id="past" aria-labelledby="past-h" hidden>\s*'
-                                    r'<h2 id="past-h">Past events</h2>\s*<details data-fathom="Past events shown">\s*'
+                                    r'<h2 id="past-h">Past events</h2>\s*<details>\s*'
                                     r'<summary id="past-show">Show past events</summary>\s*'
                                     r'<div id="past-list"></div>')
         self.assertIn('getElementById("past-show").textContent = "Show " + count + (count === 1 ? " event" : " events");',
@@ -276,7 +276,7 @@ class HomeHoursAndMonthLinksTests(unittest.TestCase):
                                                             extra='start_time: "09:00"\nend_time: "16:00"\n'))
         write_event(data, "untimed", name_en="Untimed")
         write_instance(data, "untimed", 2027, instance_yaml("untimed", 2027, "2027-01-10", "2027-01-10"))
-        build.build(data, cls.tmp / "site")
+        build_site(data, cls.tmp / "site")
         cls.html = {home: (cls.tmp / "site" / home / "index.html").read_text(encoding="utf-8") for home in ("", "ja")}
 
     def meta(self, name: str, home: str = "") -> str:
@@ -303,15 +303,12 @@ class HomeHoursAndMonthLinksTests(unittest.TestCase):
         nav = re.search(r'(?s)<nav class="month-links" aria-label="Months">(.*?)</nav>', html)
         self.assertLess(html.index('id="years"'), html.index('class="month-links"'))
         self.assertLess(html.index('class="month-links"'), html.index('id="upcoming"'))
-        # The strip's last link is to past events, a different kind of link with its own event name.
-        links = re.findall(r'<li data-month="([^"]+)"( hidden)?><a href="#([^"]+)" data-fathom="(?:Month|Past events) link used">'
+        links = re.findall(r'<li data-month="([^"]+)"( hidden)?><a href="#([^"]+)">'
                            r'([^<]+)</a> <span class="count">(\d+)</span></li>', nav.group(1))
         self.assertEqual(links, [("2026-12", "", "m-2026-12", "Dec 2026", "2"),
                                  ("2027-01", "", "m-2027-01", "Jan 2027", "1"),
                                  ("past", " hidden", "past-h", "Past events", "0")])
         self.assertEqual(re.findall(r'<h3 id="(m-[^"]+)">', html), ["m-2026-12", "m-2027-01"])
-        self.assertIn('<a href="#past-h" data-fathom="Past events link used">', nav.group(1))
-        self.assertEqual(nav.group(1).count('data-fathom="Month link used"'), 2)
 
     def test_month_links_in_japanese(self):
         nav = re.search(r'(?s)<nav class="month-links" aria-label="月別">(.*?)</nav>', self.html["ja"]).group(1)

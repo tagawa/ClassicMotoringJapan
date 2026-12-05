@@ -17,7 +17,7 @@ import photos  # noqa: E402
 import car_pages  # noqa: E402
 import settings  # noqa: E402
 import validate  # noqa: E402
-from helpers import (HeadParser, instance_yaml, make_fixture, temp_dir, write_event,  # noqa: E402
+from helpers import (build_site, HeadParser, instance_yaml, make_fixture, temp_dir, write_event,  # noqa: E402
                      write_instance, write_site, CARS, NISSAN_LISTS)
 
 OWN_PHOTO = "photo:\n  alt_en: A red coupe on the start line\n  year: 2025\n"
@@ -95,7 +95,7 @@ def share_path(out: Path, url: str) -> Path:
 
 def errors_for(data: Path, out: Path) -> str:
     with unittest.TestCase().assertRaises(validate.BuildError) as caught:
-        build.build(data, out)
+        build_site(data, out)
     return "\n".join(caught.exception.errors)
 
 
@@ -191,7 +191,7 @@ class PhotoOutputTests(unittest.TestCase):
         write_event(cls.data, "bare", name_en="Bare Meet")
         write_event(cls.data, "wide", name_en="Wide Meet", extra=OWN_PHOTO)
         write_photo(cls.data, "wide", size=(3000, 1000))
-        build.build(cls.data, cls.out)
+        build_site(cls.data, cls.out)
 
 
     def page(self, rel: str) -> str:
@@ -239,7 +239,7 @@ class PhotoOutputTests(unittest.TestCase):
 
     def test_the_same_photo_gives_the_same_bytes(self):
         again = self.tmp / "again"
-        build.build(self.data, again)
+        build_site(self.data, again)
         for p in sorted((self.out / "static/photos").iterdir()):
             self.assertEqual(p.read_bytes(), (again / "static/photos" / p.name).read_bytes(), p.name)
 
@@ -266,7 +266,7 @@ class ShareCardTests(unittest.TestCase):
         cls.tmp = temp_dir(cls)
         cls.data, cls.out = cls.tmp / "data", cls.tmp / "site"
         make_fixture(cls.data)
-        build.build(cls.data, cls.out)
+        build_site(cls.data, cls.out)
         cls.pages = {p.relative_to(cls.out).as_posix(): p.read_text(encoding="utf-8")
                      for p in cls.out.rglob("*.html") if p.name != "404.html"}
 
@@ -345,7 +345,7 @@ class CarPhotoValidationTests(unittest.TestCase):
 
     def accepts(self, photos_by_group, **kw) -> None:
         write_car_site(self.data, photos_by_group, **kw)
-        build.build(self.data, self.out)
+        build_site(self.data, self.out)
 
     def test_a_key_that_is_not_a_group_is_refused(self):
         self.assertIn("car_photos.yml: Toyota", self.errors({"Toyota": [CAR_PHOTO]}))
@@ -529,7 +529,7 @@ class CarPhotoPageTests(unittest.TestCase):
         cls.tmp = temp_dir(cls)
         cls.data, cls.out = cls.tmp / "data", cls.tmp / "site"
         write_car_site(cls.data, {"Nissan": [cls.ENTRY]}, icc=b"profile bytes")
-        build.build(cls.data, cls.out)
+        build_site(cls.data, cls.out)
 
     def page(self, rel: str) -> str:
         return (self.out / rel).read_text(encoding="utf-8")
@@ -575,12 +575,12 @@ class CarPhotoPageTests(unittest.TestCase):
     def test_the_edition_page_lists_the_photo_as_a_bullet_linked_to_its_make_page(self):
         html = self.page("events/meet-b/2026/index.html")
         self.assertRegex(html, r'<h2>Car photos from this event</h2>\s*<ul>\s*'
-                               r'<li>1970 <a href="\.\./\.\./\.\./cars/nissan/" data-fathom="Make link used: Edition car photos">Datsun Car</a></li>\s*</ul>')
+                               r'<li>1970 <a href="\.\./\.\./\.\./cars/nissan/">Datsun Car</a></li>\s*</ul>')
 
     def test_the_japanese_edition_page_lists_it_too(self):
         html = self.page("ja/events/meet-b/2026/index.html")
         self.assertRegex(html, r'<h2>この開催時に撮影された車の写真</h2>\s*<ul>\s*'
-                               r'<li>1970年式 <a href="\.\./\.\./\.\./cars/nissan/" data-fathom="Make link used: Edition car photos"><span lang="en">Datsun Car</span></a></li>')
+                               r'<li>1970年式 <a href="\.\./\.\./\.\./cars/nissan/"><span lang="en">Datsun Car</span></a></li>')
 
     def test_the_list_is_not_a_section(self):
         html = self.page("events/meet-b/2026/index.html")
@@ -599,7 +599,7 @@ class CarPhotoPageTests(unittest.TestCase):
     def test_every_other_page_is_byte_identical_to_a_build_without_the_photo(self):
         bare = self.tmp / "bare"
         write_car_site(bare / "data", None, files=())
-        build.build(bare / "data", bare / "site")
+        build_site(bare / "data", bare / "site")
         pages = sorted(p.relative_to(bare / "site") for p in (bare / "site").rglob("*.html"))
         self.assertGreater(len(pages), 10)
         for rel in pages:
@@ -625,7 +625,7 @@ class EventPhotoCarTests(unittest.TestCase):
         write_car_site(cls.data, {"Nissan": [{**CAR_PHOTO, "car_year": 1970, "event": "meet-b", "year": 2024,
                                               **credit}]})
         write_event(cls.data, "meet-b", name_en="Meet B", extra="photo:\n  car_photo: datsun-meet-b\n")
-        build.build(cls.data, cls.out)
+        build_site(cls.data, cls.out)
 
     def caption(self, rel: str) -> str:
         html = (self.out / rel).read_text(encoding="utf-8")
@@ -657,7 +657,7 @@ class EventPhotoFromCarPhotoTests(unittest.TestCase):
         cls.data, cls.out = cls.tmp / "data", cls.tmp / "site"
         write_car_site(cls.data, {"Nissan": [cls.ENTRY]})
         write_event(cls.data, "meet-b", name_en="Meet B", extra="photo:\n  car_photo: datsun-meet-b\n")
-        build.build(cls.data, cls.out)
+        build_site(cls.data, cls.out)
 
     def page(self, rel: str) -> str:
         return (self.out / rel).read_text(encoding="utf-8")
@@ -730,7 +730,7 @@ class PhotoSightingTests(unittest.TestCase):
         tmp = temp_dir(self)
         files = [e["file"] for e in entries]
         write_car_site(tmp / "data", {"Nissan": list(entries)}, files=files)
-        build.build(tmp / "data", tmp / "site")
+        build_site(tmp / "data", tmp / "site")
         return tmp / "site"
 
     def row(self, site: Path, lang="") -> str:
@@ -760,12 +760,12 @@ class PhotoSightingTests(unittest.TestCase):
     def test_the_folded_list_holds_the_photos_edition(self):
         site = self.build_with({**CAR_PHOTO, "car_year": 1970, "event": "meet-d", "year": 2026, "edition": "2026"})
         html = (site / "cars/nissan/index.html").read_text(encoding="utf-8")
-        folded = re.search(r'(?s)<details class="all-cars" data-fathom="Entry list opened: Make page">.*?</details>', html).group(0)
+        folded = re.search(r'(?s)<details class="all-cars">.*?</details>', html).group(0)
         self.assertIn("<summary>All 3 entry lists and 1 photographed event</summary>", folded)
         self.assertRegex(folded, r'<td><a href="\.\./\.\./events/meet-d/2026/">Meet D 2026</a></td>'
                                  r'<td>10 May 2026</td><td>Photographed</td>')
         ja = (site / "ja/cars/nissan/index.html").read_text(encoding="utf-8")
-        folded_ja = re.search(r'(?s)<details class="all-cars" data-fathom="Entry list opened: Make page">.*?</details>', ja).group(0)
+        folded_ja = re.search(r'(?s)<details class="all-cars">.*?</details>', ja).group(0)
         self.assertIn("<summary>エントリーリスト全3件と撮影1件</summary>", folded_ja)
         self.assertIn("<td>撮影</td>", folded_ja)
 
@@ -773,7 +773,7 @@ class PhotoSightingTests(unittest.TestCase):
         entry = {**CAR_PHOTO, "car_year": 1970, "event": "meet-d", "year": 2026, "edition": "2026"}
         site = self.build_with(entry, {**entry, "file": "datsun-meet-d-two"})
         html = (site / "cars/nissan/index.html").read_text(encoding="utf-8")
-        folded = re.search(r'(?s)<details class="all-cars" data-fathom="Entry list opened: Make page">.*?</details>', html).group(0)
+        folded = re.search(r'(?s)<details class="all-cars">.*?</details>', html).group(0)
         self.assertIn("<summary>All 3 entry lists and 1 photographed event</summary>", folded)
         self.assertEqual(folded.count("<td>Photographed</td>"), 1)
 
@@ -808,7 +808,7 @@ class CarPhotoCaptionTests(unittest.TestCase):
     def caption(self, entry, lang="", **kw) -> str:
         tmp = temp_dir(self)
         write_car_site(tmp / "data", {"Nissan": [entry]}, **kw)
-        build.build(tmp / "data", tmp / "site")
+        build_site(tmp / "data", tmp / "site")
         html = (tmp / "site" / lang / "cars/nissan/index.html").read_text(encoding="utf-8")
         self.html, self.site = html, tmp / "site"
         return " ".join(re.search(r"(?s)<figcaption>(.*?)</figcaption>", html).group(1).split())
@@ -844,7 +844,7 @@ class CarPhotoCaptionTests(unittest.TestCase):
     def test_a_panorama_is_cropped_to_two_to_one(self):
         tmp = temp_dir(self)
         write_car_site(tmp / "data", {"Nissan": [CAR_PHOTO]}, size=(3000, 1000))
-        build.build(tmp / "data", tmp / "site")
+        build_site(tmp / "data", tmp / "site")
         assert_files(self, tmp / "site/static/photos/cars", "datsun-meet-b", {720: 360, 1080: 540, 1440: 720})
 
     def test_pending_lists_a_make_page_photo_still_carrying_metadata(self):
@@ -879,7 +879,7 @@ class CarPhotoGridTests(unittest.TestCase):
         cls.tmp = temp_dir(cls)
         cls.data, cls.out = cls.tmp / "data", cls.tmp / "site"
         write_grid_site(cls.data)
-        build.build(cls.data, cls.out)
+        build_site(cls.data, cls.out)
 
     def page(self, rel="cars/nissan/index.html") -> str:
         return (self.out / rel).read_text(encoding="utf-8")
@@ -904,7 +904,7 @@ class CarPhotoGridTests(unittest.TestCase):
 
     def test_the_section_sits_after_the_event_tables_and_before_the_folded_lists(self):
         self.assertRegex(self.page(), r'(?s)id="undated-events".*?</div>\s*<h2 id="photos">Photos</h2>\s*'
-                                      r'<div class="photos">.*?</div>\s*<details class="all-cars" data-fathom="Entry list opened: Make page">')
+                                      r'<div class="photos">.*?</div>\s*<details class="all-cars">')
 
     def test_each_photo_is_3_2_at_three_widths_lazy_loaded(self):
         for figure, stem, alt in zip(self.figures(), ("datsun-two", "datsun-three"),
@@ -963,7 +963,7 @@ class CarIndexThumbnailTests(unittest.TestCase):
         cls.tmp = temp_dir(cls)
         cls.data, cls.out = cls.tmp / "data", cls.tmp / "site"
         write_car_site(cls.data, {"Nissan": [CarPhotoPageTests.ENTRY]})
-        build.build(cls.data, cls.out)
+        build_site(cls.data, cls.out)
 
     def make_cell(self, make: str, rel="cars/index.html") -> str:
         html = (self.out / rel).read_text(encoding="utf-8")

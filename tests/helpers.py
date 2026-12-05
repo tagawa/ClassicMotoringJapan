@@ -14,6 +14,17 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 
+import build  # noqa: E402
+
+
+def build_site(data_dir, out_dir, **kwargs) -> None:
+    """build.build, then every Fathom event attribute removed from the pages, so a test of markup
+    is not tied to event names. FathomEventTests and the browser tests call build.build itself."""
+    build.build(data_dir, out_dir, **kwargs)
+    for page in Path(out_dir).rglob("*.html"):
+        html = page.read_text(encoding="utf-8")
+        page.write_text(re.sub(r' data-fathom="[^"]*"', "", html), encoding="utf-8")
+
 
 def temp_dir(case) -> Path:
     """A new empty folder, deleted after the test, or after the class when given one."""

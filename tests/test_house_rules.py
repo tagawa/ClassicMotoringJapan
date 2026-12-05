@@ -9,7 +9,7 @@ from pathlib import Path
 
 from markupsafe import escape
 
-from helpers import CARS, instance_yaml, make_fixture, ROOT, ROUTE, temp_dir, write_event, write_instance
+from helpers import build_site, CARS, instance_yaml, make_fixture, ROOT, ROUTE, temp_dir, write_event, write_instance
 import build  # noqa: E402
 import validate  # noqa: E402
 
@@ -36,7 +36,7 @@ class EventNotEditionTests(unittest.TestCase):
         fixture = tmp / "data"
         make_fixture(fixture)
         for name, data in (("real", ROOT / "data"), ("fixture", fixture)):
-            build.build(data, tmp / name)
+            build_site(data, tmp / name)
             # A car model is the maker's name ("Limited Edition"), not the site's wording.
             models = {car["model"] for item in validate.load_and_validate(data)[1]
                       for car in item["data"].get("cars") or []}
@@ -265,7 +265,7 @@ class ScrollableTableTests(unittest.TestCase):
         write_event(cls.tmp / "data", "tour")
         write_instance(cls.tmp / "data", "tour", 2026,
                        instance_yaml("tour", 2026, "2026-10-18", "2026-10-19", extra=ROUTE + CARS))
-        build.build(cls.tmp / "data", cls.tmp / "site")
+        build_site(cls.tmp / "data", cls.tmp / "site")
         cls.pages = {p.relative_to(cls.tmp / "site").as_posix(): p.read_text(encoding="utf-8")
                      for p in (cls.tmp / "site").rglob("*.html")}
 
@@ -365,7 +365,7 @@ class RowHeaderTests(unittest.TestCase):
 
     def test_no_page_of_the_real_site_leaves_a_repeated_link_unplaced(self):
         out = temp_dir(self)
-        build.build(ROOT / "data", out)
+        build_site(ROOT / "data", out)
         seen = 0
         for page in sorted(out.rglob("*.html")):
             count, found = unplaced_links(page.read_text(encoding="utf-8"))
@@ -381,7 +381,7 @@ class RowHeaderTests(unittest.TestCase):
         write_event(data, "meet")
         write_instance(data, "meet", "2027-spring", instance_yaml("meet", 2027, "2027-04-04", "2027-04-04"))
         write_instance(data, "meet", "2027-autumn", instance_yaml("meet", 2027, "2027-10-03", "2027-10-03"))
-        build.build(data, out / "site")
+        build_site(data, out / "site")
         html = (out / "site/events/meet/index.html").read_text(encoding="utf-8")
         self.assertRegex(html, r'Add to Google Calendar<span class="visually-hidden"> \(Autumn 2027\)</span></a>')
         self.assertRegex(html, r'Add to Google Calendar<span class="visually-hidden"> \(Spring 2027\)</span></a>')

@@ -4,7 +4,7 @@ import datetime as dt
 import re
 import unittest
 
-from helpers import cars_yaml, display_cars_yaml, instance_yaml, ROUTE, temp_dir, write_event, write_instance
+from helpers import build_site, cars_yaml, display_cars_yaml, instance_yaml, ROUTE, temp_dir, write_event, write_instance
 import build  # noqa: E402
 import charts  # noqa: E402
 
@@ -63,7 +63,7 @@ class RouteChartRenderingTests(unittest.TestCase):
         write_event(data, "meet")
         write_instance(data, "meet", 2026,
                        instance_yaml("meet", 2026, "2026-10-18", "2026-10-19", extra=ROUTE))
-        build.build(data, self.tmp / "site")
+        build_site(data, self.tmp / "site")
         self.html = (self.tmp / "site/events/meet/2026/index.html").read_text(encoding="utf-8")
 
 
@@ -91,7 +91,7 @@ class DecadeStripTests(unittest.TestCase):
         write_instance(data, "meet", 2026,
                        instance_yaml("meet", 2026, "2026-10-18", "2026-10-18",
                                      extra=cars_yaml([1929, 1959, 1955, 1955])))
-        build.build(data, self.tmp / "site")
+        build_site(data, self.tmp / "site")
         self.html = (self.tmp / "site" / "events" / "meet" / "2026" / "index.html").read_text(encoding="utf-8")
 
 
@@ -122,7 +122,7 @@ class DecadeStripTests(unittest.TestCase):
         data = tmp / "data"
         write_event(data, "meet")
         write_instance(data, "meet", 2026, instance_yaml("meet", 2026, "2026-10-18", "2026-10-18", extra=cars))
-        build.build(data, tmp / "site")
+        build_site(data, tmp / "site")
         return (tmp / "site" / "events" / "meet" / "2026" / "index.html").read_text(encoding="utf-8")
 
     # An organiser's list sometimes leaves one car's year blank; the car still entered.
@@ -152,7 +152,7 @@ class DecadeStripTests(unittest.TestCase):
         write_event(data, "meet")
         write_instance(data, "meet", 2026,
                        instance_yaml("meet", 2026, "2026-10-18", "2026-10-19", extra=ROUTE))
-        build.build(data, tmp / "site")
+        build_site(data, tmp / "site")
         html = (tmp / "site" / "events" / "meet" / "2026" / "index.html").read_text(encoding="utf-8")
         self.assertNotIn("chart decades", html)
 
@@ -165,7 +165,7 @@ class MakeStripTests(unittest.TestCase):
         data = tmp / "data"
         write_event(data, "meet")
         write_instance(data, "meet", 2026, instance_yaml("meet", 2026, "2026-10-18", "2026-10-18", extra=cars))
-        build.build(data, tmp / "site")
+        build_site(data, tmp / "site")
         return (tmp / "site" / "events" / "meet" / "2026" / "index.html").read_text(encoding="utf-8")
 
     def strip(self, makes: list[str]) -> str:

@@ -6,7 +6,7 @@ import unittest
 
 import yaml
 
-from helpers import CARS, instance_yaml, ROOT, ROUTE, temp_dir, write_event, write_instance
+from helpers import build_site, CARS, instance_yaml, ROOT, ROUTE, temp_dir, write_event, write_instance
 import build  # noqa: E402
 import maps  # noqa: E402
 import rows  # noqa: E402
@@ -22,7 +22,7 @@ class RouteTests(unittest.TestCase):
         write_event(self.data, "meet")
         write_instance(self.data, "meet", 2026,
                        instance_yaml("meet", 2026, "2026-10-18", "2026-10-19", extra=ROUTE))
-        build.build(self.data, self.tmp / "site")
+        build_site(self.data, self.tmp / "site")
         self.html = (self.tmp / "site/events/meet/2026/index.html").read_text(encoding="utf-8")
 
 
@@ -69,7 +69,7 @@ class JapanMapTests(unittest.TestCase):
         write_event(data, "unmapped-meet", name_en="Unmapped Meet")
         write_instance(data, "unmapped-meet", 2026,
                        instance_yaml("unmapped-meet", 2026, "2026-11-01", "2026-11-01"))
-        build.build(data, cls.tmp / "site")
+        build_site(data, cls.tmp / "site")
         cls.html = (cls.tmp / "site" / "index.html").read_text(encoding="utf-8")
         cls.entries = re.findall(r'<li data-end="[^"]*">.*?</li>', cls.html, re.S)
 
@@ -124,7 +124,7 @@ class JapanMapTests(unittest.TestCase):
         tmp = temp_dir(self)
         write_event(tmp / "data", "meet")
         write_instance(tmp / "data", "meet", 2026, instance_yaml("meet", 2026, "2026-10-18", "2026-10-18"))
-        build.build(tmp / "data", tmp / "site")
+        build_site(tmp / "data", tmp / "site")
         self.assertNotIn("<svg class=\"venue-map", (tmp / "site" / "index.html").read_text(encoding="utf-8"))
 
     def test_every_real_venue_falls_inside_the_map(self):
@@ -157,7 +157,7 @@ class CourseMapTests(unittest.TestCase):
         write_event(tmp / "data", "meet")
         write_instance(tmp / "data", "meet", 2026,
                        instance_yaml("meet", 2026, "2026-11-08", "2026-11-08", status=status, extra=extra))
-        build.build(tmp / "data", tmp / "site")
+        build_site(tmp / "data", tmp / "site")
         return (tmp / "site/events/meet/2026/index.html").read_text(encoding="utf-8")
 
     def errors(self, extra: str) -> str:
@@ -231,7 +231,7 @@ class CourseMapTests(unittest.TestCase):
     def test_the_pdf_link_goes_once_the_edition_has_ended(self):
         # Tentative: no calendar links, so the removing script must come from the map alone.
         html = self.page(course_yaml(map_url="https://example.com/course.pdf"), status="tentative")
-        self.assertRegex(html, r'<span data-hide-after="2026-11-08">[^<]*<a href="https://example.com/course.pdf" data-fathom="Course map opened">')
+        self.assertRegex(html, r'<span data-hide-after="2026-11-08">[^<]*<a href="https://example.com/course.pdf">')
         self.assertIn('querySelectorAll("[data-hide-after]")', html)
 
     def test_the_credit_stays_without_a_link(self):
@@ -350,7 +350,7 @@ class RouteMapTests(unittest.TestCase):
         write_event(tmp / "data", "rally")
         write_instance(tmp / "data", "rally", 2026,
                        instance_yaml("rally", 2026, "2026-10-18", "2026-10-19", extra=extra))
-        build.build(tmp / "data", tmp / "site")
+        build_site(tmp / "data", tmp / "site")
         return (tmp / "site/events/rally/2026/index.html").read_text(encoding="utf-8")
 
     def errors(self, extra: str) -> str:

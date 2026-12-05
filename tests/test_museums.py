@@ -3,7 +3,7 @@ import re
 import unittest
 from pathlib import Path
 
-from helpers import NISSAN_LISTS, temp_dir, write_site
+from helpers import build_site, NISSAN_LISTS, temp_dir, write_site
 import build  # noqa: E402
 import validate  # noqa: E402
 
@@ -50,7 +50,7 @@ class MuseumsSiteCase(unittest.TestCase):
         write_site(data, NISSAN_LISTS)
         write_museums(data)
         cls.out = cls.tmp / "site"
-        build.build(data, cls.out)
+        build_site(data, cls.out)
 
     def page(self, rel: str) -> str:
         return (self.out / rel).read_text(encoding="utf-8")
@@ -100,7 +100,7 @@ class JapaneseProseTests(MuseumsSiteCase):
 class EntryTests(MuseumsSiteCase):
     def test_source_row_names_the_domain_with_no_language(self):
         entry = self.section("museums/index.html", "alpha-hall")
-        self.assertIn('<a href="https://www.alpha-hall.example.jp/visit/" data-fathom="Source opened: Museum">alpha-hall.example.jp</a>', entry)
+        self.assertIn('<a href="https://www.alpha-hall.example.jp/visit/">alpha-hall.example.jp</a>', entry)
         self.assertNotIn("(Japanese)", entry)
 
     def test_rows_in_order(self):
@@ -166,7 +166,7 @@ class HeaderTests(MuseumsSiteCase):
         for page in pages:
             rel = page.relative_to(self.out)
             with self.subTest(page=str(rel)):
-                href = re.search(r'<a class="site-nav" data-fathom="Header link used: Museums" href="([^"]*museums/)"', self.nav(str(rel))).group(1)
+                href = re.search(r'<a class="site-nav" href="([^"]*museums/)"', self.nav(str(rel))).group(1)
                 target = self.out / ("ja/" if rel.parts[0] == "ja" else "") / "museums/index.html"
                 self.assertEqual((page.parent / href / "index.html").resolve(), target.resolve())
 
@@ -217,7 +217,7 @@ class ValidationTests(unittest.TestCase):
         write_site(data, NISSAN_LISTS)
         write_museums(data, museums)
         with self.assertRaises(validate.ValidationError) as caught:
-            build.build(data, data.parent / "site")
+            build_site(data, data.parent / "site")
         return "\n".join(caught.exception.errors)
 
     def test_each_problem_fails_the_build_and_names_the_museum(self):
@@ -253,7 +253,7 @@ class ValidationTests(unittest.TestCase):
     def test_no_file_builds_an_empty_page(self):
         data = temp_dir(self) / "data"
         write_site(data, NISSAN_LISTS)
-        build.build(data, data.parent / "site")
+        build_site(data, data.parent / "site")
         self.assertIn("0 museums", (data.parent / "site" / "museums" / "index.html").read_text(encoding="utf-8"))
 
 

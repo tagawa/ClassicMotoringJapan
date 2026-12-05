@@ -8,7 +8,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from helpers import CARS, HeadParser, instance_yaml, jsonld_blocks, ROOT, temp_dir, write_event, write_instance
+from helpers import build_site, CARS, HeadParser, instance_yaml, jsonld_blocks, ROOT, temp_dir, write_event, write_instance
 import build  # noqa: E402
 import validate  # noqa: E402
 
@@ -25,7 +25,7 @@ class ProseLengthTests(unittest.TestCase):
         # One word per sentence, so the first sentence stays inside the description cap.
         write_event(self.data, "meet", extra=f"summary_en:{' Word.' * words}\n")
         write_instance(self.data, "meet", 2026, instance_yaml("meet", 2026, "2026-10-18", "2026-10-18"))
-        build.build(self.data, self.tmp / "site")
+        build_site(self.data, self.tmp / "site")
 
     def test_prose_at_the_cap_is_accepted(self):
         self.build_with_summary(validate.PROSE_MAX_WORDS)
@@ -55,7 +55,7 @@ class DescriptionLengthTests(unittest.TestCase):
         sentence = "A" + "a" * (chars - 2) + "."
         write_event(self.data, "meet", extra=f"summary_en: {sentence} Then a second sentence.\n")
         write_instance(self.data, "meet", 2026, instance_yaml("meet", 2026, "2026-10-18", "2026-10-18"))
-        build.build(self.data, self.tmp / "site")
+        build_site(self.data, self.tmp / "site")
 
     def test_a_first_sentence_at_the_cap_is_accepted(self):
         self.build_with_first_sentence(validate.DESCRIPTION_MAX_CHARS)
@@ -73,7 +73,7 @@ class DescriptionLengthTests(unittest.TestCase):
         write_instance(self.data, "meet", 2026, instance_yaml(
             "meet", 2026, "2026-10-18", "2026-10-18", status="tentative",
             extra=f"venue_en: {'Long Venue Name ' * 10}\n" + CARS))
-        build.build(self.data, self.tmp / "site")
+        build_site(self.data, self.tmp / "site")
         html = (self.tmp / "site/events/meet/2026/index.html").read_text(encoding="utf-8")
         description = HeadParser(html).meta["description"]
         self.assertGreater(len(description), validate.DESCRIPTION_MAX_CHARS)
@@ -91,7 +91,7 @@ class CombinedProseTests(unittest.TestCase):
         extra = "".join(f"{k}: {' '.join(['word'] * n)}\n" for k, n in fields.items())
         write_event(self.data, "meet", extra=extra)
         write_instance(self.data, "meet", 2026, instance_yaml("meet", 2026, "2026-10-18", "2026-10-18"))
-        build.build(self.data, self.tmp / "site")
+        build_site(self.data, self.tmp / "site")
 
     def refusal(self, **fields) -> str:
         with self.assertRaises(validate.ValidationError) as ctx:
@@ -135,7 +135,7 @@ class EditorialProseTests(unittest.TestCase):
     def build_with_prose(self, text: str, field="summary_en"):
         write_event(self.data, "meet", extra=f"{field}: {json.dumps(text)}\n")
         write_instance(self.data, "meet", 2026, instance_yaml("meet", 2026, "2026-10-18", "2026-10-18"))
-        build.build(self.data, self.tmp / "site")
+        build_site(self.data, self.tmp / "site")
 
     def refusal(self, text: str, field="summary_en") -> str:
         with self.assertRaises(validate.ValidationError) as ctx:
@@ -174,7 +174,7 @@ class EditorialProseTests(unittest.TestCase):
             "meet", 2026, "2026-10-18", "2026-10-18",
             extra=f"route_en: {json.dumps(self.SHIPPED)}\n"))
         with self.assertRaises(validate.ValidationError) as ctx:
-            build.build(self.data, self.tmp / "site")
+            build_site(self.data, self.tmp / "site")
         self.assertIn("route_en", str(ctx.exception))
 
     def test_facts_that_merely_look_like_advice_are_left_alone(self):
@@ -201,7 +201,7 @@ class FieldHomeTests(unittest.TestCase):
     def build_with(self, extra: str):
         write_event(self.data, "meet", extra=extra)
         write_instance(self.data, "meet", 2026, instance_yaml("meet", 2026, "2026-10-18", "2026-10-18"))
-        build.build(self.data, self.tmp / "site")
+        build_site(self.data, self.tmp / "site")
 
     def test_photography_in_the_spectator_notes_is_refused(self):
         with self.assertRaises(validate.ValidationError) as ctx:
@@ -224,7 +224,7 @@ class HouseStyleTests(unittest.TestCase):
     def build_event(self, **event):
         write_event(self.data, "meet", **event)
         write_instance(self.data, "meet", 2026, instance_yaml("meet", 2026, "2026-10-18", "2026-10-18"))
-        build.build(self.data, self.tmp / "site")
+        build_site(self.data, self.tmp / "site")
 
     def refusal(self, **event) -> str:
         with self.assertRaises(validate.ValidationError) as ctx:
@@ -287,7 +287,7 @@ class HouseStyleTests(unittest.TestCase):
         write_instance(self.data, "meet", 2026, instance_yaml(
             "meet", 2026, "2026-10-18", "2026-10-18",
             extra="list_as_of: 2026-10-01\ncars:\n  - make: Mazda\n    model: Roadster Limited Edition\n"))
-        build.build(self.data, self.tmp / "site")
+        build_site(self.data, self.tmp / "site")
 
 
 class ProseLinkTests(unittest.TestCase):
@@ -303,7 +303,7 @@ class ProseLinkTests(unittest.TestCase):
     def build_with_prose(self, text: str, field="summary_en") -> str:
         write_event(self.data, "meet", extra=f"{field}: {json.dumps(text)}\n")
         write_instance(self.data, "meet", 2026, instance_yaml("meet", 2026, "2026-10-18", "2026-10-18"))
-        build.build(self.data, self.tmp / "site")
+        build_site(self.data, self.tmp / "site")
         return (self.tmp / "site" / "events" / "meet" / "index.html").read_text(encoding="utf-8")
 
     def refusal(self, text: str) -> str:
@@ -328,7 +328,7 @@ class ProseLinkTests(unittest.TestCase):
         write_event(self.data, "meet")
         write_instance(self.data, "meet", 2026, instance_yaml(
             "meet", 2026, "2026-10-18", "2026-10-18", extra=f"route_en: {json.dumps(self.LINKED)}\n"))
-        build.build(self.data, self.tmp / "site")
+        build_site(self.data, self.tmp / "site")
         html = (self.tmp / "site" / "events" / "meet" / "2026" / "index.html").read_text(encoding="utf-8")
         self.assertIn('<a href="https://en.fujispeedway.jp/">Fuji Speedway</a>', html)
         api = json.loads((self.tmp / "site" / "api" / "events.json").read_text(encoding="utf-8"))
@@ -387,14 +387,14 @@ class ProseListTests(unittest.TestCase):
     def event_page(self, text: str, field="summary_en") -> str:
         write_event(self.data, "meet", extra=f"{field}: {json.dumps(text)}\n")
         write_instance(self.data, "meet", 2026, instance_yaml("meet", 2026, "2026-10-18", "2026-10-18"))
-        build.build(self.data, self.tmp / "site")
+        build_site(self.data, self.tmp / "site")
         return (self.tmp / "site" / "events" / "meet" / "index.html").read_text(encoding="utf-8")
 
     def edition_build(self, text: str) -> str:
         write_event(self.data, "meet")
         write_instance(self.data, "meet", 2026, instance_yaml(
             "meet", 2026, "2026-10-18", "2026-10-18", extra=f"route_en: {json.dumps(text)}\n"))
-        build.build(self.data, self.tmp / "site")
+        build_site(self.data, self.tmp / "site")
         return (self.tmp / "site" / "events" / "meet" / "2026" / "index.html").read_text(encoding="utf-8")
 
     def test_the_summary_becomes_a_div_of_the_lede_class(self):
@@ -467,7 +467,7 @@ class FactListTests(unittest.TestCase):
     def build_with_prose(self, text: str, field="summary_en"):
         write_event(self.data, "meet", extra=f"{field}: {json.dumps(text)}\n")
         write_instance(self.data, "meet", 2026, instance_yaml("meet", 2026, "2026-10-18", "2026-10-18"))
-        build.build(self.data, self.tmp / "site")
+        build_site(self.data, self.tmp / "site")
 
     def refusal(self, text: str, field="summary_en") -> str:
         with self.assertRaises(validate.ValidationError) as ctx:
@@ -510,7 +510,7 @@ class ValidationTests(unittest.TestCase):
 
     def assert_build_fails(self, expected: str):
         with self.assertRaises(validate.ValidationError) as ctx:
-            build.build(self.data, self.tmp / "site")
+            build_site(self.data, self.tmp / "site")
         self.assertIn(expected, str(ctx.exception))
 
     def assert_rejected(self, instance_text: str, expected: str, stem="2026"):
@@ -519,10 +519,10 @@ class ValidationTests(unittest.TestCase):
 
     def test_valid_instance_builds(self):
         write_instance(self.data, "meet", 2026, instance_yaml("meet", 2026, "2026-10-18", "2026-10-18"))
-        build.build(self.data, self.tmp / "site")
+        build_site(self.data, self.tmp / "site")
 
     def test_repo_sample_data_builds(self):
-        build.build(ROOT / "data", self.tmp / "sample-site")
+        build_site(ROOT / "data", self.tmp / "sample-site")
 
     def test_a_fee_that_is_neither_a_number_nor_null_is_rejected(self):
         write_event(self.data, "meet", fee='"free"')
@@ -645,7 +645,7 @@ class CoordinateTests(unittest.TestCase):
         write_event(self.data, "meet", extra=event_extra)
         write_instance(self.data, "meet", 2026,
                        instance_yaml("meet", 2026, "2026-10-18", "2026-10-18", extra=edition_extra))
-        build.build(self.data, self.tmp / "site")
+        build_site(self.data, self.tmp / "site")
 
     def refusal(self, **kwargs) -> str:
         with self.assertRaises(validate.ValidationError) as ctx:

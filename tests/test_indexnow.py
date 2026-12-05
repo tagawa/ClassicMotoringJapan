@@ -7,7 +7,7 @@ from pathlib import Path
 import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from helpers import ROOT, make_fixture, temp_dir  # noqa: E402
+from helpers import build_site, ROOT, make_fixture, temp_dir  # noqa: E402
 import build  # noqa: E402
 import settings  # noqa: E402
 
@@ -20,7 +20,7 @@ class KeyFileTests(unittest.TestCase):
         cls.tmp = temp_dir(cls)
         cls.out = cls.tmp / "site"
         make_fixture(cls.tmp / "data")
-        build.build(cls.tmp / "data", cls.out)
+        build_site(cls.tmp / "data", cls.out)
 
 
     def test_key_file_sits_at_the_root_and_holds_only_the_key(self):
@@ -44,7 +44,7 @@ class ChangedUrlsTests(unittest.TestCase):
         cls.tmp = temp_dir(cls)
         cls.out = cls.tmp / "site"
         make_fixture(cls.tmp / "data")
-        build.build(cls.tmp / "data", cls.out)
+        build_site(cls.tmp / "data", cls.out)
         cls.urls = indexnow.sitemap_urls(cls.out)
         cls.home = f"{settings.SITE_URL}/"
 

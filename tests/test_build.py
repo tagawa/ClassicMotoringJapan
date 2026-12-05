@@ -13,7 +13,7 @@ from urllib.parse import urljoin
 
 import yaml
 
-from helpers import (CARS, instance_yaml, jsonld_blocks, make_fixture, NISSAN_LISTS, ROOT, temp_dir, unfold,
+from helpers import (build_site, CARS, instance_yaml, jsonld_blocks, make_fixture, NISSAN_LISTS, ROOT, temp_dir, unfold,
                      write_event, write_instance, write_site)
 import build  # noqa: E402
 import rows  # noqa: E402
@@ -27,7 +27,7 @@ class BuildOutputTests(unittest.TestCase):
         cls.tmp = temp_dir(cls)
         cls.data, cls.out = cls.tmp / "data", cls.tmp / "site"
         make_fixture(cls.data)
-        build.build(cls.data, cls.out)
+        build_site(cls.data, cls.out)
         cls.ics_raw = (cls.out / settings.FEED_FILE).read_bytes().decode("utf-8")
         cls.ics = unfold(cls.ics_raw)
         # The 404 page is not a page of the site (no sitemap entry, served at any depth),
@@ -343,7 +343,7 @@ class BuildOutputTests(unittest.TestCase):
 
     def test_same_data_gives_identical_files(self):
         out2 = self.tmp / "site2"
-        build.build(self.data, out2)
+        build_site(self.data, out2)
         files1 = sorted(p.relative_to(self.out) for p in self.out.rglob("*") if p.is_file())
         files2 = sorted(p.relative_to(out2) for p in out2.rglob("*") if p.is_file())
         self.assertEqual(files1, files2)
@@ -589,7 +589,7 @@ class FeedMatchesPagesTests(unittest.TestCase):
         write_instance(data, "meet", 2028, instance_yaml("meet", 2028, "2028-11-03", "2028-11-03", extra=(
             'start_time: "09:00"\nend_time: "15:00"\nvenue_en: Far Field\nprefecture: Aichi\n'
             "street_address: 2-2 Far, Aichi (愛知県遠市2-2)\nlat: 35.1752\nlon: 137.0911\ncutoff_year: 1989\n")))
-        build.build(data, tmp / "site")
+        build_site(data, tmp / "site")
         events, editions = validate.load_and_validate(data)
         cls.rows = {f"{r['slug']}-{r['id']}": r for r in rows.make_rows(events, editions)}
         cls.feed = {e["id"]: e for e in json.loads((tmp / "site/api/events.json").read_text(encoding="utf-8"))["events"]}
@@ -617,7 +617,7 @@ class NotFoundPageTests(unittest.TestCase):
         cls.tmp = temp_dir(cls)
         cls.out = cls.tmp / "site"
         make_fixture(cls.tmp / "data")
-        build.build(cls.tmp / "data", cls.out)
+        build_site(cls.tmp / "data", cls.out)
         cls.html = (cls.out / "404.html").read_text(encoding="utf-8")
 
     def test_no_lede_restating_the_heading(self):
@@ -670,7 +670,7 @@ class AboutPageTests(unittest.TestCase):
         cls.tmp = temp_dir(cls)
         cls.out = cls.tmp / "site"
         make_fixture(cls.tmp / "data")
-        build.build(cls.tmp / "data", cls.out)
+        build_site(cls.tmp / "data", cls.out)
         cls.html = (cls.out / "about/index.html").read_text(encoding="utf-8")
 
 
@@ -716,7 +716,7 @@ class SiteCopyTests(unittest.TestCase):
         write_instance(cls.tmp / "data", "hill-climb", "2027-spring",
                        instance_yaml("hill-climb", 2027, "2027-04-11", "2027-04-11", status="tentative",
                                      extra=CARS))
-        build.build(cls.tmp / "data", cls.out)
+        build_site(cls.tmp / "data", cls.out)
 
 
     def html(self, rel: str) -> str:
@@ -724,7 +724,7 @@ class SiteCopyTests(unittest.TestCase):
 
     def test_a_tentative_edition_says_so_without_advising(self):
         html = self.html("events/hill-climb/2027-spring/index.html")
-        self.assertIn('<a href="https://example.com/hill-climb/2027/" data-fathom="Source opened: Edition not confirmed">example.com</a> '
+        self.assertIn('<a href="https://example.com/hill-climb/2027/">example.com</a> '
                       "does not confirm these dates yet.", html)
         self.assertNotIn("booking", html)
 
@@ -953,7 +953,7 @@ class SiteFooterLinkTests(unittest.TestCase):
         cls.tmp = temp_dir(cls)
         make_fixture(cls.tmp / "data")
         out = cls.tmp / "site"
-        build.build(cls.tmp / "data", out)
+        build_site(cls.tmp / "data", out)
         cls.pages = {str(p.relative_to(out)): p.read_text(encoding="utf-8") for p in out.rglob("*.html")}
 
 
@@ -966,8 +966,8 @@ class SiteFooterLinkTests(unittest.TestCase):
             expected = (["YouTubeチャンネル", "誤りをGitHubで報告", "このサイトについて（英語）"] if rel.startswith("ja/")
                         else ["YouTube channel", "Report an error on GitHub", "About this site"])
             self.assertEqual(texts, expected, rel)
-            self.assertIn(f'<a href="{settings.YOUTUBE_CHANNEL_URL}" data-fathom="YouTube channel opened: Footer">', links.group(1))
-            self.assertIn(f'<a href="{settings.ISSUES_URL}" data-fathom="Error report opened: Footer">', links.group(1))
+            self.assertIn(f'<a href="{settings.YOUTUBE_CHANNEL_URL}">', links.group(1))
+            self.assertIn(f'<a href="{settings.ISSUES_URL}">', links.group(1))
 
 
 class OutputFolderTests(unittest.TestCase):
@@ -982,7 +982,7 @@ class OutputFolderTests(unittest.TestCase):
         precious.mkdir()
         (precious / "notes.txt").write_text("keep me", encoding="utf-8")
         with self.assertRaises(validate.BuildError):
-            build.build(self.data, precious)
+            build_site(self.data, precious)
         self.assertEqual((precious / "notes.txt").read_text(encoding="utf-8"), "keep me")
 
     def test_rebuilds_over_a_build_that_used_an_older_feed_name(self):
@@ -990,14 +990,14 @@ class OutputFolderTests(unittest.TestCase):
         out.mkdir()
         (out / "index.html").write_text("old", encoding="utf-8")
         (out / "events.ics").write_text("old", encoding="utf-8")
-        build.build(self.data, out)
+        build_site(self.data, out)
         self.assertFalse((out / "events.ics").exists())
 
     def test_rebuilds_over_a_previous_build(self):
         out = self.tmp / "site"
-        build.build(self.data, out)
+        build_site(self.data, out)
         (out / "stale.html").write_text("old", encoding="utf-8")
-        build.build(self.data, out)
+        build_site(self.data, out)
         self.assertFalse((out / "stale.html").exists())
 
 

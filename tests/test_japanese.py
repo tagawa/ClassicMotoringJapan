@@ -6,7 +6,7 @@ import re
 import unittest
 from html.parser import HTMLParser
 
-from helpers import instance_yaml, ROOT, ROUTE_ONE_DAY, temp_dir, write_event, write_instance
+from helpers import build_site, instance_yaml, ROOT, ROUTE_ONE_DAY, temp_dir, write_event, write_instance
 import build  # noqa: E402
 import formatting  # noqa: E402
 import settings  # noqa: E402
@@ -75,7 +75,7 @@ class JapanesePageTests(unittest.TestCase):
         write_instance(data, "fair", 2026, instance_yaml("fair", 2026, "2026-11-03", "2026-11-03",
                                                          extra="cutoff_year: 1975\n"))
         cls.out = cls.tmp / "site"
-        build.build(data, cls.out)
+        build_site(data, cls.out)
         cls.html = (cls.out / "ja" / "index.html").read_text(encoding="utf-8")
         cls.home = (cls.out / "index.html").read_text(encoding="utf-8")
 
@@ -149,8 +149,8 @@ class JapanesePageTests(unittest.TestCase):
         self.assertIn(pair, self.home)
 
     def test_the_header_links_each_language(self):
-        self.assertIn('<a class="language" data-fathom="Language switched" href="ja/" lang="ja" hreflang="ja">日本語</a>', self.home)
-        self.assertIn('<a class="language" data-fathom="Language switched" href="../" lang="en" hreflang="en">English</a>', self.html)
+        self.assertIn('<a class="language" href="ja/" lang="ja" hreflang="ja">日本語</a>', self.home)
+        self.assertIn('<a class="language" href="../" lang="en" hreflang="en">English</a>', self.html)
 
     def test_listed_in_the_sitemap_and_llms_txt(self):
         self.assertIn("<loc>https://classicmotoringjapan.com/ja/</loc>",
@@ -213,7 +213,7 @@ class JapaneseRunTests(unittest.TestCase):
         write_instance(data, "meet", 2026, instance_yaml(
             "meet", 2026, "2026-11-22", "2026-11-22",
             extra="route_en: From the park to the harbour, times as planned (予定).\n" + ROUTE_ONE_DAY))
-        build.build(data, cls.tmp / "site")
+        build_site(data, cls.tmp / "site")
         cls.event = (cls.tmp / "site/events/meet/index.html").read_text(encoding="utf-8")
         cls.edition = (cls.tmp / "site/events/meet/2026/index.html").read_text(encoding="utf-8")
 
@@ -246,7 +246,7 @@ class JapaneseRunTests(unittest.TestCase):
 
     def test_no_page_of_the_real_site_leaves_japanese_unmarked(self):
         out = self.tmp / "real-site"
-        build.build(ROOT / "data", out)
+        build_site(ROOT / "data", out)
         pages = sorted(out.rglob("*.html"))
         self.assertGreater(len(pages), 10)
         for page in pages:
