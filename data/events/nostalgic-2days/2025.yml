@@ -1,0 +1,16 @@
+slug: nostalgic-2days
+year: 2025
+status: confirmed
+start: 2025-02-22
+end: 2025-02-23
+# Dated by the organiser's own recap video, the source here, whose description gives
+# both days at Pacifico Yokohama. The 2026 show's videos found on 2026-12-05 were
+# booth tours and talk; this recap is the one that shows the whole show.
+source_url: https://www.youtube.com/watch?v=iSixLQsKGcY
+last_verified: 2026-12-05
+sequence: 0
+videos:
+  # Video by ノスヒロ公式チャンネル Nostalgic Hero, the organiser's magazine.
+  - youtube_id: iSixLQsKGcY
+    label_en: Both days, with the cars driving in and the stage
+    label_ja: 2日間の記録（走行入場とステージ）

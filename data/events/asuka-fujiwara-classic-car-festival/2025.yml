@@ -1,0 +1,21 @@
+slug: asuka-fujiwara-classic-car-festival
+year: 2025
+status: confirmed
+start: 2025-11-23
+end: 2025-11-23
+# From the organiser's report: the 4th festival and the 1st at Asuka, with 110 cars
+# shown, 23 in the parade and 3,500 visitors.
+start_time: "09:00"
+end_time: "15:30"
+source_url: https://www.yamatosanzan.com/festival_report/
+last_verified: 2026-12-05
+sequence: 0
+videos:
+  # Video by the festival's own channel, 飛鳥・藤原クラシックカーフェスティバル.
+  - youtube_id: OEXknyQCWhY
+    label_en: Film of the day, with the parade
+    label_ja: 当日の記録（パレードつき）
+  # Video by ひげぼチャンネル.
+  - youtube_id: KJ1z-n6Qz8k
+    label_en: Walk round, with captions in Japanese about the cars
+    label_ja: 会場を歩いて紹介（車の解説字幕つき）

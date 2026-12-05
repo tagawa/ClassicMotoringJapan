@@ -13,6 +13,19 @@ end: 2026-04-19
 source_url: https://www.coppadikoumi.com/routemap.html
 last_verified: 2026-10-13
 sequence: 0
+videos:
+  # Video by lega film, titled the official highlight film.
+  - youtube_id: B-ApJSzIulI
+    label_en: Highlight film
+    label_ja: ハイライト映像
+  # Video by strada.
+  - youtube_id: xODTrBdANjc
+    label_en: Day 1, the road section
+    label_ja: 1日目（公道区間）
+  # Video by strada.
+  - youtube_id: UvOS9zRG6uQ
+    label_en: Day 2, the hill climb, with every car named
+    label_ja: 2日目のヒルクライム（全車の車名つき）
 route_en: >
   The 35th rally. Saturday's regularity run was about 241 km, with an hour's
   stop at Tsumagoi. Sunday's hill climb ran as two heats on a course inside the

@@ -1,0 +1,13 @@
+slug: nostalgic-2days
+year: 2026
+status: confirmed
+start: 2026-02-21
+end: 2026-02-22
+start_time: "10:00"
+end_time: "17:00"
+# Dates and hours from the outline (開催概要) in the description of the organiser's live
+# stream of day 1. The description's opening line says 2025, a slip: the outline below it,
+# the upload date and the day 2 stream (1q_ckip-ng8) all give 2026.
+source_url: https://www.youtube.com/watch?v=joXBbyJ_vCU
+last_verified: 2026-12-05
+sequence: 0

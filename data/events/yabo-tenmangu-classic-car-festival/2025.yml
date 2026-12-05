@@ -1,0 +1,21 @@
+slug: yabo-tenmangu-classic-car-festival
+year: 2025
+status: confirmed
+start: 2025-12-14
+end: 2025-12-14
+# Display hours at all three sites, from the club's flyer: the 117th anniversary of the
+# 1908 run, about 190 cars, then a drive along Daigaku-dori from 14:00 to 15:00.
+start_time: "10:00"
+end_time: "14:00"
+source_url: https://acj1908.com/pdf/event/2025/2025yabo/yabo2025.jpg
+last_verified: 2026-12-05
+sequence: 0
+videos:
+  # Video by そーめぐチャンネル.
+  - youtube_id: 8zq-OEwH8rI
+    label_en: The cars on display, each named with its year
+    label_ja: 展示車両（車名と年式つき）
+  # Video by ボルビックチャンネル（ボルビック）
+  - youtube_id: AgY4UuoJXPM
+    label_en: Cars driving through the shrine grounds
+    label_ja: 境内を走る車両
