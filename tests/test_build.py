@@ -765,8 +765,6 @@ class FathomEventTests(unittest.TestCase):
     ELEMENTS = {
         "Calendar file downloaded: Event": r'<a href=\"[^\"]+\.ics\"',
         "Google Calendar form opened: Event": r'<a href=\"https://calendar\.google\.com/',
-        "Calendar file downloaded: Event dates table": r'<a href=\"[^\"]+\.ics\"',
-        "Google Calendar form opened: Event dates table": r'<a href=\"https://calendar\.google\.com/',
         "Calendar file downloaded: Edition": r'<a href=\"[^\"]+\.ics\"',
         "Google Calendar form opened: Edition": r'<a href=\"https://calendar\.google\.com/',
         "Calendar feed subscribe clicked": r'<a href=\"webcal://',
@@ -866,8 +864,7 @@ class FathomEventTests(unittest.TestCase):
                                               "Map opened: Edition", "Section link used", "Source opened: Edition"})
         self.assertEqual({name for _, name in self.counted(self.pages["events/autumn-rally/index.html"])},
                          footer_and_header | {"Calendar file downloaded: Event", "Google Calendar form opened: Event",
-                                              "Calendar file downloaded: Event dates table",
-                                              "Google Calendar form opened: Event dates table", "Map opened: Event",
+                                              "Map opened: Event",
                                               "Museum link used: Event", "Source opened: Event",
                                               "Source opened: Event not announced"})
         self.assertIn("Month link used", {n for _, n in self.counted(self.pages["index.html"])})
@@ -909,7 +906,7 @@ class FathomEventTests(unittest.TestCase):
                 if key in where:
                     seen.add(name)
                     self.assertRegex(rel.removeprefix("ja/"), f"^{where[key]}$", name)
-        self.assertEqual(len(seen), 21)
+        self.assertEqual(len(seen), 19)
 
     def test_museums_source_links_report_their_own_name(self):
         for home in ("", "ja/"):

@@ -39,7 +39,7 @@ class AddToCalendarTests(unittest.TestCase):
 
     def links(self, rel: str) -> dict:
         """Each add-to-calendar link on a page, by where it points."""
-        hrefs = re.findall(r'<(span|tr) class="calendar-links" data-hide-after="[^"]+"[^>]*>(.*?)</\1>', self.html(rel), re.S)
+        hrefs = re.findall(r'<(span|p) class="calendar-links" data-hide-after="[^"]+"[^>]*>(.*?)</\1>', self.html(rel), re.S)
         found = {"ics": [], "google": []}
         for _, block in hrefs:
             for href in re.findall(r'href="([^"]+)"', block):
@@ -88,19 +88,15 @@ class AddToCalendarTests(unittest.TestCase):
         self.assertEqual(self.links("events/meet/index.html")["ics"], [f"{settings.SITE_URL}/events/meet/2026.ics"])
         self.assertEqual(self.links("events/show/index.html")["ics"], [f"{settings.SITE_URL}/events/show/2026.ics"])
 
-    def test_the_event_page_offers_them_in_a_row_under_their_edition(self):
-        # From the Dates column to the edge, so a phone has the width; no visible label, since the row above says which.
-        html = self.html("events/meet/index.html")
-        row = re.search(r'<tr class="calendar-links" data-hide-after="2026-10-19" role="row">\s*'
-                        r'<td class="spacer" role="cell"></td>\s*<td role="cell" colspan="3"><a ', html)
-        self.assertIsNotNone(row)
-        self.assertLess(html.index('<th class="edition num" scope="row" role="rowheader">2026</th>'), row.start())
-        self.assertLess(row.start(), html.index('<th class="edition num" scope="row" role="rowheader">2025</th>'))
-        self.assertNotIn("2026, Sun 18 to Mon 19 Oct", html)
-
-    def test_the_row_spans_only_the_columns_the_table_has(self):
-        # Show has no edition page, so its table has no Details column.
-        self.assertIn('<td class="spacer" role="cell"></td>\n        <td role="cell" colspan="2"><a ', self.html("events/show/index.html"))
+    def test_the_event_page_offers_each_pair_once_in_its_next_date_block(self):
+        # Owner, 2026-12-05: a second pair in the Dates table left visitors wondering which to click.
+        for slug in ("meet", "show"):
+            rel = f"events/{slug}/index.html"
+            html = self.html(rel)
+            table = re.search(r'(?s)<table class="dates-table".*?</table>', html).group(0)
+            self.assertNotIn("calendar", table, rel)
+            self.assertEqual(html.count(f'{slug}/2026.ics"'), 1, rel)
+            self.assertEqual(html.count('href="https://calendar.google.com/'), 1, rel)
 
     def test_the_links_carry_the_last_day_so_the_browser_can_drop_them_once_it_has_passed(self):
         self.assertIn('<span class="calendar-links" data-hide-after="2026-10-19">',

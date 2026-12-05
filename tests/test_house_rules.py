@@ -375,17 +375,6 @@ class RowHeaderTests(unittest.TestCase):
         # A checker that saw no links in rows would pass every page.
         self.assertGreater(seen, 1000)
 
-    def test_a_calendar_link_names_its_edition_on_the_event_page(self):
-        out = temp_dir(self)
-        data = out / "data"
-        write_event(data, "meet")
-        write_instance(data, "meet", "2027-spring", instance_yaml("meet", 2027, "2027-04-04", "2027-04-04"))
-        write_instance(data, "meet", "2027-autumn", instance_yaml("meet", 2027, "2027-10-03", "2027-10-03"))
-        build_site(data, out / "site")
-        html = (out / "site/events/meet/index.html").read_text(encoding="utf-8")
-        self.assertRegex(html, r'Add to Google Calendar<span class="visually-hidden"> \(Autumn 2027\)</span></a>')
-        self.assertRegex(html, r'Add to Google Calendar<span class="visually-hidden"> \(Spring 2027\)</span></a>')
-
     def test_a_row_header_keeps_the_weight_of_a_cell(self):
         css = (ROOT / "static/style.css").read_text(encoding="utf-8")
         self.assertRegex(css, r'tbody th \{[^}]*font-weight: normal;')

@@ -895,23 +895,19 @@ def dates_table_problems(html: str) -> list:
     row = None
     for tag, attrs, text in tags:
         if tag == "tr":
-            row = {"calendar": "calendar-links" in attrs.get("class", "").split(), "first": True}
+            row = {"first": True}
             continue
         if tag != "td" and not (tag == "th" and attrs.get("scope") == "row"):
             continue
         classes = set(attrs.get("class", "").split())
-        if not row["calendar"] and row["first"] and tag != "th":
+        if row["first"] and tag != "th":
             problems.append("an edition's row does not start with a row header")
-        if row["calendar"]:
-            if row["first"] and "spacer" not in classes:
-                problems.append("a calendar-links row does not start with a spacer cell")
-        else:
-            named = classes & CELL_CLASSES
-            if len(named) != 1:
-                problems.append(f"an event cell has classes {sorted(classes)}")
-            # :empty fails on whitespace, so an empty Details cell must hold nothing at all.
-            if "details" in classes and text and not text.strip():
-                problems.append("a Details cell holds only whitespace")
+        named = classes & CELL_CLASSES
+        if len(named) != 1:
+            problems.append(f"an event cell has classes {sorted(classes)}")
+        # :empty fails on whitespace, so an empty Details cell must hold nothing at all.
+        if "details" in classes and text and not text.strip():
+            problems.append("a Details cell holds only whitespace")
         row["first"] = False
     return problems
 
@@ -940,25 +936,22 @@ class DatesTableMarkupTests(unittest.TestCase):
             with self.subTest(page=name):
                 self.assertEqual(dates_table_problems(html), [])
 
-    def test_the_fixture_covers_rows_with_and_without_details_and_calendar_links(self):
+    def test_the_fixture_covers_rows_with_and_without_details(self):
         html = self.pages["hill-climb"]
         self.assertIn('<td class="details" role="cell"></td>', html)
         self.assertIn('<td class="details" role="cell"><a ', html)
-        self.assertIn('class="calendar-links"', self.pages["culture-day-show"])
         self.assertNotIn('class="details"', self.pages["culture-day-show"])
 
     def test_the_check_fires_on_a_table_missing_what_it_needs(self):
         bad = ('<table class="dates-table" role="table"><thead role="rowgroup"><tr role="row">'
                '<th>Event</th></tr></thead><tbody role="rowgroup"><tr role="row">'
                '<td class="edition" role="cell">A</td><td role="cell">B</td>'
-               '<td class="details" role="cell"> </td></tr>'
-               '<tr class="calendar-links" role="row"><td role="cell"></td></tr></tbody></table>')
+               '<td class="details" role="cell"> </td></tr></tbody></table>')
         self.assertEqual(dates_table_problems(bad), [
             "<th> has role None",
             "an edition's row does not start with a row header",
             "an event cell has classes []",
             "a Details cell holds only whitespace",
-            "a calendar-links row does not start with a spacer cell",
         ])
         self.assertEqual(dates_table_problems("<table></table>"), ["no table with class dates-table"])
 

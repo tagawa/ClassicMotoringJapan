@@ -205,9 +205,6 @@ h1:lang(ja) { word-break: keep-all; overflow-wrap: break-word; }
 /* Three letters is a small tap target, so give the link height without moving the text. */
 .map { display: inline-block; padding: 4px 0; }
 .calendar-links a { display: inline-block; padding: 4px 0; }
-/* Hidden beats the rule under the row above, so the links join their dates, and that rule
-   comes back once the script drops the row. */
-tr.calendar-links td { border-top-style: hidden; padding-top: 0; }
 .icon { margin-right: 4px; vertical-align: -3px; }
 
 .chip {
@@ -408,8 +405,7 @@ summary { cursor: pointer; font-weight: 600; }
   .dates-table .status { grid-column: 2; grid-row: 1; margin-left: 16px; }
   .dates-table .dates { grid-column: 1 / 3; grid-row: 2; }
   .dates-table .details { grid-column: 1 / 3; grid-row: 3; }
-  .dates-table .details:empty, .dates-table .spacer { display: none; }
-  .dates-table tr.calendar-links { display: block; padding-top: 0; border-top: 0; }
+  .dates-table .details:empty { display: none; }
 }
 
 /* No content-defined break: without these rules nothing scrolls sideways from 640 down to 400,

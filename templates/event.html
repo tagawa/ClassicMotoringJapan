@@ -58,13 +58,6 @@
         <td class="details" role="cell">{% if r.has_page %}<a href="{{ home }}{{ r.path }}">{{ r.parts_phrase }}</a>{% endif %}</td>
 {% endif %}
       </tr>
-{# A row of their own, not the Dates cell: a phone leaves that column too narrow for them. #}
-{% if r.ics_path %}
-      <tr class="calendar-links" data-hide-after="{{ r.ed.end.isoformat() }}" role="row">
-        <td class="spacer" role="cell"></td>
-        <td role="cell" colspan="{{ 3 if show_details else 2 }}">{{ calendar_links(r, root, place="Event dates table", label=r.label) }}</td>
-      </tr>
-{% endif %}
 {% endfor %}
     </tbody>
   </table>

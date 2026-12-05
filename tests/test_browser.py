@@ -219,8 +219,8 @@ class CalendarLinksTest(unittest.TestCase):
         return count
 
     def test_offered_until_midnight_in_japan(self):
-        # A pair in the Dates table and a pair in the next-date block.
-        self.assertEqual(self.links_at("2026-10-19T14:00:00Z"), 4)
+        # One pair, in the next-date block.
+        self.assertEqual(self.links_at("2026-10-19T14:00:00Z"), 2)
 
     def test_gone_once_the_day_has_ended_in_japan(self):
         self.assertEqual(self.links_at("2026-10-19T15:30:00Z"), 0)
@@ -486,7 +486,7 @@ class DatesTableLayoutTest(unittest.TestCase):
 
     def test_each_status_sits_on_its_event_name_line_on_a_phone(self):
         tops = self.open(390).evaluate("""() => {
-          var rows = document.querySelectorAll('.dates-table tbody tr:not(.calendar-links)'), tops = [];
+          var rows = document.querySelectorAll('.dates-table tbody tr'), tops = [];
           for (var i = 0; i < rows.length; i++) {
             tops.push([rows[i].querySelector('.edition').getBoundingClientRect().top,
                        rows[i].querySelector('.status').getBoundingClientRect().top]);
@@ -898,7 +898,7 @@ LONG_ROWS = """(selector) => {
   }
   return long;
 }"""
-DATES_ROWS = ".dates-table tbody tr:not(.calendar-links)"
+DATES_ROWS = ".dates-table tbody tr"
 STYLESHEET = Path(__file__).resolve().parent.parent / "static" / "style.css"
 
 
