@@ -33,7 +33,7 @@ class VerifiedPlacementTests(unittest.TestCase):
         # Named by its domain: a source is often a listing, a blog or a video, not the organiser.
         self.assertRegex(self.facts(self.edition),
                          r'<dt>Last verified</dt>\s*<dd>2026-09-20, against '
-                         r'<a href="https://example.com/autumn-rally/2026/" data-fathom="Source opened">example.com</a></dd>')
+                         r'<a href="https://example.com/autumn-rally/2026/" data-fathom="Source opened: Edition">example.com</a></dd>')
 
     def test_on_an_edition_page_it_comes_before_the_entry_list_and_route(self):
         self.assertLess(self.edition.index("Last verified"), self.edition.index("<h2"))
@@ -41,7 +41,7 @@ class VerifiedPlacementTests(unittest.TestCase):
     def test_an_event_page_gives_the_date_beside_the_source(self):
         # The date is the latest check of the event or any edition, so it names no one source.
         self.assertRegex(self.facts(self.event),
-                         r'<dt>Source</dt>\s*<dd><a href="https://example.com/autumn-rally/" data-fathom="Source opened">example.com</a> '
+                         r'<dt>Source</dt>\s*<dd><a href="https://example.com/autumn-rally/" data-fathom="Source opened: Event">example.com</a> '
                          r'\(Japanese\)</dd>\s*<dt>Last verified</dt>\s*<dd>2026-09-20</dd>')
 
     def test_no_page_calls_a_source_the_organisers(self):
@@ -72,11 +72,11 @@ class VerifiedPlacementTests(unittest.TestCase):
 
     def test_the_domain_drops_www(self):
         _, edition = self.page(url="https://www.listing.example.org/events/123")
-        self.assertIn('against <a href="https://www.listing.example.org/events/123" data-fathom="Source opened">listing.example.org</a>', edition)
+        self.assertIn('against <a href="https://www.listing.example.org/events/123" data-fathom="Source opened: Edition">listing.example.org</a>', edition)
 
     def test_a_tentative_edition_names_its_source_by_domain(self):
         _, edition = self.page(url="https://listing.example.org/1", status="tentative")
-        self.assertIn('<p class="note"><a href="https://listing.example.org/1">listing.example.org</a> '
+        self.assertIn('<p class="note"><a href="https://listing.example.org/1" data-fathom="Source opened: Edition not confirmed">listing.example.org</a> '
                       'does not confirm these dates yet.</p>', edition)
 
     def test_the_footer_no_longer_repeats_it(self):
@@ -162,8 +162,9 @@ class VideoTests(unittest.TestCase):
 
     def test_each_video_links_to_youtube_by_its_label_alone(self):
         html = self.page(2025)
-        self.assertIn('<a href="https://www.youtube.com/watch?v=fIJCC_4IcE0">Day 2</a>', html)
-        self.assertNotIn("on YouTube", html)
+        self.assertIn('<a href="https://www.youtube.com/watch?v=fIJCC_4IcE0" data-fathom="Video opened on YouTube">Day 2</a>', html)
+        # Visible text only: the caption link's Fathom event name says "on YouTube" inside the tag.
+        self.assertNotIn("on YouTube", re.sub(r"<[^>]+>", "", html))
 
     def test_a_later_edition_links_to_the_latest_earlier_videos(self):
         link = re.search(r'<a href="../../../events/meet/2025/#videos">(.*?)</a>', self.page(2026)).group(1)
@@ -196,7 +197,7 @@ class VideoTests(unittest.TestCase):
         frame = re.search(r"<iframe[^>]*>", html).group(0)
         self.assertIn('title="Test Event 2025, Day 1"', frame)
         self.assertIn('loading="lazy"', frame)
-        self.assertIn('<a href="https://www.youtube.com/watch?v=t3UUnZ7g5P0">Day 1</a>', html)
+        self.assertIn('<a href="https://www.youtube.com/watch?v=t3UUnZ7g5P0" data-fathom="Video opened on YouTube">Day 1</a>', html)
 
     def test_an_edition_with_its_own_videos_borrows_none(self):
         html = self.page(2025)
@@ -1029,7 +1030,7 @@ class ComingUpTests(unittest.TestCase):
         none = self.none(self.page("cancelled-last"))
         self.assertIn("Next date not announced", none)
         # The page's own Last verified date: one date on the page (owner, 2026-12-02).
-        self.assertIn('Checked 2026-09-20, against <a href="https://example.com/cancelled-last/">example.com</a>', none)
+        self.assertIn('Checked 2026-09-20, against <a href="https://example.com/cancelled-last/" data-fathom="Source opened: Event not announced">example.com</a>', none)
         held = re.findall(r'<p class="last-held" data-ends="([^"]+)" hidden>Last held (.*?)</p>', none)
         self.assertEqual([ends for ends, _ in held], ["2024-05-11", "2025-05-10"])
         self.assertRegex(held[0][1], r'^<a href="[./]*events/cancelled-last/2024/">Sat 11 May 2024</a>$')

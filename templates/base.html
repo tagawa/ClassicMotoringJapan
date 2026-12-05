@@ -57,10 +57,10 @@
   </a>
   {# One nav that wraps as a unit, so on a phone the links move under the logo together (spec 5). #}
   <nav class="header-links">
-    <a class="site-nav" href="{{ home | default(root) or './' }}cars/"{% if current == "cars" %} aria-current="page"{% endif %}>{{ t.nav_cars }}</a>
-    <a class="site-nav" href="{{ home | default(root) or './' }}museums/"{% if current == "museums" %} aria-current="page"{% endif %}>{{ t.nav_museums }}</a>
+    <a class="site-nav" data-fathom="Header link used: Cars" href="{{ home | default(root) or './' }}cars/"{% if current == "cars" %} aria-current="page"{% endif %}>{{ t.nav_cars }}</a>
+    <a class="site-nav" data-fathom="Header link used: Museums" href="{{ home | default(root) or './' }}museums/"{% if current == "museums" %} aria-current="page"{% endif %}>{{ t.nav_museums }}</a>
 {% for other in others %}
-    <a class="language" href="{{ other.href }}" lang="{{ other.lang }}" hreflang="{{ other.lang }}">{{ other.name }}</a>
+    <a class="language" data-fathom="Language switched" href="{{ other.href }}" lang="{{ other.lang }}" hreflang="{{ other.lang }}">{{ other.name }}</a>
 {% endfor %}
   </nav>
 </header>
@@ -75,8 +75,8 @@
     <p>{{ t.feed_google_help }} <code{{ mark_en }}>{{ ics_url }}</code></p>
   </details>
   <p class="site-links">
-    <a href="{{ youtube_channel_url }}">{{ t.link_youtube }}</a>
-    <a href="{{ issues_url }}">{{ t.link_issues }}</a>
+    <a href="{{ youtube_channel_url }}" data-fathom="YouTube channel opened: Footer">{{ t.link_youtube }}</a>
+    <a href="{{ issues_url }}" data-fathom="Error report opened: Footer">{{ t.link_issues }}</a>
     <a href="{{ root }}about/">{{ t.link_about }}</a>
   </p>
 </footer>

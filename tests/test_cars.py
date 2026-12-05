@@ -161,11 +161,11 @@ class GroupPageTests(CarsSiteCase):
         self.assertNotIn("/cars/lotus/", sitemap)
 
     def test_entry_table_make_links_to_group_page(self):
-        self.assertIn('<a href="../../../cars/nissan/">Datsun</a></td>', self.page("events/meet-b/2026/index.html"))
+        self.assertIn('<a href="../../../cars/nissan/" data-fathom="Make link used: Edition car table">Datsun</a></td>', self.page("events/meet-b/2026/index.html"))
 
     def test_make_without_page_is_not_linked(self):
         html = self.page("events/meet-c/2026/index.html")
-        self.assertIn('<a href="../../../cars/nissan/">Nissan Diesel</a></td>', html)
+        self.assertIn('<a href="../../../cars/nissan/" data-fathom="Make link used: Edition car table">Nissan Diesel</a></td>', html)
         self.assertIn(">Unknown</td>", html)
         self.assertRegex(self.page("events/meet-a/2025/index.html"), r"</svg>Lotus</td>")
 
@@ -203,8 +203,8 @@ class MakeStripLinkTests(CarsSiteCase):
 
     def assert_links_as_the_table_does(self, make: str) -> None:
         html = self.page("events/meet-b/2026/index.html")
-        table_link = re.search(rf'<a href="([^"]+)">{make}</a></td>', html).group(1)
-        self.assertEqual(self.label(make), f'<a href="{table_link}">{make}</a>')
+        table_link = re.search(rf'<a href="([^"]+)" data-fathom="Make link used: Edition car table">{make}</a></td>', html).group(1)
+        self.assertEqual(self.label(make), f'<a href="{table_link}" data-fathom="Make link used: Edition make chart">{make}</a>')
         self.assertEqual(table_link, "../../../cars/nissan/")
 
     def test_make_with_page_links_as_the_table_does(self):
@@ -268,7 +268,7 @@ class CountsTests(CarsSiteCase):
 
     def entry_rows(self) -> dict:
         html = self.page("cars/nissan/index.html")
-        folded = re.search(r'(?s)<details class="all-cars">\s*<summary>(.*?)</summary>(.*?)</details>', html)
+        folded = re.search(r'(?s)<details class="all-cars" data-fathom="Entry list opened: Make page">\s*<summary>(.*?)</summary>(.*?)</details>', html)
         rows = re.findall(r"<tr>.*?</tr>", folded.group(2), re.S)
         return {re.search(r">(Rally A|Show B|Rally C) ", row).group(1): text_of(row) for row in rows[1:]}
 
@@ -281,9 +281,9 @@ class CountsTests(CarsSiteCase):
 
     def test_entry_lists_folded_under_a_count(self):
         html = self.page("cars/nissan/index.html")
-        self.assertRegex(html, r'<details class="all-cars">\s*<summary>All 3 entry lists</summary>')
+        self.assertRegex(html, r'<details class="all-cars" data-fathom="Entry list opened: Make page">\s*<summary>All 3 entry lists</summary>')
         self.assertNotIn('id="entry-lists"', html)
-        self.assertEqual(html.count('<details class="all-cars">'), 1)
+        self.assertEqual(html.count('<details class="all-cars" data-fathom="Entry list opened: Make page">'), 1)
 
     def test_entry_lists_newest_first_with_counts(self):
         rows = self.entry_rows()
@@ -296,12 +296,12 @@ class CountsTests(CarsSiteCase):
         self.assertIn("14 Jun 2026", self.entry_rows()["Rally C"])
         for rel, weekday in (("cars/nissan/index.html", r"\b(Mon|Tue|Wed|Thu|Fri|Sat|Sun)\b"),
                              ("ja/cars/nissan/index.html", r"\([月火水木金土日]\)")):
-            folded = re.search(r'(?s)<details class="all-cars">(.*?)</details>', self.page(rel)).group(1)
+            folded = re.search(r'(?s)<details class="all-cars" data-fathom="Entry list opened: Make page">(.*?)</details>', self.page(rel)).group(1)
             self.assertRegex(folded, r"14 Jun 2026|2026年6月14日")
             self.assertNotRegex(folded, weekday)
 
     def test_display_table_make_links_too(self):
-        self.assertIn('<a href="../../../cars/nissan/">Datsun</a></td>', self.page("events/show-b/2026/index.html"))
+        self.assertIn('<a href="../../../cars/nissan/" data-fathom="Make link used: Edition car table">Datsun</a></td>', self.page("events/show-b/2026/index.html"))
 
     def test_entry_list_links_to_the_edition(self):
         self.assertIn('href="../../events/rally-a/2025/"', self.page("cars/nissan/index.html"))
@@ -524,7 +524,7 @@ class HeaderLinkTests(unittest.TestCase):
                 self.assertTrue(target.is_file())
 
     def test_japanese_page_names_the_link_in_japanese(self):
-        self.assertIn('<a class="site-nav" href="./cars/">車種</a>', (self.out / "ja/index.html").read_text(encoding="utf-8"))
+        self.assertIn('<a class="site-nav" data-fathom="Header link used: Cars" href="./cars/">車種</a>', (self.out / "ja/index.html").read_text(encoding="utf-8"))
 
     def test_404_link_is_root_absolute(self):
         self.assertIn('href="/cars/"', self.nav("404.html"))

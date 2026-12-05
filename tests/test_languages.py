@@ -320,7 +320,7 @@ class JapanesePagesTests(unittest.TestCase):
         self.assertIn(">1日目</a>", html)
         self.assertIn('<span lang="en">The cars on show</span>', html)
         self.assertIn("日程未確定", html)
-        self.assertIn('<a class="language" href="../../../../events/tour/2026/" lang="en" hreflang="en">English</a>', html)
+        self.assertIn('<a class="language" data-fathom="Language switched" href="../../../../events/tour/2026/" lang="en" hreflang="en">English</a>', html)
 
     def test_an_entry_list_in_japanese(self):
         html = self.page("ja/events/hill-climb/2026-autumn/index.html")
@@ -328,7 +328,7 @@ class JapanesePagesTests(unittest.TestCase):
         self.assertIn('<th scope="col">年式</th>', html)
         self.assertIn("1920年代", html)
         self.assertIn("2026年9月15日時点。", html)
-        self.assertIn('lang="en"><a href="../../../cars/bentley/">Bentley</a>', html)
+        self.assertIn('lang="en"><a href="../../../cars/bentley/" data-fathom="Make link used: Edition car table">Bentley</a>', html)
 
     def test_an_event_page_in_japanese(self):
         html = self.page("ja/events/tour/index.html")
@@ -344,17 +344,17 @@ class JapanesePagesTests(unittest.TestCase):
         self.assertIn('<span class="chip">戦前</span><span class="chip">1960年代</span>', html)
         self.assertIn("<dd>テストクラブ</dd>", html)
         self.assertNotIn("Shiodome", html)
-        self.assertIn('<dt>情報元</dt>\n  <dd><a href="https://example.com/tour/" data-fathom="Source opened"><span lang="en">example.com</span></a></dd>', html)
+        self.assertIn('<dt>情報元</dt>\n  <dd><a href="https://example.com/tour/" data-fathom="Source opened: Event"><span lang="en">example.com</span></a></dd>', html)
         self.assertIn("<dd>2026年9月20日</dd>", html)
         self.assertIn(json.dumps("開催済み"), html)
-        self.assertIn('<a class="language" href="../../../events/tour/" lang="en" hreflang="en">English</a>', html)
+        self.assertIn('<a class="language" data-fathom="Language switched" href="../../../events/tour/" lang="en" hreflang="en">English</a>', html)
         # Prose and free text wait for phase 2 (spec 6.6).
         for prose in ("two-day tour", "Test Station", "About 50 cars", "最寄り駅"):
             self.assertNotIn(prose, html)
 
     def test_the_english_event_page_is_unchanged_but_for_its_link_to_japanese(self):
         html = self.page("events/tour/index.html")
-        self.assertIn('<a class="language" href="../../ja/events/tour/" lang="ja" hreflang="ja">日本語</a>', html)
+        self.assertIn('<a class="language" data-fathom="Language switched" href="../../ja/events/tour/" lang="ja" hreflang="ja">日本語</a>', html)
         for text in ("A two-day tour of the coast.", "Nearest station: Test Station", "About 50 cars",
                      '<span class="chip">Prewar</span>', "</a> (Japanese)</dd>", '"Held"'):
             self.assertIn(text, html)
@@ -399,7 +399,7 @@ class JapanesePagesTests(unittest.TestCase):
         self.assertIn("<p>最終確認：2026年9月20日</p>", html)
 
     def test_edition_pages_link_the_japanese_make_page(self):
-        self.assertIn('<a href="../../../cars/bentley/">Bentley</a>', self.page("ja/events/parade/2026/index.html"))
+        self.assertIn('<a href="../../../cars/bentley/" data-fathom="Make link used: Edition car table">Bentley</a>', self.page("ja/events/parade/2026/index.html"))
 
     def test_the_page_note_marks_itself_japanese(self):
         title = Markup('<span lang="en">Nissan</span>・<span lang="en">Datsun</span>')
@@ -409,7 +409,7 @@ class JapanesePagesTests(unittest.TestCase):
 
     def test_the_english_page_links_its_japanese_one(self):
         html = self.page("events/tour/2026/index.html")
-        self.assertIn('<a class="language" href="../../../ja/events/tour/2026/" lang="ja" hreflang="ja">日本語</a>', html)
+        self.assertIn('<a class="language" data-fathom="Language switched" href="../../../ja/events/tour/2026/" lang="ja" hreflang="ja">日本語</a>', html)
 
     def test_the_japanese_home_page_links_the_japanese_edition_page(self):
         html = self.page("ja/index.html")

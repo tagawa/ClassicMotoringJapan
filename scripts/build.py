@@ -27,12 +27,11 @@ from car_pages import INDEX_DESCRIPTION, group_pages, index_flags, make_index, u
 from cards import draw_card, plan_cards
 from charts import year_chart
 from formatting import mark_ja, prose_html, prose_para
-from languages import (CARS_DESCRIPTION_JA, FILTERS, LANGUAGE_NAMES, LANGUAGES, MUSEUMS_DESCRIPTION_JA,
-                       MUSEUMS_LEDE_JA, PREFIX, TEXT, countries, event_text, group_text, local, months_text, row_text,
-                       years_text)
+from languages import (CARS_DESCRIPTION_JA, FILTERS, LANGUAGE_NAMES, LANGUAGES, MUSEUMS_DESCRIPTION_JA, PREFIX,
+                       TEXT, countries, event_text, group_text, local, months_text, row_text, years_text)
 from machine_files import build_api, build_api_catalog, build_ard_catalog, build_llms_txt
 from maps import MAP_HEIGHT, MAP_WIDTH, japan_path, venue_pin
-from museums import MUSEUMS_DESCRIPTION, MUSEUMS_LEDE, links_in, museum_entries
+from museums import MUSEUMS_DESCRIPTION, links_in, museum_entries
 from page_meta import build_breadcrumbs, build_website_jsonld, edition_description, event_description
 from photos import (car_grid_info, car_photo_info, edition_cars, event_photos, photo_car, photo_info,
                     write_car_grid_photo, write_car_photo, write_photo)
@@ -256,7 +255,7 @@ def build(data_dir: Path, out_dir: Path,
             **common, **pair("museums/", lang, root), root=root, home="../", canonical=f"{SITE_URL}/{home}museums/",
             title=f"{TEXT[lang]['museums_heading']} | {SITE_NAME}",
             description=MUSEUMS_DESCRIPTION if lang == "en" else MUSEUMS_DESCRIPTION_JA,
-            lede=MUSEUMS_LEDE if lang == "en" else MUSEUMS_LEDE_JA, og_image=og["site"], museums=entries,
+            og_image=og["site"], museums=entries,
             japan=japan_path() if any(m["dot"] for m in entries) else None,
             map_box=f"0 0 {MAP_WIDTH:g} {MAP_HEIGHT:g}", map_ratio=MAP_HEIGHT / MAP_WIDTH,
             current="museums", jsonld=[]))

@@ -453,3 +453,96 @@ class MessagePointerTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class FathomCoverageTests(unittest.TestCase):
+    """Every link and fold the site draws reports a Fathom event or has a reason here not to
+    (spec section 6, Analytics; owner, 2026-12-05). A new one fails until it has one or the other,
+    so no part of the site goes live uncounted by oversight. Keyed by file and opening tag."""
+
+    INTERNAL = "A page on the site: its pageviews already count arrivals."
+    UNCOUNTED = {
+        ("404.html", '<a href="{{ root }}events/{{ ev.slug }}/">'): INTERNAL,
+        ("404.html", '<a href="{{ root }}">'): INTERNAL,
+        ("about.html", '<a href="{{ root }}{{ feed_file }}">'): "Calendar apps fetch the feed directly; a click says little.",
+        ("about.html", '<a href="{{ root }}api/events.json">'): "Agents fetch the JSON directly; a click says little.",
+        ("base.html", '<a class="brand" href="{{ home | default(root) or \'./\' }}" lang="en">'): INTERNAL,
+        ("base.html", '<a href="{{ root }}about/">'): INTERNAL,
+        ("car_group.html", '<a href="{{ home }}">'): INTERNAL,
+        ("car_group.html", '<a href="{{ home }}cars/">'): INTERNAL,
+        ("car_group.html", '<a href="{{ home }}{{ ph.row.path }}">'): INTERNAL,
+        ("car_group.html", '<a href="{{ home }}events/{{ ph.ev.slug }}/">'): INTERNAL,
+        ("car_group.html", '<a href="{{ home }}events/{{ line.slug }}/">'): INTERNAL,
+        ("car_group.html", '<a href="{{ home }}{{ line.path }}">'): INTERNAL,
+        ("car_group.html", '<a href="{{ home }}{{ x.path }}">'): INTERNAL,
+        ("cars.html", '<a href="{{ line.page.slug }}/">'): INTERNAL,
+        ("cars.html", '<a class="make-thumb" href="{{ line.page.slug }}/" tabindex="-1" aria-hidden="true">'): INTERNAL,
+        ("edition.html", '<a href="{{ home }}">'): INTERNAL,
+        ("edition.html", '<a href="{{ home }}events/{{ ev.slug }}/">'): INTERNAL,
+        ("edition.html", '<a href="{{ home }}{{ r.previous.path }}">'): INTERNAL,
+        ("edition.html", '<a href="{{ home }}{{ r.next.path }}">'): INTERNAL,
+        ("edition.html", '<a href="{{ home }}events/{{ ev.slug }}/#dates">'): INTERNAL,
+        ("edition.html", '<a href="{{ home }}{{ r.previous_videos.path }}#videos">'): INTERNAL,
+        ("event.html", '<a href="{{ home }}{{ r.path }}">'): INTERNAL,
+        ("home.html", '<a href="{{ home }}{{ r.path }}">'): INTERNAL,
+        ("icons.html", '<a href="{{ photo.source_url }}"{{ mark_en }}>'): "A photo credit: no decision rests on it.",
+        ("icons.html", '<a href="{{ photo.license_url }}"{{ mark_en }}>'): "A licence: no decision rests on it.",
+        ("icons.html", '<a href="{{ home }}{{ photo.car.path }}">'): INTERNAL,
+        ("museums.html", '<a href="{{ home }}events/{{ ev.slug }}/">'): INTERNAL,
+        ("museums.html", '<a href="{{ home }}{{ path }}">'): INTERNAL,
+        ("formatting.py", '<a href="{}">'): "A link typed into prose: each is one-off, with no decision behind it.",
+    }
+    # An opening tag, read past any Jinja tag or expression inside it, since {% ... %} holds a ">".
+    TAG = re.compile(r"<(?:a|details)(?=[\s>])(?:\{\{.*?\}\}|\{%.*?%\}|\{(?![{%])|[^>{])*>")
+
+    def uncounted(self) -> set[tuple[str, str]]:
+        files = sorted((ROOT / "templates").glob("*.html")) + sorted((ROOT / "scripts").glob("*.py"))
+        return {(path.name, tag) for path in files for tag in self.TAG.findall(path.read_text(encoding="utf-8"))
+                if "data-fathom" not in tag}
+
+    def test_every_link_and_fold_is_counted_or_has_a_reason(self):
+        self.assertEqual(sorted(self.uncounted() - set(self.UNCOUNTED)), [])
+
+    def test_no_reason_outlives_its_element(self):
+        self.assertEqual(sorted(set(self.UNCOUNTED) - self.uncounted()), [])
+
+    def test_the_scan_reads_tags_holding_jinja(self):
+        # A positive control: this tag holds a {% if %}, whose ">" must not end the match.
+        found = {tag for name, tag in self.uncounted() if name == "base.html"} | {
+            tag for tag in self.TAG.findall((ROOT / "templates/base.html").read_text(encoding="utf-8"))}
+        self.assertTrue(any('{% if current == "cars" %} aria-current="page"{% endif %}>' in t for t in found))
+
+    # A macro that names its event from a place passes {{ place }}; each call gives its own.
+    PLACE_MACROS = ("map_link", "calendar_links")
+
+    def names(self) -> list[str]:
+        """Every event name the site can report, once per element that reports it."""
+        files = sorted((ROOT / "templates").glob("*.html")) + sorted((ROOT / "scripts").glob("*.py"))
+        names = []
+        for path in files:
+            text = path.read_text(encoding="utf-8")
+            names += [n for n in re.findall(r'data-fathom="([^"{]+)"', text)]
+            names += re.findall(r"""trackEvent\(["']([^"']+)["']\)""", text)
+            for macro in self.PLACE_MACROS:
+                # Not the macro's own definition, which follows "macro ".
+                for call in re.findall(rf"(?<!macro ){macro}\(([^()]*(?:\([^()]*\)[^()]*)*)\)", text):
+                    place = re.search(r'place="([^"]+)"', call)
+                    self.assertIsNotNone(place, f"{path.name}: {macro}({call}) names no place")
+                    templated = re.findall(r'data-fathom="([^"]*)\{\{ place \}\}"', self.macro_body(macro))
+                    names += [prefix + place.group(1) for prefix in templated]
+        return names
+
+    def macro_body(self, macro: str) -> str:
+        icons = (ROOT / "templates/icons.html").read_text(encoding="utf-8")
+        return re.search(rf"(?s)\{{% macro {macro}\(.*?\{{% endmacro %\}}", icons).group(0)
+
+    def test_no_event_name_is_shared_by_two_kinds_of_element(self):
+        # Owner, 2026-12-05: one name, one kind of link or action, so each can be read alone.
+        names = self.names()
+        self.assertEqual(sorted({n for n in names if names.count(n) > 1}), [])
+
+    def test_the_name_scan_finds_place_names_and_literals(self):
+        # A positive control, so an empty scan cannot pass the test above.
+        names = self.names()
+        for name in ("Map opened: Museum", "Calendar file downloaded: Edition", "Video played", "Entry list opened"):
+            self.assertIn(name, names)

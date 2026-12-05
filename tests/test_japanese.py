@@ -149,8 +149,8 @@ class JapanesePageTests(unittest.TestCase):
         self.assertIn(pair, self.home)
 
     def test_the_header_links_each_language(self):
-        self.assertIn('<a class="language" href="ja/" lang="ja" hreflang="ja">日本語</a>', self.home)
-        self.assertIn('<a class="language" href="../" lang="en" hreflang="en">English</a>', self.html)
+        self.assertIn('<a class="language" data-fathom="Language switched" href="ja/" lang="ja" hreflang="ja">日本語</a>', self.home)
+        self.assertIn('<a class="language" data-fathom="Language switched" href="../" lang="en" hreflang="en">English</a>', self.html)
 
     def test_listed_in_the_sitemap_and_llms_txt(self):
         self.assertIn("<loc>https://classicmotoringjapan.com/ja/</loc>",

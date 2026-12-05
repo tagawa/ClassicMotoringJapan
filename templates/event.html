@@ -19,14 +19,14 @@
     <p class="coming-up-status">{{ status_cell(r) }}</p>
     <p class="meta">{{ event_facts(r) }}</p>
 {% if r.ics_path %}
-    <p class="calendar-links" data-hide-after="{{ r.ed.end.isoformat() }}">{{ calendar_links(r, root, stacked=false) }}</p>
+    <p class="calendar-links" data-hide-after="{{ r.ed.end.isoformat() }}">{{ calendar_links(r, root, place="Event", stacked=false) }}</p>
 {% endif %}
   </div>
 </div>
 {% endfor %}
 <div class="coming-up-none" hidden>
   <p class="coming-up-when">{{ t.next_not_announced }}</p>
-  <p>{{ t.checked }}{{ verified | ymd }}{{ t.against_open }}<a href="{{ ev.official_url }}">{{ ev.official_url | domain }}</a>{{ t.against_close }}</p>
+  <p>{{ t.checked }}{{ verified | ymd }}{{ t.against_open }}<a href="{{ ev.official_url }}" data-fathom="Source opened: Event not announced">{{ ev.official_url | domain }}</a>{{ t.against_close }}</p>
 {% for r in rows if r.ed.status != "cancelled" %}
   <p class="last-held" data-ends="{{ r.ed.end.isoformat() }}" hidden>{{ t.last_held }}{% if r.has_page %}<a href="{{ home }}{{ r.path }}">{{ r.when_full }}</a>{% else %}{{ r.when_full }}{% endif %}</p>
 {% endfor %}
@@ -62,7 +62,7 @@
 {% if r.ics_path %}
       <tr class="calendar-links" data-hide-after="{{ r.ed.end.isoformat() }}" role="row">
         <td class="spacer" role="cell"></td>
-        <td role="cell" colspan="{{ 3 if show_details else 2 }}">{{ calendar_links(r, root, r.label) }}</td>
+        <td role="cell" colspan="{{ 3 if show_details else 2 }}">{{ calendar_links(r, root, place="Event dates table", label=r.label) }}</td>
       </tr>
 {% endif %}
 {% endfor %}
@@ -76,7 +76,7 @@
 <h2>{{ t.visiting }}</h2>
 <dl class="facts">
   <dt>{{ t.where }}</dt>
-  <dd>{{ local(ev, "venue") }}{{ t.sep }}{{ ev.prefecture | pref }}{% if ev.street_address %}<br>{{ ev.street_address | address }}{% endif %}{{ map_link(pin) }}</dd>
+  <dd>{{ local(ev, "venue") }}{{ t.sep }}{{ ev.prefecture | pref }}{% if ev.street_address %}<br>{{ ev.street_address | address }}{% endif %}{{ map_link(pin, place="Event") }}</dd>
 {% if ev.nearest_station or ev.access_notes_en %}
   <dt>{{ t.getting_there }}</dt>
   <dd>{% if ev.nearest_station %}{{ t.nearest_station }}{{ ev.nearest_station | prose }}{% endif %}{% if ev.nearest_station and ev.access_notes_en %}<br>{% endif %}{{ (ev.access_notes_en or "") | prose }}</dd>
@@ -101,11 +101,11 @@
 {% endif %}
 {% if museums %}
   <dt>{{ t.museum_row }}</dt>
-  <dd>{% for m in museums %}{% if not loop.first %}<br>{% endif %}<a href="{{ home }}museums/#{{ m.slug }}">{{ local(m, "name") }}</a>{% endfor %}</dd>
+  <dd>{% for m in museums %}{% if not loop.first %}<br>{% endif %}<a href="{{ home }}museums/#{{ m.slug }}" data-fathom="Museum link used: Event">{{ local(m, "name") }}</a>{% endfor %}</dd>
 {% endif %}
 {# Not "Official site": official_url is often a tourism listing, a blog post or a venue's page. #}
   <dt>{{ t.source }}</dt>
-  <dd><a href="{{ ev.official_url }}" data-fathom="Source opened">{{ ev.official_url | domain }}</a>{{ t.source_language }}</dd>
+  <dd><a href="{{ ev.official_url }}" data-fathom="Source opened: Event">{{ ev.official_url | domain }}</a>{{ t.source_language }}</dd>
   <dt>{{ t.last_verified }}</dt>
   <dd>{{ verified | ymd }}</dd>
 </dl>

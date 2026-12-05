@@ -6,8 +6,9 @@
 <svg class="icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M12 21s7-7.4 7-12A7 7 0 0 0 5 9c0 4.6 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/></svg>
 {%- endmacro %}
 
-{% macro map_link(pin) %}
-{%- if pin %}<br><a class="map" href="{{ pin.url }}">{{ pin_icon() }}{{ t.map }}</a>{% endif -%}
+{# place names the Fathom event, one per kind of page or table (spec section 6, Analytics). #}
+{% macro map_link(pin, place) %}
+{%- if pin %}<br><a class="map" href="{{ pin.url }}" data-fathom="Map opened: {{ place }}">{{ pin_icon() }}{{ t.map }}</a>{% endif -%}
 {% endmacro %}
 
 {# The home list's facts, one glyph each, on the same grid and stroke as the pin: a ticket
@@ -51,8 +52,8 @@
    element carrying data-hide-after, so drop_passed() removes it once the last day has ended. #}
 {# A label names the edition to a screen reader where several share a page (WCAG 2.4.4). #}
 {# stacked=false leaves the pair to wrap as one row, spaced by the stylesheet. #}
-{% macro calendar_links(r, root, label=none, stacked=true) %}
-{%- if r.ics_path %}<a href="{{ root }}{{ r.ics_path }}" data-fathom="Calendar file downloaded">{{ calendar_icon() }}{{ t.add_apple }}{{ edition_name(label) }}</a>{% if stacked %}<br>{% endif %}<a href="{{ r.google_url }}" data-fathom="Google Calendar form opened">{{ calendar_icon() }}{{ t.add_google }}{{ edition_name(label) }}</a>{% endif -%}
+{% macro calendar_links(r, root, place, label=none, stacked=true) %}
+{%- if r.ics_path %}<a href="{{ root }}{{ r.ics_path }}" data-fathom="Calendar file downloaded: {{ place }}">{{ calendar_icon() }}{{ t.add_apple }}{{ edition_name(label) }}</a>{% if stacked %}<br>{% endif %}<a href="{{ r.google_url }}" data-fathom="Google Calendar form opened: {{ place }}">{{ calendar_icon() }}{{ t.add_google }}{{ edition_name(label) }}</a>{% endif -%}
 {% endmacro %}
 
 {% macro edition_name(label) %}{% if label %}<span class="visually-hidden"> ({{ label }})</span>{% endif %}{% endmacro %}

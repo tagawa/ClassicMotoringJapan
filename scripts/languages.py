@@ -137,7 +137,7 @@ TEXT = {
         "home_heading": "Classic car events in Japan",
         "quarter": lambda month: ("Jan", "Apr", "Jul", "Oct")[month // 3],
         "events": "Events",
-        "no_upcoming": "No upcoming dates are confirmed yet. New dates appear here and in the calendar feed as organisers announce them.",
+        "no_upcoming": "No upcoming dates are confirmed yet.",
         "date_not_confirmed": "Date not confirmed",
         "driven_route": "Driven route",
         "cars_to": lambda year: f"Cars to {year}",
@@ -276,7 +276,7 @@ TEXT = {
         "home_heading": "日本の<wbr>クラシックカー<wbr>イベント",
         "quarter": lambda month: f"{month + 1}月",
         "events": "イベント",
-        "no_upcoming": "今後の日程はまだ確定していません。主催者の発表に合わせて、このページとカレンダーに追加されます。",
+        "no_upcoming": "今後の日程はまだ確定していません。",
         "date_not_confirmed": "日程未確定",
         "driven_route": "ルート走行",
         "cars_to": lambda year: f"{year}年式まで",
@@ -470,7 +470,6 @@ def years_text(years: list[dict], rows: list[dict], lang: str) -> list[dict]:
     return out
 
 
-MUSEUMS_LEDE_JA = "クラシックカーを常設展示する博物館の所在地。"
 # No times or admission until phase 2 gives the museums' prose fields Japanese forms (spec 8).
 MUSEUMS_DESCRIPTION_JA = "クラシックカーを展示する日本の博物館の所在地と公式サイト。"
 CARS_DESCRIPTION_JA = "日本のクラシックカーイベントのエントリーリストに載る全メーカーと、それぞれの台数・イベント数。"

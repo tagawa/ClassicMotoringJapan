@@ -35,7 +35,7 @@
 {% for month in months %}
     <li data-month="{{ month.key }}"><a href="#m-{{ month.key }}" data-fathom="Month link used">{{ month.short }}</a> <span class="count">{{ month.count }}</span></li>
 {% endfor %}
-    <li data-month="past" hidden><a href="#past-h" data-fathom="Month link used">{{ t.past_events }}</a> <span class="count">0</span></li>
+    <li data-month="past" hidden><a href="#past-h" data-fathom="Past events link used">{{ t.past_events }}</a> <span class="count">0</span></li>
   </ul>
 </nav>
 </div>
@@ -83,7 +83,7 @@
    outside the fold, so the past months' h3s are not taken for part of Upcoming. #}
 <section id="past" aria-labelledby="past-h" hidden>
   <h2 id="past-h">{{ t.past_events }}</h2>
-  <details>
+  <details data-fathom="Past events shown">
     <summary id="past-show">{{ t.show_past }}</summary>
     <div id="past-list"></div>
   </details>

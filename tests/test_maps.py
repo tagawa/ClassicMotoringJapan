@@ -231,7 +231,7 @@ class CourseMapTests(unittest.TestCase):
     def test_the_pdf_link_goes_once_the_edition_has_ended(self):
         # Tentative: no calendar links, so the removing script must come from the map alone.
         html = self.page(course_yaml(map_url="https://example.com/course.pdf"), status="tentative")
-        self.assertRegex(html, r'<span data-hide-after="2026-11-08">[^<]*<a href="https://example.com/course.pdf">')
+        self.assertRegex(html, r'<span data-hide-after="2026-11-08">[^<]*<a href="https://example.com/course.pdf" data-fathom="Course map opened">')
         self.assertIn('querySelectorAll("[data-hide-after]")', html)
 
     def test_the_credit_stays_without_a_link(self):

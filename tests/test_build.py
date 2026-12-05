@@ -13,8 +13,8 @@ from urllib.parse import urljoin
 
 import yaml
 
-from helpers import (CARS, instance_yaml, jsonld_blocks, make_fixture, ROOT, temp_dir, unfold, write_event,
-                     write_instance)
+from helpers import (CARS, instance_yaml, jsonld_blocks, make_fixture, NISSAN_LISTS, ROOT, temp_dir, unfold,
+                     write_event, write_instance, write_site)
 import build  # noqa: E402
 import rows  # noqa: E402
 import settings  # noqa: E402
@@ -620,6 +620,9 @@ class NotFoundPageTests(unittest.TestCase):
         build.build(cls.tmp / "data", cls.out)
         cls.html = (cls.out / "404.html").read_text(encoding="utf-8")
 
+    def test_no_lede_restating_the_heading(self):
+        # "Page not found" already says there is no page here (owner, 2026-12-05).
+        self.assertNotIn('class="lede"', self.html)
 
     def test_every_internal_link_is_root_absolute(self):
         # A relative link would resolve against the broken URL and 404 in turn.
@@ -721,7 +724,7 @@ class SiteCopyTests(unittest.TestCase):
 
     def test_a_tentative_edition_says_so_without_advising(self):
         html = self.html("events/hill-climb/2027-spring/index.html")
-        self.assertIn('<a href="https://example.com/hill-climb/2027/">example.com</a> '
+        self.assertIn('<a href="https://example.com/hill-climb/2027/" data-fathom="Source opened: Edition not confirmed">example.com</a> '
                       "does not confirm these dates yet.", html)
         self.assertNotIn("booking", html)
 
@@ -760,17 +763,47 @@ class FathomEventTests(unittest.TestCase):
 
     # The opening tag each name sits on. A name sent from a script instead maps to None.
     ELEMENTS = {
-        "Calendar file downloaded": r'<a href="[^"]+\.ics"',
-        "Google Calendar form opened": r'<a href="https://calendar\.google\.com/',
-        "Calendar feed subscribe clicked": r'<a href="webcal://',
+        "Calendar file downloaded: Event": r'<a href=\"[^\"]+\.ics\"',
+        "Google Calendar form opened: Event": r'<a href=\"https://calendar\.google\.com/',
+        "Calendar file downloaded: Event dates table": r'<a href=\"[^\"]+\.ics\"',
+        "Google Calendar form opened: Event dates table": r'<a href=\"https://calendar\.google\.com/',
+        "Calendar file downloaded: Edition": r'<a href=\"[^\"]+\.ics\"',
+        "Google Calendar form opened: Edition": r'<a href=\"https://calendar\.google\.com/',
+        "Calendar feed subscribe clicked": r'<a href=\"webcal://',
         "Google Calendar feed help opened": r"<details data-fathom=",
-        "Entry list opened": r'<details class="all-cars"',
-        "Source opened": r'<a href="https://example\.com/',
-        "Section link used": r'<a href="#(videos|cars|route|course)"',
-        "Month link used": r'<a href="#(m-\d{4}-\d{2}|past-h)"',
+        "Entry list opened": r'<details class=\"all-cars\"',
+        "Entry list opened: Make page": r'<details class=\"all-cars\"',
+        "Source opened: Event": r'<a href=\"https://example\.com/',
+        "Source opened: Event not announced": r'<a href=\"https://example\.com/',
+        "Source opened: Edition": r'<a href=\"https://example\.com/',
+        "Source opened: Edition not confirmed": r'<a href=\"https://example\.com/',
+        "Source opened: Museum": r'<a href=\"https://www\.museum-hall\.example\.jp/',
+        "Map opened: Event": r'<a class=\"map\" href=\"https://maps\.apple\.com/',
+        "Map opened: Edition": r'<a class=\"map\" href=\"https://maps\.apple\.com/',
+        "Map opened: Museum": r'<a class=\"map\" href=\"https://maps\.apple\.com/',
+        "Make link used: Edition car table": r'<a href=\"(\.\./)+cars/[a-z-]+/\"',
+        "Make link used: Edition make chart": r'<a href=\"(\.\./)+cars/[a-z-]+/\"',
+        "Make link used: Edition car photos": r'<a href=\"(\.\./)+cars/[a-z-]+/\"',
+        "Museum link used: Event": r'<a href=\"(\.\./)+museums/#museum-hall\"',
+        "Museum link used: Make page": r'<a href=\"(\.\./)+museums/#museum-hall\"',
+        "Header link used: Cars": r'<a class=\"site-nav\" data-fathom=\"[^\"]+\" href=\"[./]*cars/\"',
+        "Header link used: Museums": r'<a class=\"site-nav\" data-fathom=\"[^\"]+\" href=\"[./]*museums/\"',
+        "Language switched": r'<a class=\"language\"',
+        "Past events shown": r"<details data-fathom=",
+        "YouTube channel opened: Footer": r'<a href=\"https://www\.youtube\.com/',
+        "Error report opened: Footer": r'<a href=\"https://github\.com/',
+        "YouTube channel opened: About": r'<a href=\"https://www\.youtube\.com/',
+        "Error report opened: About": r'<a href=\"https://github\.com/',
+        "Video opened on YouTube": r'<a href=\"https://www\.youtube\.com/watch',
+        "Course map opened": r'<a href=\"https://example\.com/course\.pdf\"',
+        "Section link used": r'<a href=\"#(videos|cars|route|course)\"',
+        "Month link used": r'<a href=\"#m-\d{4}-\d{2}\"',
+        "Past events link used": r'<a href=\"#past-h\"',
         "Video played": None,
         "404 page shown": None,
     }
+    # Car photos need a make-page photo, which this fixture lacks; test_photos.py checks that link.
+    NOT_IN_FIXTURE = {"Make link used: Edition car photos"}
     NAMES = set(ELEMENTS)
 
     @classmethod
@@ -785,9 +818,26 @@ class FathomEventTests(unittest.TestCase):
         write_instance(data, "film-meet", 2027,
                        instance_yaml("film-meet", 2027, "2027-10-17", "2027-10-17", status="tentative",
                                      extra=CARS))
+        cls.write_museum(data)
+        # Nissan's group gets a make page (helpers.NISSAN_LISTS), and a course map links the organiser's PDF.
+        write_site(data, NISSAN_LISTS)
+        write_event(data, "time-trial", name_en="Time Trial")
+        write_instance(data, "time-trial", 2026, instance_yaml(
+            "time-trial", 2026, "2026-11-08", "2026-11-08",
+            extra="course:\n  map_url: https://example.com/course.pdf\n  line:\n"
+                  "    - [300.0, 700.0]\n    - [300.0, 700.0]\n    - [300.0, 200.0]\n    - [300.0, 200.0]\n"))
         out = cls.tmp / "site"
         build.build(data, out)
         cls.pages = {str(p.relative_to(out)): p.read_text(encoding="utf-8") for p in out.rglob("*.html")}
+
+    @staticmethod
+    def write_museum(data):
+        (data / "museums.yml").write_text(
+            "- slug: museum-hall\n  name_en: Museum Hall\n  official_url: https://www.museum-hall.example.jp/\n"
+            "  prefecture: Aichi\n  street_address: 1-1 Test, Testville (愛知県テスト1-1)\n"
+            "  visiting_en: Plain text.\n  admission_en: Plain text.\n  summary_en: Plain text.\n"
+            "  lat: 35.1700\n  lon: 137.0600\n  events: [autumn-rally]\n  makes: [Nissan]\n"
+            "  last_verified: 2026-12-01\n", encoding="utf-8")
 
     def counted(self, html: str) -> list[tuple[str, str]]:
         """Each counted element's opening tag, with the event it reports."""
@@ -800,17 +850,26 @@ class FathomEventTests(unittest.TestCase):
     def test_no_name_but_the_pinned_ones_is_reported(self):
         found = {name for html in self.pages.values() for _, name in self.counted(html)}
         found |= {name for html in self.pages.values() for name in self.sent(html)}
-        self.assertEqual(found, self.NAMES)
+        self.assertEqual(found, self.NAMES - self.NOT_IN_FIXTURE)
 
     def test_each_name_is_on_the_element_it_counts(self):
         for rel, html in self.pages.items():
             for tag, name in self.counted(html):
                 self.assertIsNotNone(self.ELEMENTS[name], f"{rel}: {name} is sent by a script, not an element")
                 self.assertRegex(tag, self.ELEMENTS[name], f"{rel}: {name}")
-        html = self.pages["events/autumn-rally/2026/index.html"]
-        # The month links are on the home page alone.
-        self.assertEqual({name for _, name in self.counted(html)},
-                         {name for name, tag in self.ELEMENTS.items() if tag} - {"Month link used"})
+        footer_and_header = {"Calendar feed subscribe clicked", "Google Calendar feed help opened", "Language switched",
+                             "Error report opened: Footer", "YouTube channel opened: Footer", "Header link used: Cars",
+                             "Header link used: Museums"}
+        self.assertEqual({name for _, name in self.counted(self.pages["events/autumn-rally/2026/index.html"])},
+                         footer_and_header | {"Calendar file downloaded: Edition", "Google Calendar form opened: Edition",
+                                              "Entry list opened", "Make link used: Edition car table",
+                                              "Map opened: Edition", "Section link used", "Source opened: Edition"})
+        self.assertEqual({name for _, name in self.counted(self.pages["events/autumn-rally/index.html"])},
+                         footer_and_header | {"Calendar file downloaded: Event", "Google Calendar form opened: Event",
+                                              "Calendar file downloaded: Event dates table",
+                                              "Google Calendar form opened: Event dates table", "Map opened: Event",
+                                              "Museum link used: Event", "Source opened: Event",
+                                              "Source opened: Event not announced"})
         self.assertIn("Month link used", {n for _, n in self.counted(self.pages["index.html"])})
 
     def test_new_events_sit_on_english_and_japanese_pages_alike(self):
@@ -820,25 +879,49 @@ class FathomEventTests(unittest.TestCase):
                              ['<details class="all-cars" data-fathom="Entry list opened">'], home)
             self.assertIn("Video played", self.sent(self.pages[f"{home}events/film-meet/2025/index.html"]), home)
 
-    def test_source_opened_is_on_the_two_source_links_alone(self):
+    def test_each_source_link_has_its_own_name(self):
+        def sources(rel):
+            return [(tag, name) for tag, name in self.counted(self.pages[rel]) if name.startswith("Source opened")]
         for home in ("", "ja/"):
-            event = self.counted(self.pages[f"{home}events/autumn-rally/index.html"])
-            self.assertEqual([tag for tag, name in event if name == "Source opened"],
-                             ['<a href="https://example.com/autumn-rally/" data-fathom="Source opened">'], home)
-            edition = self.counted(self.pages[f"{home}events/autumn-rally/2026/index.html"])
-            self.assertEqual([tag for tag, name in edition if name == "Source opened"],
-                             ['<a href="https://example.com/autumn-rally/2026/" data-fathom="Source opened">'], home)
-            # A tentative edition's note links the same source, and is not the "Last verified" row.
-            tentative = self.pages[f"{home}events/film-meet/2027/index.html"]
-            self.assertEqual(tentative.count('href="https://example.com/film-meet/2027/"'), 2, home)
-            self.assertEqual([name for _, name in self.counted(tentative)].count("Source opened"), 1, home)
-            self.assertRegex(tentative, r'<dd>[^<]*<a href="https://example\.com/film-meet/2027/" '
-                                        r'data-fathom="Source opened">')
+            # The Source row, and the "Checked ... against" line the script shows when no date is announced.
+            self.assertEqual(sources(f"{home}events/autumn-rally/index.html"), [
+                ('<a href="https://example.com/autumn-rally/" data-fathom="Source opened: Event not announced">',
+                 "Source opened: Event not announced"),
+                ('<a href="https://example.com/autumn-rally/" data-fathom="Source opened: Event">', "Source opened: Event")],
+                home)
+            self.assertEqual(sources(f"{home}events/autumn-rally/2026/index.html"), [
+                ('<a href="https://example.com/autumn-rally/2026/" data-fathom="Source opened: Edition">',
+                 "Source opened: Edition")], home)
+            # A tentative edition's note links the same source as its "Last verified" row.
+            self.assertEqual([name for _, name in sources(f"{home}events/film-meet/2027/index.html")],
+                             ["Source opened: Edition not confirmed", "Source opened: Edition"], home)
 
-    def test_the_make_pages_fold_is_not_counted(self):
-        # The fixture has no make group page, so read the template itself.
-        fold = re.search(r"<details[^>]*>", (ROOT / "templates/car_group.html").read_text(encoding="utf-8"))
-        self.assertEqual(fold.group(0), '<details class="all-cars">')
+    def test_each_place_name_is_on_its_own_pages_alone(self):
+        # The part after the colon says where the click happened, so it must match the page.
+        where = {"Event": r"events/[^/]+/index\.html", "Museum": r"museums/index\.html",
+                 "Edition": r"events/[^/]+/\d{4}[^/]*/index\.html", "Make page": r"cars/[^/]+/index\.html",
+                 "About": r"about/index\.html"}
+        seen = set()
+        for rel, html in self.pages.items():
+            for _, name in self.counted(html):
+                place = name.partition(": ")[2]
+                key = place if place in where else place.split(" ")[0]
+                if key in where:
+                    seen.add(name)
+                    self.assertRegex(rel.removeprefix("ja/"), f"^{where[key]}$", name)
+        self.assertEqual(len(seen), 21)
+
+    def test_museums_source_links_report_their_own_name(self):
+        for home in ("", "ja/"):
+            museums = self.counted(self.pages[f"{home}museums/index.html"])
+            self.assertEqual([tag for tag, name in museums if name.startswith("Source opened")],
+                             ['<a href="https://www.museum-hall.example.jp/" data-fathom="Source opened: Museum">'], home)
+
+    def test_the_make_pages_fold_reports_its_own_name(self):
+        for home in ("", "ja/"):
+            fold = [tag for tag, name in self.counted(self.pages[f"{home}cars/nissan/index.html"])
+                    if tag.startswith('<details class="all-cars"')]
+            self.assertEqual(fold, ['<details class="all-cars" data-fathom="Entry list opened: Make page">'], home)
 
     def test_video_played_is_sent_only_from_pages_with_an_embed(self):
         for rel, html in self.pages.items():
@@ -879,12 +962,12 @@ class SiteFooterLinkTests(unittest.TestCase):
             footer = html[html.index('<footer class="site-footer"'):]
             links = re.search(r'(?s)<p class="site-links">(.*?)</p>', footer)
             self.assertIsNotNone(links, rel)
-            texts = [re.sub(r"<[^>]+>", "", text) for _, text in re.findall(r'<a href="([^"]+)">(.*?)</a>', links.group(1))]
+            texts = [re.sub(r"<[^>]+>", "", text) for _, text in re.findall(r'<a href="([^"]+)"[^>]*>(.*?)</a>', links.group(1))]
             expected = (["YouTubeチャンネル", "誤りをGitHubで報告", "このサイトについて（英語）"] if rel.startswith("ja/")
                         else ["YouTube channel", "Report an error on GitHub", "About this site"])
             self.assertEqual(texts, expected, rel)
-            self.assertIn(f'<a href="{settings.YOUTUBE_CHANNEL_URL}">', links.group(1))
-            self.assertIn(f'<a href="{settings.ISSUES_URL}">', links.group(1))
+            self.assertIn(f'<a href="{settings.YOUTUBE_CHANNEL_URL}" data-fathom="YouTube channel opened: Footer">', links.group(1))
+            self.assertIn(f'<a href="{settings.ISSUES_URL}" data-fathom="Error report opened: Footer">', links.group(1))
 
 
 class OutputFolderTests(unittest.TestCase):

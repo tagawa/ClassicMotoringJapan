@@ -237,7 +237,7 @@ class HomeTimeAwareTests(unittest.TestCase):
     def test_past_events_fold_under_a_heading_and_a_summary_the_script_counts(self):
         # A real h2, so the past months' h3s are not taken for part of Upcoming (WCAG 1.3.1).
         self.assertRegex(self.html, r'<section id="past" aria-labelledby="past-h" hidden>\s*'
-                                    r'<h2 id="past-h">Past events</h2>\s*<details>\s*'
+                                    r'<h2 id="past-h">Past events</h2>\s*<details data-fathom="Past events shown">\s*'
                                     r'<summary id="past-show">Show past events</summary>\s*'
                                     r'<div id="past-list"></div>')
         self.assertIn('getElementById("past-show").textContent = "Show " + count + (count === 1 ? " event" : " events");',
@@ -303,12 +303,15 @@ class HomeHoursAndMonthLinksTests(unittest.TestCase):
         nav = re.search(r'(?s)<nav class="month-links" aria-label="Months">(.*?)</nav>', html)
         self.assertLess(html.index('id="years"'), html.index('class="month-links"'))
         self.assertLess(html.index('class="month-links"'), html.index('id="upcoming"'))
-        links = re.findall(r'<li data-month="([^"]+)"( hidden)?><a href="#([^"]+)" data-fathom="Month link used">'
+        # The strip's last link is to past events, a different kind of link with its own event name.
+        links = re.findall(r'<li data-month="([^"]+)"( hidden)?><a href="#([^"]+)" data-fathom="(?:Month|Past events) link used">'
                            r'([^<]+)</a> <span class="count">(\d+)</span></li>', nav.group(1))
         self.assertEqual(links, [("2026-12", "", "m-2026-12", "Dec 2026", "2"),
                                  ("2027-01", "", "m-2027-01", "Jan 2027", "1"),
                                  ("past", " hidden", "past-h", "Past events", "0")])
         self.assertEqual(re.findall(r'<h3 id="(m-[^"]+)">', html), ["m-2026-12", "m-2027-01"])
+        self.assertIn('<a href="#past-h" data-fathom="Past events link used">', nav.group(1))
+        self.assertEqual(nav.group(1).count('data-fathom="Month link used"'), 2)
 
     def test_month_links_in_japanese(self):
         nav = re.search(r'(?s)<nav class="month-links" aria-label="月別">(.*?)</nav>', self.html["ja"]).group(1)

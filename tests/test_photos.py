@@ -575,12 +575,12 @@ class CarPhotoPageTests(unittest.TestCase):
     def test_the_edition_page_lists_the_photo_as_a_bullet_linked_to_its_make_page(self):
         html = self.page("events/meet-b/2026/index.html")
         self.assertRegex(html, r'<h2>Car photos from this event</h2>\s*<ul>\s*'
-                               r'<li>1970 <a href="\.\./\.\./\.\./cars/nissan/">Datsun Car</a></li>\s*</ul>')
+                               r'<li>1970 <a href="\.\./\.\./\.\./cars/nissan/" data-fathom="Make link used: Edition car photos">Datsun Car</a></li>\s*</ul>')
 
     def test_the_japanese_edition_page_lists_it_too(self):
         html = self.page("ja/events/meet-b/2026/index.html")
         self.assertRegex(html, r'<h2>この開催時に撮影された車の写真</h2>\s*<ul>\s*'
-                               r'<li>1970年式 <a href="\.\./\.\./\.\./cars/nissan/"><span lang="en">Datsun Car</span></a></li>')
+                               r'<li>1970年式 <a href="\.\./\.\./\.\./cars/nissan/" data-fathom="Make link used: Edition car photos"><span lang="en">Datsun Car</span></a></li>')
 
     def test_the_list_is_not_a_section(self):
         html = self.page("events/meet-b/2026/index.html")
@@ -760,12 +760,12 @@ class PhotoSightingTests(unittest.TestCase):
     def test_the_folded_list_holds_the_photos_edition(self):
         site = self.build_with({**CAR_PHOTO, "car_year": 1970, "event": "meet-d", "year": 2026, "edition": "2026"})
         html = (site / "cars/nissan/index.html").read_text(encoding="utf-8")
-        folded = re.search(r'(?s)<details class="all-cars">.*?</details>', html).group(0)
+        folded = re.search(r'(?s)<details class="all-cars" data-fathom="Entry list opened: Make page">.*?</details>', html).group(0)
         self.assertIn("<summary>All 3 entry lists and 1 photographed event</summary>", folded)
         self.assertRegex(folded, r'<td><a href="\.\./\.\./events/meet-d/2026/">Meet D 2026</a></td>'
                                  r'<td>10 May 2026</td><td>Photographed</td>')
         ja = (site / "ja/cars/nissan/index.html").read_text(encoding="utf-8")
-        folded_ja = re.search(r'(?s)<details class="all-cars">.*?</details>', ja).group(0)
+        folded_ja = re.search(r'(?s)<details class="all-cars" data-fathom="Entry list opened: Make page">.*?</details>', ja).group(0)
         self.assertIn("<summary>エントリーリスト全3件と撮影1件</summary>", folded_ja)
         self.assertIn("<td>撮影</td>", folded_ja)
 
@@ -773,7 +773,7 @@ class PhotoSightingTests(unittest.TestCase):
         entry = {**CAR_PHOTO, "car_year": 1970, "event": "meet-d", "year": 2026, "edition": "2026"}
         site = self.build_with(entry, {**entry, "file": "datsun-meet-d-two"})
         html = (site / "cars/nissan/index.html").read_text(encoding="utf-8")
-        folded = re.search(r'(?s)<details class="all-cars">.*?</details>', html).group(0)
+        folded = re.search(r'(?s)<details class="all-cars" data-fathom="Entry list opened: Make page">.*?</details>', html).group(0)
         self.assertIn("<summary>All 3 entry lists and 1 photographed event</summary>", folded)
         self.assertEqual(folded.count("<td>Photographed</td>"), 1)
 
@@ -904,7 +904,7 @@ class CarPhotoGridTests(unittest.TestCase):
 
     def test_the_section_sits_after_the_event_tables_and_before_the_folded_lists(self):
         self.assertRegex(self.page(), r'(?s)id="undated-events".*?</div>\s*<h2 id="photos">Photos</h2>\s*'
-                                      r'<div class="photos">.*?</div>\s*<details class="all-cars">')
+                                      r'<div class="photos">.*?</div>\s*<details class="all-cars" data-fathom="Entry list opened: Make page">')
 
     def test_each_photo_is_3_2_at_three_widths_lazy_loaded(self):
         for figure, stem, alt in zip(self.figures(), ("datsun-two", "datsun-three"),

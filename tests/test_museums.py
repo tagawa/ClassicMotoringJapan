@@ -69,6 +69,11 @@ class OrderTests(MuseumsSiteCase):
                 ids = re.findall(r'<h2 id="([a-z-]+)">', self.page(rel))
                 self.assertEqual(ids, ["ishikawa-hall", "alpha-hall", "zeta-hall", "kochi-hall"])
 
+    def test_no_lede_restating_the_heading(self):
+        # The heading already says what the page holds (owner, 2026-12-05).
+        for rel in ("museums/index.html", "ja/museums/index.html"):
+            self.assertNotIn('class="lede"', self.page(rel), rel)
+
     def test_count_line_gives_the_number_of_museums(self):
         self.assertIn("4 museums, listed by prefecture from Hokkaido to Okinawa.", self.page("museums/index.html"))
         self.assertIn("4館。都道府県順（北海道から沖縄）に掲載。", self.page("ja/museums/index.html"))
@@ -95,7 +100,7 @@ class JapaneseProseTests(MuseumsSiteCase):
 class EntryTests(MuseumsSiteCase):
     def test_source_row_names_the_domain_with_no_language(self):
         entry = self.section("museums/index.html", "alpha-hall")
-        self.assertIn('<a href="https://www.alpha-hall.example.jp/visit/">alpha-hall.example.jp</a>', entry)
+        self.assertIn('<a href="https://www.alpha-hall.example.jp/visit/" data-fathom="Source opened: Museum">alpha-hall.example.jp</a>', entry)
         self.assertNotIn("(Japanese)", entry)
 
     def test_rows_in_order(self):
@@ -161,7 +166,7 @@ class HeaderTests(MuseumsSiteCase):
         for page in pages:
             rel = page.relative_to(self.out)
             with self.subTest(page=str(rel)):
-                href = re.search(r'<a class="site-nav" href="([^"]*museums/)"', self.nav(str(rel))).group(1)
+                href = re.search(r'<a class="site-nav" data-fathom="Header link used: Museums" href="([^"]*museums/)"', self.nav(str(rel))).group(1)
                 target = self.out / ("ja/" if rel.parts[0] == "ja" else "") / "museums/index.html"
                 self.assertEqual((page.parent / href / "index.html").resolve(), target.resolve())
 

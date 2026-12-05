@@ -4,7 +4,6 @@ from __future__ import annotations
 from maps import map_point, venue_pin
 from settings import PREFECTURES_JA
 
-MUSEUMS_LEDE = "Classic cars on permanent display: where, when and how to get there."
 MUSEUMS_DESCRIPTION = ("Where to see classic cars in Japan on any day: museums with opening times, "
                        "admission and access.")
 

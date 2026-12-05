@@ -16,7 +16,7 @@
 {% macro video_figure(video) -%}
 <figure class="video">
   <div class="video-frame"><iframe src="{{ video.embed }}" title="{{ video.title }}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
-  <figcaption><a href="{{ video.watch }}">{{ local(video, "label") }}</a></figcaption>
+  <figcaption><a href="{{ video.watch }}" data-fathom="Video opened on YouTube">{{ local(video, "label") }}</a></figcaption>
 </figure>
 {%- endmacro %}
 {% block main %}
@@ -42,16 +42,16 @@
 {% endif %}
 
 {% if ed.status == "tentative" %}
-<p class="note"><a href="{{ ed.source_url }}">{{ ed.source_url | domain }}</a>{{ t.unconfirmed_after }}</p>
+<p class="note"><a href="{{ ed.source_url }}" data-fathom="Source opened: Edition not confirmed">{{ ed.source_url | domain }}</a>{{ t.unconfirmed_after }}</p>
 {% elif ed.status == "cancelled" %}
 <p class="note cancelled">{{ t.cancelled_note }}</p>
 {% endif %}
 
 <dl class="facts">
   <dt>{{ t.when }}</dt>
-  <dd>{{ r.when_full }}<br><span class="edition-status">{{ status_cell(r) }}</span>{% if r.ics_path %}<span class="calendar-links" data-hide-after="{{ ed.end.isoformat() }}"><br>{{ calendar_links(r, root) }}</span>{% endif %}</dd>
+  <dd>{{ r.when_full }}<br><span class="edition-status">{{ status_cell(r) }}</span>{% if r.ics_path %}<span class="calendar-links" data-hide-after="{{ ed.end.isoformat() }}"><br>{{ calendar_links(r, root, place="Edition") }}</span>{% endif %}</dd>
   <dt>{{ t.where }}</dt>
-  <dd>{{ local(r, "venue") }}{{ t.sep }}{{ r.prefecture | pref }}{% if r.street_address %}<br>{{ r.street_address | address }}{% endif %}{{ map_link(r.pin) }}</dd>
+  <dd>{{ local(r, "venue") }}{{ t.sep }}{{ r.prefecture | pref }}{% if r.street_address %}<br>{{ r.street_address | address }}{% endif %}{{ map_link(r.pin, place="Edition") }}</dd>
 {% if ev.spectator_fee_jpy is none %}
   <dt class="fee-unannounced">{{ t.cost }}</dt>
   <dd class="fee-unannounced">{{ ev.spectator_fee_jpy | fee }}</dd>
@@ -60,7 +60,7 @@
   <dd>{{ ev.spectator_fee_jpy | fee }}</dd>
 {% endif %}
   <dt>{{ t.last_verified }}</dt>
-  <dd>{{ ed.last_verified | ymd }}{{ t.against_open }}<a href="{{ ed.source_url }}" data-fathom="Source opened">{{ ed.source_url | domain }}</a>{{ t.against_close }}</dd>
+  <dd>{{ ed.last_verified | ymd }}{{ t.against_open }}<a href="{{ ed.source_url }}" data-fathom="Source opened: Edition">{{ ed.source_url | domain }}</a>{{ t.against_close }}</dd>
 </dl>
 <nav class="edition-steps" aria-label="{{ t.other_events }}">
 {% if r.previous %}
@@ -184,7 +184,7 @@
 <ol class="chart {{ kind }}">
 {% for row in strip.rows %}
   <li>
-    <span class="chart-when"{% if kind == "makes" %}{{ mark_en }}{% endif %}>{% if kind == "makes" and row.label in make_pages %}<a href="{{ home }}{{ make_pages[row.label] }}">{{ row.label }}</a>{% else %}{{ row.label }}{% endif %}</span>
+    <span class="chart-when"{% if kind == "makes" %}{{ mark_en }}{% endif %}>{% if kind == "makes" and row.label in make_pages %}<a href="{{ home }}{{ make_pages[row.label] }}" data-fathom="Make link used: Edition make chart">{{ row.label }}</a>{% else %}{{ row.label }}{% endif %}</span>
     <span class="chart-track" aria-hidden="true">
 {% if row.count %}
       <i style="left: 0%; width: {{ row.width }}%"></i>
@@ -216,7 +216,7 @@
     <thead><tr>{% for col in r.car_columns %}<th scope="col">{{ col.label }}</th>{% endfor %}</tr></thead>
     <tbody>
 {% for car in r.cars %}
-      <tr>{% for col in r.car_columns %}<td{% if col.num %} class="num"{% elif col.key == "make" and r.flags %} class="{{ "flagged" if car.country else "unflagged" }}"{% endif %}{{ mark_en }}>{% if col.key == "make" and car.country %}{{ flag(car.country) }}{% endif %}{% if col.key == "make" and car.make in make_pages %}<a href="{{ home }}{{ make_pages[car.make] }}">{{ car.make }}</a>{% else %}{{ car.get(col.key, "") }}{% endif %}</td>{% endfor %}</tr>
+      <tr>{% for col in r.car_columns %}<td{% if col.num %} class="num"{% elif col.key == "make" and r.flags %} class="{{ "flagged" if car.country else "unflagged" }}"{% endif %}{{ mark_en }}>{% if col.key == "make" and car.country %}{{ flag(car.country) }}{% endif %}{% if col.key == "make" and car.make in make_pages %}<a href="{{ home }}{{ make_pages[car.make] }}" data-fathom="Make link used: Edition car table">{{ car.make }}</a>{% else %}{{ car.get(col.key, "") }}{% endif %}</td>{% endfor %}</tr>
 {% endfor %}
     </tbody>
   </table>
@@ -240,7 +240,7 @@
     {{ map_car("course-path", course.car) }}
   </svg>
   </div>
-  <figcaption>{{ t.course_map_caption }}{% if ed.course.map_url %}<span data-hide-after="{{ ed.end.isoformat() }}">{{ t.bracket_open }}<a href="{{ ed.course.map_url }}"{{ mark_en }}>PDF</a>{{ t.bracket_close }}</span>{% endif %}{{ t.full_stop }}</figcaption>
+  <figcaption>{{ t.course_map_caption }}{% if ed.course.map_url %}<span data-hide-after="{{ ed.end.isoformat() }}">{{ t.bracket_open }}<a href="{{ ed.course.map_url }}" data-fathom="Course map opened"{{ mark_en }}>PDF</a>{{ t.bracket_close }}</span>{% endif %}{{ t.full_stop }}</figcaption>
 </figure>
 
 {% elif section == "videos" %}
@@ -257,7 +257,7 @@
 <h2>{{ t.photographed_heading }}</h2>
 <ul>
 {% for c in photographed %}
-  <li>{% if c.car_year %}{{ t.car_year(c.car_year) }}{% endif %}<a href="{{ home }}{{ c.path }}">{{ c.car | latin }}</a></li>
+  <li>{% if c.car_year %}{{ t.car_year(c.car_year) }}{% endif %}<a href="{{ home }}{{ c.path }}" data-fathom="Make link used: Edition car photos">{{ c.car | latin }}</a></li>
 {% endfor %}
 </ul>
 {% endif %}
