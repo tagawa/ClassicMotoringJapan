@@ -19,6 +19,9 @@
 {{ hero(page.photo, root, t.photo_prefix + seen(page.photo)) }}
 {% endif %}
 <p>{{ page.totals }}{{ t.full_stop }}</p>
+{% for m in museums %}
+<p>{{ t.museum_line }}<a href="{{ home }}museums/#{{ m.slug }}">{{ local(m, "name") }}</a></p>
+{% endfor %}
 
 {# One table, every date: the script keeps each event's next date and moves the rest to the second table. #}
 <h2 id="next-dates">{{ t.events_where(page.title) }}</h2>

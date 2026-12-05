@@ -99,6 +99,10 @@
   <dt>{{ t.organiser }}</dt>
   <dd>{{ ev.organizer | organiser_name }}</dd>
 {% endif %}
+{% if museums %}
+  <dt>{{ t.museum_row }}</dt>
+  <dd>{% for m in museums %}{% if not loop.first %}<br>{% endif %}<a href="{{ home }}museums/#{{ m.slug }}">{{ local(m, "name") }}</a>{% endfor %}</dd>
+{% endif %}
 {# Not "Official site": official_url is often a tourism listing, a blog post or a venue's page. #}
   <dt>{{ t.source }}</dt>
   <dd><a href="{{ ev.official_url }}" data-fathom="Source opened">{{ ev.official_url | domain }}</a>{{ t.source_language }}</dd>

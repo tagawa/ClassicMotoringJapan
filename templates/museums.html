@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% from "icons.html" import map_link, pin_icon %}
+{% block main %}
+<h1>{{ t.museums_heading }}</h1>
+<p class="lede">{{ lede }}</p>
+<p class="index-note">{{ t.museums_count(museums | length) }}</p>
+{% if japan %}
+<svg class="venue-map-defs" width="0" height="0" aria-hidden="true" focusable="false"><defs><path id="japan" d="{{ japan }}"/></defs></svg>
+{% endif %}
+{% for m in museums %}
+<section class="museum">
+  <div class="museum-head">
+    <div>
+      <h2 id="{{ m.slug }}">{{ local(m, "name") }}</h2>
+{% if m.name_ja and lang == "en" %}
+      <p class="ja" lang="ja">{{ m.name_ja }}</p>
+{% endif %}
+      <p class="meta">{{ pin_icon() }}{{ m.prefecture | pref }}</p>
+    </div>
+{% if m.dot %}
+    <svg class="venue-map" viewBox="{{ map_box }}" width="96" height="{{ (96 * map_ratio) | round | int }}" aria-hidden="true" focusable="false"><use xlink:href="#japan" fill="#E0E0E0"/><circle cx="{{ m.dot[0] }}" cy="{{ m.dot[1] }}" r="6" stroke-width="1.5"/></svg>
+{% endif %}
+  </div>
+{# The prose fields wait for their Japanese forms (spec 6.6, phase 2). #}
+{% if lang == "en" %}
+  {{ m.summary_en | prose_para("museum-summary") }}
+{% endif %}
+  <dl class="facts">
+    <dt>{{ t.museum_where }}</dt>
+    <dd>{% if lang != "en" %}{{ m.prefecture | pref }}<br>{% endif %}{{ m.street_address | address }}{{ map_link(m.pin) }}</dd>
+{% if lang == "en" %}
+{% if m.nearest_station or m.access_notes_en %}
+    <dt>{{ t.getting_there }}</dt>
+    <dd>{% if m.nearest_station %}{{ t.nearest_station }}{{ m.nearest_station | prose }}{% endif %}{% if m.nearest_station and m.access_notes_en %}<br>{% endif %}{{ (m.access_notes_en or "") | prose }}</dd>
+{% endif %}
+    <dt>{{ t.visiting }}</dt>
+    <dd>{{ m.visiting_en | prose }}</dd>
+    <dt>{{ t.admission }}</dt>
+    <dd>{{ m.admission_en | prose }}</dd>
+{% endif %}
+{% if m.event_links %}
+    <dt>{{ t.events_row }}</dt>
+    <dd>{% for ev in m.event_links %}{% if not loop.first %}<br>{% endif %}<a href="{{ home }}events/{{ ev.slug }}/">{{ local(ev, "name") }}</a>{% endfor %}</dd>
+{% endif %}
+{% if m.make_links %}
+    <dt>{{ t.makes_row }}</dt>
+    <dd{{ mark_en }}>{% for make, path in m.make_links %}{% if not loop.first %}<br>{% endif %}{% if path %}<a href="{{ home }}{{ path }}">{{ make }}</a>{% else %}{{ make }}{% endif %}{% endfor %}</dd>
+{% endif %}
+    <dt>{{ t.source }}</dt>
+    <dd><a href="{{ m.official_url }}">{{ m.official_url | domain }}</a></dd>
+    <dt>{{ t.last_verified }}</dt>
+    <dd>{{ m.last_verified | ymd }}</dd>
+  </dl>
+</section>
+{% endfor %}
+{% endblock %}

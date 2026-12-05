@@ -406,9 +406,10 @@ class BuildOutputTests(unittest.TestCase):
         self.assertIn("\u00a51,500", self.pages["events/culture-day-show/index.html"])
 
     def test_every_page_shows_last_verified(self):
-        # The About page describes the site and holds no event data to have checked.
+        # The About page describes the site and holds no event data to have checked. This fixture
+        # has no museums, so neither does its museums page; test_museums.py checks their dates.
         for page, html in self.pages.items():
-            if page == "about/index.html":
+            if page in ("about/index.html", "museums/index.html", "ja/museums/index.html"):
                 continue
             self.assertRegex(html, r"(Last verified</dt>\s*<dd>|Most recent check: )2026-09-20|最終確認(</dt>\s*<dd>|：)2026年9月20日", page)
 

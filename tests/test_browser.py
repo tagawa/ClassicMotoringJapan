@@ -1135,3 +1135,45 @@ class HomeWideLayoutTest(unittest.TestCase):
         side, main = page.locator(".page-side").bounding_box(), page.locator(".page-main").bounding_box()
         self.assertLessEqual(side["y"] + side["height"], main["y"] + 1)
         self.assertFalse(page.locator(".month-links .count").first.is_visible())
+
+
+@unittest.skipIf(sync_playwright is None, "playwright not installed")
+class HeaderWrapTest(unittest.TestCase):
+    """The header's links move under the logo together on a phone, never split across lines (spec 5)."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = temp_dir(cls)
+        # The real data and templates, since the labels' real widths decide where the line breaks.
+        build.build(Path(__file__).resolve().parent.parent / "data", cls.tmp / "site")
+        try:
+            cls.pw = sync_playwright().start()
+            cls.browser = cls.pw.chromium.launch()
+        except Exception as e:
+            raise unittest.SkipTest(f"chromium unavailable: {e}")
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.browser.close()
+        cls.pw.stop()
+
+    def tops(self, rel: str, width: int, css: str = "") -> list[float]:
+        page = self.browser.new_page(viewport={"width": width, "height": 800})
+        page.goto((self.tmp / "site" / rel).as_uri())
+        if css:
+            page.add_style_tag(content=css)
+        tops = page.locator(".site-header nav a").evaluate_all(
+            "links => links.map(function (a) { return Math.round(a.getBoundingClientRect().top); })")
+        page.close()
+        return tops
+
+    def test_links_share_one_line_at_390px(self):
+        for rel in ("index.html", "ja/index.html"):
+            with self.subTest(page=rel):
+                tops = self.tops(rel, 390)
+                self.assertEqual(len(tops), 3)
+                self.assertEqual(len(set(tops)), 1, tops)
+
+    def test_the_check_fires_on_a_split(self):
+        # Allowed to wrap inside, the links split at 150px, and the check has to see it.
+        self.assertGreater(len(set(self.tops("index.html", 150, ".site-header nav { white-space: normal; }"))), 1)

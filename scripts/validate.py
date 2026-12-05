@@ -136,6 +136,15 @@ CHECKPOINT_OPTIONAL = {"end_time": "time", "place_ja": "str", "lat": "lat", "lon
 # The ID alone, not a URL, so the embed domain is chosen once, in VIDEO_EMBED_URL.
 VIDEO_REQUIRED = {"youtube_id": "youtube_id", "label_en": "str"}
 VIDEO_OPTIONAL = {"label_ja": "str"}
+# A museum on /museums/ (spec 4.13). Prose because each is a block a visitor reads.
+MUSEUM_REQUIRED = {
+    "slug": "str", "name_en": "str", "official_url": "url", "prefecture": "str", "street_address": "str",
+    "visiting_en": "prose", "admission_en": "prose", "summary_en": "prose", "last_verified": "date",
+}
+MUSEUM_OPTIONAL = {
+    "name_ja": "str", "lat": "lat", "lon": "lon", "nearest_station": "prose", "access_notes_en": "prose",
+    "events": "strlist", "makes": "strlist",
+}
 # Fields the templates render into a single block. The cap has to apply to what a
 # reader actually sees there, not to each field measured on its own.
 COMBINED_PROSE = (("nearest_station", "access_notes_en"),)
@@ -503,6 +512,43 @@ def _check_prefecture(item: dict, rel: str, errors: list[str]) -> None:
     if isinstance(value, str) and value not in PREFECTURES_JA:
         errors.append(f"{rel}: prefecture {value!r} is not one of the 47 in PREFECTURES_JA "
                       f"(romanised without macrons, e.g. Hyogo)")
+
+
+def load_museums(data_dir: Path, events: dict, makes: dict) -> list[dict]:
+    """data/museums.yml (spec 4.13), in file order. A site without the file has no museums."""
+    path = data_dir / "museums.yml"
+    if not path.exists():
+        return []
+    errors: list[str] = []
+    museums = _load_yaml(path, "museums.yml", errors)
+    if not errors and not isinstance(museums, list):
+        errors.append("museums.yml: must be a list of museums, each starting `- slug: ...`")
+    if errors:
+        raise ValidationError(errors)
+    seen: set[str] = set()
+    for i, m in enumerate(museums, 1):
+        # Named by slug where it has one, so every message says which museum.
+        slug = m.get("slug") if isinstance(m, dict) else None
+        rel = f"museums.yml: {slug}" if isinstance(slug, str) else f"museums.yml: item {i}"
+        if not _check_fields(m, MUSEUM_REQUIRED, MUSEUM_OPTIONAL, rel, errors):
+            continue
+        if isinstance(slug, str):
+            _check_slug(slug, rel, errors)
+            if slug in seen:
+                errors.append(f"{rel}: slug {slug!r} is listed twice; each museum needs its own")
+            seen.add(slug)
+        _check_combined_prose(m, rel, errors)
+        _check_coords(m, rel, errors)
+        _check_prefecture(m, rel, errors)
+        for event in m.get("events") or []:
+            if event not in events:
+                errors.append(f"{rel}: events: {event!r} has no event file events/{event}.yml (no event with that slug)")
+        for make in m.get("makes") or []:
+            if make not in makes:
+                errors.append(f"{rel}: makes: {make} is not a make in makes.yml")
+    if errors:
+        raise ValidationError(errors)
+    return museums
 
 
 def load_and_validate(data_dir: Path) -> tuple[dict, list]:

@@ -79,6 +79,10 @@ def build_llms_txt(rows: list[dict], events: dict, car_groups: list[dict] = ()) 
               f"- [Cars by make]({SITE_URL}/cars/): every make on a published entry list, with its counts."]
     lines += [f"  - [{page['title']}]({SITE_URL}/{page['path']}): events where these cars have run, "
               "and every list including them." for page in car_groups]
+    # Always: the page is built, and in the sitemap, with no museums too.
+    lines += ["", "## Museums", "",
+              f"- [Classic car museums in Japan]({SITE_URL}/museums/): where to see classic cars on any day, "
+              "with opening times, admission and access, each checked against the museum's own site."]
     lines += ["", "## Site", "",
               f"- [About]({SITE_URL}/about/): where the facts come from, how they are checked, "
               "and where to report an error.",

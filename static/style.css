@@ -63,7 +63,7 @@ main > .strips { max-width: 752px; }
 
 /* inline-block so the focus ring wraps the logo; a block svg drops the
    descender gap an inline one leaves under it. */
-.brand { display: inline-block; color: #1C1C1C; }
+.brand { display: inline-block; margin-right: 16px; color: #1C1C1C; }
 .brand svg { display: block; }
 .brand .roof { fill: #8C1C24; }
 
@@ -105,7 +105,11 @@ a:focus-visible, summary:focus-visible, .table-wrap:focus-visible {
 /* Japanese breaks between any two characters; keep the heading to its <wbr>s, and break a
    name with no spaces only where it would otherwise run off a phone's screen. */
 h1:lang(ja) { word-break: keep-all; overflow-wrap: break-word; }
-.site-nav, .language { margin-left: 16px; }
+/* The links wrap as one unit: beside the logo where they all fit, else together on the line
+   under it, flush left, since the space before them is the logo's margin (spec 5). */
+.header-links { display: inline-block; white-space: nowrap; }
+.header-links a + a { margin-left: 16px; }
+.header-links a[aria-current] { color: #1C1C1C; font-weight: 600; text-decoration: none; }
 /* Filled, unlike the status badges, because it is the one thing on the list to act on first. */
 .badge.weekend { background: #8C1C24; color: #FFFFFF; }
 /* The space goes after the date, not before the badge: beside it on a phone, flush under it
@@ -185,6 +189,18 @@ h1:lang(ja) { word-break: keep-all; overflow-wrap: break-word; }
 }
 .facts dt { font-weight: 600; }
 .facts dd { margin: 0; }
+
+/* /museums/: each museum under a rule like a month heading's, its name and map in a row like
+   a home list entry, then the event page's facts list (spec 5). */
+.museum { margin-top: 32px; padding-top: 32px; border-top: 2px solid #1C1C1C; }
+/* Flex, so a browser without it stacks the map under the name. */
+.museum-head { display: flex; align-items: flex-start; }
+.museum-head > div { flex: 1 1 auto; min-width: 0; }
+.museum-head .venue-map { flex: 0 0 96px; margin-left: 16px; }
+.museum h2 { margin: 0; }
+.museum .ja { margin: 0; }
+.museum .meta { margin: 4px 0 0; color: #5C5C5C; }
+.museum-summary { margin: 16px 0 24px; }
 
 /* Three letters is a small tap target, so give the link height without moving the text. */
 .map { display: inline-block; padding: 4px 0; }
@@ -427,6 +443,9 @@ summary { cursor: pointer; font-weight: 600; }
   .strips .chart-rest .chart-when { color: #A8A8A8; }
   .all-cars { border-top-color: #333333; border-bottom-color: #333333; }
   .events .meta { color: #A8A8A8; }
+  .header-links a[aria-current] { color: #EBEBEB; }
+  .museum { border-top-color: #EBEBEB; }
+  .museum .meta { color: #A8A8A8; }
   .coming-up .meta { color: #A8A8A8; }
   .page-side .month-links { border-top-color: #333333; }
   .page-side .month-links .count { color: #A8A8A8; }

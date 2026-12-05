@@ -42,6 +42,7 @@ TEXT = {
     "en": Text({
         # base.html
         "nav_cars": "Cars",
+        "nav_museums": "Museums",
         "feed_subscribe": "Subscribe to all events in Apple Calendar or Outlook",
         "feed_after": ". Dates update automatically.",
         "feed_google": "Google Calendar",
@@ -172,10 +173,20 @@ TEXT = {
         "col_date": "Date",
         "col_count": "Count",
         "provisional_list": ", provisional list",
+        # museums.html, and the lines event and make pages carry (spec 4.13)
+        "museums_heading": "Classic car museums in Japan",
+        "museums_count": lambda n: f"{n} museum{'' if n == 1 else 's'}, listed by prefecture from Hokkaido to Okinawa.",
+        "museum_where": "Where",
+        "admission": "Admission",
+        "events_row": "Events",
+        "makes_row": "Makes",
+        "museum_row": "Museum",
+        "museum_line": "Museum: ",
     }),
     # Drafted by Claude, to be reviewed by the owner before upload (spec 7).
     "ja": Text({
         "nav_cars": "車種",
+        "nav_museums": "博物館",
         "feed_subscribe": f"全イベントを{_en('Apple')}カレンダー・{_en('Outlook')}に登録",
         "feed_after": "。日程は自動で更新されます。",
         "feed_google": f"{_en('Google')}カレンダー",
@@ -300,6 +311,14 @@ TEXT = {
         "col_date": "日程",
         "col_count": "台数",
         "provisional_list": "（暫定リスト）",
+        "museums_heading": "日本のクラシックカー博物館",
+        "museums_count": lambda n: f"{n}館。都道府県順（北海道から沖縄）に掲載。",
+        "museum_where": "所在地",
+        "admission": "入館料",
+        "events_row": "イベント",
+        "makes_row": "メーカー",
+        "museum_row": "博物館",
+        "museum_line": "博物館：",
     }),
 }
 
@@ -451,6 +470,9 @@ def years_text(years: list[dict], rows: list[dict], lang: str) -> list[dict]:
     return out
 
 
+MUSEUMS_LEDE_JA = "クラシックカーを常設展示する博物館の所在地。"
+# No times or admission until phase 2 gives the museums' prose fields Japanese forms (spec 8).
+MUSEUMS_DESCRIPTION_JA = "クラシックカーを展示する日本の博物館の所在地と公式サイト。"
 CARS_DESCRIPTION_JA = "日本のクラシックカーイベントのエントリーリストに載る全メーカーと、それぞれの台数・イベント数。"
 
 

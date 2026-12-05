@@ -1,0 +1,88 @@
+# Museums on /museums/ (spec 4.13). Every fact is from the museum's own site; one it does
+# not give is left out, not filled from a listing.
+
+# Checked against /en/visit/admission/, /en/visit/access/, /en/about/ and /en/visit/faq/.
+- slug: toyota-automobile-museum
+  name_en: Toyota Automobile Museum
+  name_ja: トヨタ博物館
+  official_url: https://toyota-automobile-museum.jp/en/
+  prefecture: Aichi
+  street_address: 41-100 Yokomichi, Nagakute, Aichi (愛知県長久手市横道41-100)
+  # OSM's point for the museum, which reverse-geocodes to its Cultural Gallery; GSI puts
+  # the address about 600 m west.
+  lat: 35.1732
+  lon: 137.0577
+  nearest_station: Geidai-dori (Linimo), exit 1, 5 minutes' walk
+  access_notes_en: Also Meitetsu Bus to the Toyota Hakubutsukan-mae stop, 5 minutes' walk.
+  summary_en: >
+    Cars from around the world and from every maker, from the first petrol cars to
+    today's electric ones, nearly all kept in running order, with about 4,000 items of
+    motoring culture. Exhibits rotate. Opened in April 1989, for Toyota's 50th anniversary.
+  visiting_en: |
+    - 9:30 to 17:00, last entry 16:30
+    - Closed Mondays (Tuesday when Monday is a public holiday) and over the New Year
+    - No booking needed
+    - Free guided tours of the Automobile Gallery daily at 10:15 and 14:00, in Japanese; in English by reservation
+  admission_en: |
+    - Adults (18 and over) ¥1,200
+    - 65 and over ¥700
+    - Junior high and high school students ¥600
+    - Elementary school students ¥400
+    - Preschool children free
+    - Free to enter: Automobile Gallery 1F, except the Symbol Zone, and Cultural Gallery 1F and 3F
+  events: [toyota-museum-classic-car-festival]
+  last_verified: 2026-12-05
+
+# Checked against the home page, /about/, /about/guide/ and /about/faq/. The site gives no
+# winter hours, so none are given here; museum.or.jp's 16:00 closing is a listing's.
+- slug: motorcar-museum-of-japan
+  name_en: Motorcar Museum of Japan
+  name_ja: 日本自動車博物館
+  official_url: https://www.motorcar-museum.jp/about/guide/
+  prefecture: Ishikawa
+  # 一貫山 is a sub-district Japan Post does not list, so its reading is left to the Japanese.
+  street_address: 40 Futatsunashi-machi, Komatsu, Ishikawa (石川県小松市二ツ梨町一貫山40)
+  lat: 36.3343
+  lon: 136.4305
+  nearest_station: Awazu (JR), 7 to 8 minutes by taxi
+  access_notes_en: Also the CANBUS from Kaga-Onsen (JR).
+  summary_en: >
+    About 500 of its 800 or so cars on show at any time, over three floors: mostly cars
+    used in Japan in the 20th century, from the industry's earliest years to the postwar
+    decades, grouped by maker and by type, with many old Japanese commercial vehicles.
+    Opened in 1978 in Oyabe, Toyama, as Japan's first car museum; now in Komatsu.
+  visiting_en: |
+    - 9:00 to 17:00, last entry 16:30
+    - Closed Wednesdays (open when Wednesday is a public holiday) and 26 to 31 December
+    - Leaflets in English and Chinese; signs and guidance mostly in Japanese
+  admission_en: |
+    - Adults (high school age and over) ¥1,200
+    - 65 and over, with proof of age, ¥1,000
+    - Elementary and junior high school students ¥600
+    - Under school age free
+  last_verified: 2026-12-05
+
+# Checked against its page on Netz Toyota Nankoku's site, which calls itself the official
+# one. It names no station, so none is given; the English name is the listings', as the
+# page gives none.
+- slug: shikoku-automobile-museum
+  name_en: Shikoku Automobile Museum
+  name_ja: 四国自動車博物館
+  official_url: https://lovemota.vistanet.co.jp/museum/
+  prefecture: Kochi
+  street_address: 896 Noichi-cho Otani, Konan, Kochi (高知県香南市野市町大谷896)
+  lat: 33.5694
+  lon: 133.7010
+  summary_en: >
+    Racing and classic cars of the 1960s to 1980s, Japanese and imported: 30 cars and
+    30 motorcycles on permanent display. Opened in 1990 in Otoyo, in northern Kochi;
+    reopened in Konan in 2001.
+  visiting_en: |
+    - 10:00 to 16:00
+    - Closed Mondays and Tuesdays; on a public holiday, the museum's calendar says whether it opens
+  admission_en: |
+    - Adults ¥800
+    - 65 and over ¥600
+    - High school and university students ¥500
+    - Elementary and junior high school students ¥300
+  last_verified: 2026-12-05
