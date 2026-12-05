@@ -198,8 +198,8 @@ class FieldHomeTests(unittest.TestCase):
         self.tmp = temp_dir(self)
         self.data = self.tmp / "data"
 
-    def build_with(self, extra: str):
-        write_event(self.data, "meet", extra=extra)
+    def build_with(self, extra: str, fee=0):
+        write_event(self.data, "meet", fee=fee, extra=extra)
         write_instance(self.data, "meet", 2026, instance_yaml("meet", 2026, "2026-10-18", "2026-10-18"))
         build_site(self.data, self.tmp / "site")
 
@@ -209,8 +209,26 @@ class FieldHomeTests(unittest.TestCase):
         self.assertIn("photography_notes_en", str(ctx.exception))
 
     def test_the_same_facts_split_between_the_two_fields_are_accepted(self):
-        self.build_with('spectator_notes_en: "Free to watch. The festival runs in rain."\n'
+        self.build_with('spectator_notes_en: "The festival runs in rain."\n'
                         'photography_notes_en: "Allowed."\n')
+
+    def test_a_free_event_whose_notes_say_it_is_free_is_refused(self):
+        # The Cost row above Watching already reads "Free to watch"; twenty events repeated it.
+        for text in (
+            "Free to watch. The meeting runs in rain.",
+            "Free to watch from the roadside.",
+            "Free for visitors, with no advance registration.",
+            "Park admission is free, and the show is open to every park visitor.",
+            "Entry is free.",
+        ):
+            with self.subTest(text=text):
+                with self.assertRaises(validate.ValidationError) as ctx:
+                    self.build_with(f"spectator_notes_en: {json.dumps(text)}\n")
+                self.assertIn("Cost", str(ctx.exception))
+
+    def test_other_free_things_and_paid_events_are_left_alone(self):
+        self.build_with('spectator_notes_en: "The museum ran a free park-and-ride car park."\n')
+        self.build_with('spectator_notes_en: "Free for primary school children and under."\n', fee=1000)
 
 
 class HouseStyleTests(unittest.TestCase):

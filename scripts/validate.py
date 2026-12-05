@@ -395,12 +395,22 @@ def _check_combined_prose(ev: dict, rel: str, errors: list[str]) -> None:
             )
 
 
+# Ways of saying a free event is free. Narrow, like EDITORIAL_PHRASES, so "a free park-and-ride
+# car park" still passes; Ena's "gives watching as free" is a caveat about its source and stays.
+FREE_REPEATS = re.compile(r"\bfree (to watch|for visitors|to visitors|entry|admission)\b"
+                          r"|\b(admission|entry) is free\b", re.IGNORECASE)
+
+
 def _check_field_homes(ev: dict, rel: str, errors: list[str]) -> None:
     """A reader looks for photography rules under Photography, not under Watching."""
     notes = ev.get("spectator_notes_en")
     if isinstance(notes, str) and re.search(r"photograph", notes, re.IGNORECASE):
         errors.append(f"{rel}: spectator_notes_en mentions photography; put that fact in "
                       f"photography_notes_en, which the page shows under Photography")
+    # The Cost row sits directly above Watching and already reads "Free to watch".
+    if isinstance(notes, str) and ev.get("spectator_fee_jpy") == 0 and FREE_REPEATS.search(" ".join(notes.split())):
+        errors.append(f"{rel}: spectator_notes_en says the event is free, which the Cost row "
+                      f"above it already shows; remove the repeat")
 
 
 def _check_description(ev: dict, rel: str, errors: list[str]) -> None:
