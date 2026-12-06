@@ -19,3 +19,7 @@ videos:
   - youtube_id: G0fv3N5Ho-E
     label_en: The cars arriving, and the day until closing
     label_ja: 朝の入場から閉会まで
+  # Video by Nostalgic Car TV (nostalgiccar), a reporter's piece from its programme.
+  - youtube_id: 78kssGP7nws
+    label_en: A report on the day, with the special display
+    label_ja: 当日のレポートと特別展示
