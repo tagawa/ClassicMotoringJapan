@@ -68,7 +68,11 @@
 {% block main %}{% endblock %}
 </main>
 <footer class="site-footer">
-{% block footer %}{% endblock %}
+{% block footer %}
+{% if latest %}
+  <p>{{ t.most_recent_check }}{{ latest | ymd }}</p>
+{% endif %}
+{% endblock %}
   <p><a href="{{ webcal_url }}" data-fathom="Calendar feed subscribe clicked">{{ t.feed_subscribe }}</a>{{ t.feed_after }}</p>
   <details data-fathom="Google Calendar feed help opened">
     <summary>{{ t.feed_google }}</summary>

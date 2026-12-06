@@ -115,9 +115,3 @@
   })();
 </script>
 {% endblock %}
-
-{% block footer %}
-{% if latest %}
-  <p>{{ t.most_recent_check }}{{ latest | ymd }}</p>
-{% endif %}
-{% endblock %}

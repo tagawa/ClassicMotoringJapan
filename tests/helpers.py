@@ -3,6 +3,7 @@
 Importing this puts scripts/ on the path, so a test file can import build and its modules.
 """
 
+import atexit
 import json
 import re
 import shutil
@@ -24,6 +25,21 @@ def build_site(data_dir, out_dir, **kwargs) -> None:
     for page in Path(out_dir).rglob("*.html"):
         html = page.read_text(encoding="utf-8")
         page.write_text(re.sub(r' data-fathom="[^"]*"', "", html), encoding="utf-8")
+
+
+_REAL_SITES: dict[bool, Path] = {}
+
+
+def real_site(fathom: bool = False) -> Path:
+    """The site built from the real data, once per test run, since each build takes seconds and a
+    dozen classes read one. Every caller gets the same folder, so a test reads it and never changes
+    it. fathom=True keeps the event attributes, as build.build writes them, for the browser tests."""
+    if fathom not in _REAL_SITES:
+        out = Path(tempfile.mkdtemp()) / "site"
+        atexit.register(shutil.rmtree, out.parent, True)
+        (build.build if fathom else build_site)(ROOT / "data", out)
+        _REAL_SITES[fathom] = out
+    return _REAL_SITES[fathom]
 
 
 def temp_dir(case) -> Path:

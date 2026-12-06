@@ -9,13 +9,24 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from helpers import instance_yaml, temp_dir, write_event, write_instance  # noqa: E402
+from helpers import instance_yaml, real_site, temp_dir, write_event, write_instance  # noqa: E402
 import build  # noqa: E402
 
 try:
     from playwright.sync_api import sync_playwright
 except ImportError:
     sync_playwright = None
+
+
+def start_browser(cls) -> None:
+    """Chromium for a test class, closed after it; the class is skipped where Chromium won't start."""
+    try:
+        cls.pw = sync_playwright().start()
+        cls.addClassCleanup(cls.pw.stop)
+        cls.browser = cls.pw.chromium.launch()
+    except Exception as e:
+        raise unittest.SkipTest(f"chromium unavailable: {e}")
+    cls.addClassCleanup(cls.browser.close)
 
 
 @unittest.skipIf(sync_playwright is None, "playwright not installed")
@@ -30,16 +41,7 @@ class PastEventsTest(unittest.TestCase):
         write_instance(data, "next-meet", 2026, instance_yaml("next-meet", 2026, "2026-11-01", "2026-11-01"))
         build.build(data, cls.tmp / "site")
         cls.home = (cls.tmp / "site" / "index.html").as_uri()
-        try:
-            cls.pw = sync_playwright().start()
-            cls.browser = cls.pw.chromium.launch()
-        except Exception as e:
-            raise unittest.SkipTest(f"chromium unavailable: {e}")
-
-    @classmethod
-    def tearDownClass(cls):
-        cls.browser.close()
-        cls.pw.stop()
+        start_browser(cls)
 
     def sections_at(self, utc_instant: str) -> dict:
         ctx = self.browser.new_context(timezone_id="Europe/London")
@@ -90,16 +92,7 @@ class MonthSplitTest(unittest.TestCase):
             write_instance(data, slug, 2026, instance_yaml(slug, 2026, day, day))
         build.build(data, cls.tmp / "site")
         cls.home = (cls.tmp / "site" / "index.html").as_uri()
-        try:
-            cls.pw = sync_playwright().start()
-            cls.browser = cls.pw.chromium.launch()
-        except Exception as e:
-            raise unittest.SkipTest(f"chromium unavailable: {e}")
-
-    @classmethod
-    def tearDownClass(cls):
-        cls.browser.close()
-        cls.pw.stop()
+        start_browser(cls)
 
     def headings_at(self, utc_instant: str) -> dict:
         ctx = self.browser.new_context(timezone_id="Europe/London")
@@ -143,16 +136,7 @@ class WeekendAndTodayTest(unittest.TestCase):
             write_instance(data, slug, 2026, instance_yaml(slug, 2026, start, end))
         build.build(data, cls.tmp / "site")
         cls.home = (cls.tmp / "site" / "index.html").as_uri()
-        try:
-            cls.pw = sync_playwright().start()
-            cls.browser = cls.pw.chromium.launch()
-        except Exception as e:
-            raise unittest.SkipTest(f"chromium unavailable: {e}")
-
-    @classmethod
-    def tearDownClass(cls):
-        cls.browser.close()
-        cls.pw.stop()
+        start_browser(cls)
 
     def at(self, utc_instant: str) -> dict:
         ctx = self.browser.new_context(timezone_id="Europe/London")
@@ -198,16 +182,7 @@ class CalendarLinksTest(unittest.TestCase):
         write_instance(data, "meet", 2026, instance_yaml("meet", 2026, "2026-10-19", "2026-10-19"))
         build.build(data, cls.tmp / "site")
         cls.page = (cls.tmp / "site" / "events" / "meet" / "index.html").as_uri()
-        try:
-            cls.pw = sync_playwright().start()
-            cls.browser = cls.pw.chromium.launch()
-        except Exception as e:
-            raise unittest.SkipTest(f"chromium unavailable: {e}")
-
-    @classmethod
-    def tearDownClass(cls):
-        cls.browser.close()
-        cls.pw.stop()
+        start_browser(cls)
 
     def links_at(self, utc_instant: str) -> int:
         ctx = self.browser.new_context(timezone_id="Europe/London")
@@ -240,16 +215,7 @@ class YearStripTest(unittest.TestCase):
                            instance_yaml("meet", year, f"{year}-05-10", f"{year}-05-10"))
         build.build(data, cls.tmp / "site")
         cls.home = (cls.tmp / "site" / "index.html").as_uri()
-        try:
-            cls.pw = sync_playwright().start()
-            cls.browser = cls.pw.chromium.launch()
-        except Exception as e:
-            raise unittest.SkipTest(f"chromium unavailable: {e}")
-
-    @classmethod
-    def tearDownClass(cls):
-        cls.browser.close()
-        cls.pw.stop()
+        start_browser(cls)
 
     def strip_at(self, utc_instant: str) -> dict:
         ctx = self.browser.new_context(timezone_id="Europe/London")
@@ -305,16 +271,7 @@ class NextDateTest(unittest.TestCase):
                 write_instance(data, slug, stem, instance_yaml(slug, int(stem), start, end, status=status))
         build.build(data, cls.tmp / "site")
         cls.url = (cls.tmp / "site" / "cars" / "nissan" / "index.html").as_uri()
-        try:
-            cls.pw = sync_playwright().start()
-            cls.browser = cls.pw.chromium.launch()
-        except Exception as e:
-            raise unittest.SkipTest(f"chromium unavailable: {e}")
-
-    @classmethod
-    def tearDownClass(cls):
-        cls.browser.close()
-        cls.pw.stop()
+        start_browser(cls)
 
     def tables_at(self, utc_instant: str) -> dict:
         """Each heading's text and visibility, and each table's rows as (event, visible dates, cell count, last cell)."""
@@ -387,23 +344,13 @@ class CarsIndexWidthTest(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
-        cls.tmp = temp_dir(cls)
         # The real data, since its longest make names are what could overflow.
-        build.build(Path(__file__).resolve().parent.parent / "data", cls.tmp / "site")
-        try:
-            cls.pw = sync_playwright().start()
-            cls.browser = cls.pw.chromium.launch()
-        except Exception as e:
-            raise unittest.SkipTest(f"chromium unavailable: {e}")
-
-    @classmethod
-    def tearDownClass(cls):
-        cls.browser.close()
-        cls.pw.stop()
+        cls.site = real_site(fathom=True)
+        start_browser(cls)
 
     def test_table_box_does_not_scroll_at_320px(self):
         page = self.browser.new_page(viewport={"width": 320, "height": 800})
-        page.goto((self.tmp / "site" / "cars" / "index.html").as_uri())
+        page.goto((self.site / "cars" / "index.html").as_uri())
         box = page.locator(".table-wrap").first
         rows = page.locator(".table-wrap tbody tr").count()
         thumbs = page.locator(".table-wrap .make-thumb").count()
@@ -443,20 +390,10 @@ class DatesTableLayoutTest(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
-        cls.tmp = temp_dir(cls)
         # The real data: SHCC's long rows are what the layout was measured on.
-        build.build(Path(__file__).resolve().parent.parent / "data", cls.tmp / "site")
-        cls.shcc = (cls.tmp / "site" / "events" / "shcc" / "index.html").as_uri()
-        try:
-            cls.pw = sync_playwright().start()
-            cls.browser = cls.pw.chromium.launch()
-        except Exception as e:
-            raise unittest.SkipTest(f"chromium unavailable: {e}")
-
-    @classmethod
-    def tearDownClass(cls):
-        cls.browser.close()
-        cls.pw.stop()
+        cls.site = real_site(fathom=True)
+        cls.shcc = (cls.site / "events" / "shcc" / "index.html").as_uri()
+        start_browser(cls)
 
     def open(self, width: int, style: str = ""):
         page = self.browser.new_page(viewport={"width": width, "height": 800})
@@ -522,16 +459,7 @@ class GreyWhenGoneTest(unittest.TestCase):
             'list_as_of: 2026-09-15\ncars:\n  - entry_no: "01"\n    make: Test\n    model: Car\n')))
         build.build(data, cls.tmp / "site")
         cls.site = cls.tmp / "site"
-        try:
-            cls.pw = sync_playwright().start()
-            cls.browser = cls.pw.chromium.launch()
-        except Exception as e:
-            raise unittest.SkipTest(f"chromium unavailable: {e}")
-
-    @classmethod
-    def tearDownClass(cls):
-        cls.browser.close()
-        cls.pw.stop()
+        start_browser(cls)
 
     def open(self, path: str, utc_instant: str, scheme: str):
         ctx = self.browser.new_context(timezone_id="Europe/London", color_scheme=scheme)
@@ -593,16 +521,7 @@ class VideoPlayedTest(unittest.TestCase):
         write_instance(data, "meet", 2025, instance_yaml("meet", 2025, "2025-10-18", "2025-10-18", extra=videos))
         build.build(data, cls.tmp / "site")
         cls.page = (cls.tmp / "site" / "events" / "meet" / "2025" / "index.html").as_uri()
-        try:
-            cls.pw = sync_playwright().start()
-            cls.browser = cls.pw.chromium.launch()
-        except Exception as e:
-            raise unittest.SkipTest(f"chromium unavailable: {e}")
-
-    @classmethod
-    def tearDownClass(cls):
-        cls.browser.close()
-        cls.pw.stop()
+        start_browser(cls)
 
     def setUp(self):
         ctx = self.browser.new_context()
@@ -656,16 +575,7 @@ class HeroFileChoiceTest(unittest.TestCase):
         write_photo(data, "own", size=(2000, 1000))
         build.build(data, cls.tmp / "site")
         cls.url = (cls.tmp / "site" / "events" / "own" / "index.html").as_uri()
-        try:
-            cls.pw = sync_playwright().start()
-            cls.browser = cls.pw.chromium.launch()
-        except Exception as e:
-            raise unittest.SkipTest(f"chromium unavailable: {e}")
-
-    @classmethod
-    def tearDownClass(cls):
-        cls.browser.close()
-        cls.pw.stop()
+        start_browser(cls)
 
     def chosen(self, width: int, scale: int) -> str:
         # A fresh context each time, so no file is already in the cache to sway the choice.
@@ -695,16 +605,7 @@ class MakePagePhotosTest(unittest.TestCase):
         write_grid_site(cls.tmp / "data")
         build.build(cls.tmp / "data", cls.tmp / "site")
         cls.url = (cls.tmp / "site" / "cars" / "nissan" / "index.html").as_uri()
-        try:
-            cls.pw = sync_playwright().start()
-            cls.browser = cls.pw.chromium.launch()
-        except Exception as e:
-            raise unittest.SkipTest(f"chromium unavailable: {e}")
-
-    @classmethod
-    def tearDownClass(cls):
-        cls.browser.close()
-        cls.pw.stop()
+        start_browser(cls)
 
     def open(self, width: int, scale: int = 1):
         # A fresh context each time, so no file is already in the cache to sway the choice.
@@ -780,16 +681,7 @@ class ComingUpBrowserTest(unittest.TestCase):
             for year, day, status in eds:
                 write_instance(data, slug, year, instance_yaml(slug, year, day, day, status=status))
         build.build(data, cls.tmp / "site")
-        try:
-            cls.pw = sync_playwright().start()
-            cls.browser = cls.pw.chromium.launch()
-        except Exception as e:
-            raise unittest.SkipTest(f"chromium unavailable: {e}")
-
-    @classmethod
-    def tearDownClass(cls):
-        cls.browser.close()
-        cls.pw.stop()
+        start_browser(cls)
 
     def shown(self, slug: str, utc_instant: str | None, javascript: bool = True) -> dict:
         ctx = self.browser.new_context(timezone_id="Europe/London", java_script_enabled=javascript)
@@ -840,16 +732,7 @@ class MonthLinksTest(unittest.TestCase):
             write_event(data, slug)
             write_instance(data, slug, year, instance_yaml(slug, year, day, day))
         build.build(data, cls.tmp / "site")
-        try:
-            cls.pw = sync_playwright().start()
-            cls.browser = cls.pw.chromium.launch()
-        except Exception as e:
-            raise unittest.SkipTest(f"chromium unavailable: {e}")
-
-    @classmethod
-    def tearDownClass(cls):
-        cls.browser.close()
-        cls.pw.stop()
+        start_browser(cls)
 
     def links_at(self, utc_instant: str) -> dict:
         ctx = self.browser.new_context(timezone_id="Europe/London")
@@ -917,20 +800,9 @@ class SideColumnLayoutTest(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
-        cls.tmp = temp_dir(cls)
         # The real data: SHCC's six-edition table is what the Dates table's widths were measured on.
-        build.build(Path(__file__).resolve().parent.parent / "data", cls.tmp / "site")
-        cls.site = cls.tmp / "site"
-        try:
-            cls.pw = sync_playwright().start()
-            cls.browser = cls.pw.chromium.launch()
-        except Exception as e:
-            raise unittest.SkipTest(f"chromium unavailable: {e}")
-
-    @classmethod
-    def tearDownClass(cls):
-        cls.browser.close()
-        cls.pw.stop()
+        cls.site = real_site(fathom=True)
+        start_browser(cls)
 
     def open(self, width: int, path: str = "events/shcc/index.html", style: str = ""):
         page = self.browser.new_page(viewport={"width": width, "height": 800})
@@ -1010,19 +882,8 @@ class EditionWideLayoutTest(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
-        cls.tmp = temp_dir(cls)
-        build.build(Path(__file__).resolve().parent.parent / "data", cls.tmp / "site")
-        cls.site = cls.tmp / "site"
-        try:
-            cls.pw = sync_playwright().start()
-            cls.browser = cls.pw.chromium.launch()
-        except Exception as e:
-            raise unittest.SkipTest(f"chromium unavailable: {e}")
-
-    @classmethod
-    def tearDownClass(cls):
-        cls.browser.close()
-        cls.pw.stop()
+        cls.site = real_site(fathom=True)
+        start_browser(cls)
 
     def open(self, width: int, path: str, style: str = ""):
         page = self.browser.new_page(viewport={"width": width, "height": 800})
@@ -1084,19 +945,9 @@ class HomeWideLayoutTest(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
-        cls.tmp = temp_dir(cls)
-        build.build(Path(__file__).resolve().parent.parent / "data", cls.tmp / "site")
-        cls.home = (cls.tmp / "site" / "index.html").as_uri()
-        try:
-            cls.pw = sync_playwright().start()
-            cls.browser = cls.pw.chromium.launch()
-        except Exception as e:
-            raise unittest.SkipTest(f"chromium unavailable: {e}")
-
-    @classmethod
-    def tearDownClass(cls):
-        cls.browser.close()
-        cls.pw.stop()
+        cls.site = real_site(fathom=True)
+        cls.home = (cls.site / "index.html").as_uri()
+        start_browser(cls)
 
     def open(self, width: int):
         ctx = self.browser.new_context(viewport={"width": width, "height": 800}, timezone_id="Europe/London")
@@ -1143,23 +994,13 @@ class HeaderWrapTest(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
-        cls.tmp = temp_dir(cls)
         # The real data and templates, since the labels' real widths decide where the line breaks.
-        build.build(Path(__file__).resolve().parent.parent / "data", cls.tmp / "site")
-        try:
-            cls.pw = sync_playwright().start()
-            cls.browser = cls.pw.chromium.launch()
-        except Exception as e:
-            raise unittest.SkipTest(f"chromium unavailable: {e}")
-
-    @classmethod
-    def tearDownClass(cls):
-        cls.browser.close()
-        cls.pw.stop()
+        cls.site = real_site(fathom=True)
+        start_browser(cls)
 
     def tops(self, rel: str, width: int, css: str = "") -> list[float]:
         page = self.browser.new_page(viewport={"width": width, "height": 800})
-        page.goto((self.tmp / "site" / rel).as_uri())
+        page.goto((self.site / rel).as_uri())
         if css:
             page.add_style_tag(content=css)
         tops = page.locator(".site-header nav a").evaluate_all(

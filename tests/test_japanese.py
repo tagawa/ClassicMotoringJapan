@@ -6,7 +6,7 @@ import re
 import unittest
 from html.parser import HTMLParser
 
-from helpers import build_site, instance_yaml, ROOT, ROUTE_ONE_DAY, temp_dir, write_event, write_instance
+from helpers import build_site, instance_yaml, real_site, ROOT, ROUTE_ONE_DAY, temp_dir, write_event, write_instance
 import build  # noqa: E402
 import formatting  # noqa: E402
 import settings  # noqa: E402
@@ -245,8 +245,7 @@ class JapaneseRunTests(unittest.TestCase):
         self.assertEqual(str(formatting.mark_ja("A & <b> 公園")), 'A &amp; &lt;b&gt; <span lang="ja">公園</span>')
 
     def test_no_page_of_the_real_site_leaves_japanese_unmarked(self):
-        out = self.tmp / "real-site"
-        build_site(ROOT / "data", out)
+        out = real_site()
         pages = sorted(out.rglob("*.html"))
         self.assertGreater(len(pages), 10)
         for page in pages:

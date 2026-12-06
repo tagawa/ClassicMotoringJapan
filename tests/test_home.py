@@ -201,26 +201,6 @@ class HomeMonthGroupTests(unittest.TestCase):
         self.assertRegex(css, r"(?m)^#past-list \.leaf-day \{ background: #5C5C5C; \}")
 
 
-class HomeHeadingTests(unittest.TestCase):
-    """Without JavaScript nothing sorts the list, so its heading must not call it upcoming."""
-
-    @classmethod
-    def setUpClass(cls):
-        cls.tmp = temp_dir(cls)
-        make_fixture(cls.tmp / "data")
-        build_site(cls.tmp / "data", cls.tmp / "site")
-        cls.html = (cls.tmp / "site" / "index.html").read_text(encoding="utf-8")
-
-
-    def test_the_list_of_every_edition_is_headed_neutrally_in_the_markup(self):
-        self.assertIn('<h2 id="upcoming-h">Events</h2>', self.html)
-
-    def test_only_the_script_that_sorts_the_list_calls_it_upcoming(self):
-        markup, script = self.html.split("<script>\n  (function () {", 1)
-        self.assertNotIn("Upcoming", markup)
-        self.assertIn('document.getElementById("upcoming-h").textContent = "Upcoming";', script)
-
-
 class HomeTimeAwareTests(unittest.TestCase):
     """What the home page decides by today's date, which only the browser knows: the markup
     carries the dates, and tests/test_browser.py runs the script against them."""
@@ -233,6 +213,14 @@ class HomeTimeAwareTests(unittest.TestCase):
         cls.html = (cls.tmp / "site" / "index.html").read_text(encoding="utf-8")
         cls.script = cls.html[cls.html.index("<script>\n  (function () {"):]
 
+    # Without JavaScript nothing sorts the list, so its heading must not call it upcoming.
+    def test_the_list_of_every_edition_is_headed_neutrally_in_the_markup(self):
+        self.assertIn('<h2 id="upcoming-h">Events</h2>', self.html)
+
+    def test_only_the_script_that_sorts_the_list_calls_it_upcoming(self):
+        markup, script = self.html.split("<script>\n  (function () {", 1)
+        self.assertNotIn("Upcoming", markup)
+        self.assertIn('document.getElementById("upcoming-h").textContent = "Upcoming";', script)
 
     def test_past_events_fold_under_a_heading_and_a_summary_the_script_counts(self):
         # A real h2, so the past months' h3s are not taken for part of Upcoming (WCAG 1.3.1).

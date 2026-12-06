@@ -8,7 +8,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from helpers import build_site, CARS, HeadParser, instance_yaml, jsonld_blocks, ROOT, temp_dir, write_event, write_instance
+from helpers import build_site, CARS, HeadParser, instance_yaml, jsonld_blocks, real_site, ROOT, temp_dir, write_event, write_instance
 import build  # noqa: E402
 import validate  # noqa: E402
 
@@ -117,20 +117,12 @@ class CombinedProseTests(unittest.TestCase):
         self.build_with(access_notes_en=validate.PROSE_MAX_WORDS)
 
 
-class EditorialProseTests(unittest.TestCase):
-    """The pages are a reference, not a recommendation, so advice fails the build."""
-
-    # The clause that shipped on la-festa-autunno and prompted the rule.
-    SHIPPED = ("About two weeks beforehand the organiser publishes a timetable giving an "
-               "arrival window for every checkpoint, which is the practical way to plan a "
-               "day around it.")
-    CUT = ("About two weeks beforehand the organiser publishes a timetable giving an "
-           "arrival window for every checkpoint.")
+class ProseRefusal:
+    """For the classes that build one event with a prose field and read why the build refused it."""
 
     def setUp(self):
         self.tmp = temp_dir(self)
         self.data = self.tmp / "data"
-
 
     def build_with_prose(self, text: str, field="summary_en"):
         write_event(self.data, "meet", extra=f"{field}: {json.dumps(text)}\n")
@@ -141,6 +133,18 @@ class EditorialProseTests(unittest.TestCase):
         with self.assertRaises(validate.ValidationError) as ctx:
             self.build_with_prose(text, field)
         return str(ctx.exception)
+
+
+class EditorialProseTests(ProseRefusal, unittest.TestCase):
+    """The pages are a reference, not a recommendation, so advice fails the build."""
+
+    # The clause that shipped on la-festa-autunno and prompted the rule.
+    SHIPPED = ("About two weeks beforehand the organiser publishes a timetable giving an "
+               "arrival window for every checkpoint, which is the practical way to plan a "
+               "day around it.")
+    CUT = ("About two weeks beforehand the organiser publishes a timetable giving an "
+           "arrival window for every checkpoint.")
+
 
     def test_the_clause_that_shipped_is_rejected(self):
         message = self.refusal(self.SHIPPED)
@@ -468,7 +472,7 @@ class ProseListTests(unittest.TestCase):
             self.event_page(f"Lead.{items}")
 
 
-class FactListTests(unittest.TestCase):
+class FactListTests(ProseRefusal, unittest.TestCase):
     """Facts that each carry a number are a bullet list, not a sentence (spec 4.7)."""
 
     # The sentence that shipped on the Yabo Tenmangu 2026 page and prompted the rule.
@@ -478,19 +482,6 @@ class FactListTests(unittest.TestCase):
     TIMETABLE = ("Cars arrive from 8:00, the opening ceremony is at 10:00, the display opens at "
                  "10:30, and awards and the closing ceremony are at 14:00.")
 
-    def setUp(self):
-        self.tmp = temp_dir(self)
-        self.data = self.tmp / "data"
-
-    def build_with_prose(self, text: str, field="summary_en"):
-        write_event(self.data, "meet", extra=f"{field}: {json.dumps(text)}\n")
-        write_instance(self.data, "meet", 2026, instance_yaml("meet", 2026, "2026-10-18", "2026-10-18"))
-        build_site(self.data, self.tmp / "site")
-
-    def refusal(self, text: str, field="summary_en") -> str:
-        with self.assertRaises(validate.ValidationError) as ctx:
-            self.build_with_prose(text, field)
-        return str(ctx.exception)
 
     def test_the_sentence_that_shipped_is_refused_with_the_way_out(self):
         message = self.refusal(self.SHIPPED)
@@ -540,7 +531,7 @@ class ValidationTests(unittest.TestCase):
         build_site(self.data, self.tmp / "site")
 
     def test_repo_sample_data_builds(self):
-        build_site(ROOT / "data", self.tmp / "sample-site")
+        real_site()
 
     def test_a_fee_that_is_neither_a_number_nor_null_is_rejected(self):
         write_event(self.data, "meet", fee='"free"')

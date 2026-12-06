@@ -10,7 +10,8 @@ from html import unescape
 from pathlib import Path
 from urllib.parse import urljoin
 
-from helpers import (build_site, CARS, display_cars_yaml, HeadParser, instance_yaml, jsonld_blocks, make_fixture, ROOT, ROUTE,
+from helpers import (build_site, CARS, display_cars_yaml, HeadParser, instance_yaml, jsonld_blocks, make_fixture, real_site, ROOT,
+                     ROUTE,
                      temp_dir, write_event, write_instance)
 import build  # noqa: E402
 import settings  # noqa: E402
@@ -302,8 +303,7 @@ class RealSiteStructuredDataTests(unittest.TestCase):
     """The real data reaches fields and wordings no fixture does, so its pages are checked too."""
 
     def test_every_claim_on_every_page_of_the_real_site_appears_on_that_page(self):
-        out = temp_dir(self)
-        build_site(ROOT / "data", out)
+        out = real_site()
         checked = 0
         for page in sorted(out.rglob("*.html")):
             html = page.read_text(encoding="utf-8")

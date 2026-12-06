@@ -9,7 +9,7 @@ from pathlib import Path
 
 from markupsafe import escape
 
-from helpers import build_site, CARS, instance_yaml, make_fixture, ROOT, ROUTE, temp_dir, write_event, write_instance
+from helpers import build_site, CARS, instance_yaml, make_fixture, real_site, ROOT, ROUTE, temp_dir, write_event, write_instance
 import build  # noqa: E402
 import validate  # noqa: E402
 
@@ -35,12 +35,12 @@ class EventNotEditionTests(unittest.TestCase):
         # a cancelled edition, which the real data may lack.
         fixture = tmp / "data"
         make_fixture(fixture)
-        for name, data in (("real", ROOT / "data"), ("fixture", fixture)):
-            build_site(data, tmp / name)
+        build_site(fixture, tmp / "fixture")
+        for name, data, out in (("real", ROOT / "data", real_site()), ("fixture", fixture, tmp / "fixture")):
             # A car model is the maker's name ("Limited Edition"), not the site's wording.
             models = {car["model"] for item in validate.load_and_validate(data)[1]
                       for car in item["data"].get("cars") or []}
-            cls.sites[name] = (tmp / name, models)
+            cls.sites[name] = (out, models)
 
     @staticmethod
     def visible(html: str, models: set) -> str:
@@ -103,6 +103,41 @@ class LiteralEmDashTests(unittest.TestCase):
                 (root / rel).parent.mkdir(parents=True, exist_ok=True)
                 (root / rel).write_text(f"one\ntwo {chr(0x2014)} three\n", encoding="utf-8")
             self.assertEqual(sorted(em_dash_lines(root)), [".claude/skills/y/SKILL.md:2", "tools/x.py:2"])
+
+
+# A build whose data folder is the project's own data/, written either way the tests have.
+REAL_DATA_BUILD = re.compile(r'\b(?:build_site|build\.build)\(\s*'
+                             r'(?:ROOT|Path\(__file__\)\.resolve\(\)\.parent\.parent)\s*/\s*"data"')
+
+
+def own_real_builds(root) -> list[str]:
+    return [f"{path.relative_to(root).as_posix()}:{number}"
+            for path in sorted((root / "tests").glob("*.py")) if path.name != "helpers.py"
+            for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1)
+            if REAL_DATA_BUILD.search(line)]
+
+
+class SharedRealSiteTests(unittest.TestCase):
+    """The real data takes seconds to build, so tests read the one build real_site() makes per run
+    (tests/helpers.py) rather than each building their own (bloat review, 2026-12-06)."""
+
+    def test_no_test_builds_the_real_data_itself(self):
+        self.assertTrue(list((ROOT / "tests").glob("test_*.py")), "no test files found, so this would prove nothing")
+        self.assertEqual(own_real_builds(ROOT), [], "read real_site() from tests/helpers.py instead")
+
+    def test_the_sweep_finds_a_planted_build(self):
+        # Proves the sweep can report a positive. The planted calls are put together from pieces,
+        # so this file's own source does not match.
+        data = ' / "data"'
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "tests").mkdir()
+            (root / "tests" / "test_x.py").write_text(
+                "x = 1\nbuild_site(ROOT" + data + ", out)\n"
+                "build.build(Path(__file__).resolve().parent.parent" + data + ", cls.tmp)\n"
+                "build_site(cls.tmp" + data + ", out)\n", encoding="utf-8")
+            (root / "tests" / "helpers.py").write_text("build_site(ROOT" + data + ", out)\n", encoding="utf-8")
+            self.assertEqual(own_real_builds(root), ["tests/test_x.py:2", "tests/test_x.py:3"])
 
 
 # Values the stylesheet may use. The spec's token table explains them; this is the copy
@@ -364,8 +399,7 @@ class RowHeaderTests(unittest.TestCase):
         self.assertEqual(unplaced_links(html), (6, ["1 in 2026", "2 in 2026"]))
 
     def test_no_page_of_the_real_site_leaves_a_repeated_link_unplaced(self):
-        out = temp_dir(self)
-        build_site(ROOT / "data", out)
+        out = real_site()
         seen = 0
         for page in sorted(out.rglob("*.html")):
             count, found = unplaced_links(page.read_text(encoding="utf-8"))

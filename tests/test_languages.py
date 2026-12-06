@@ -8,7 +8,7 @@ from html.parser import HTMLParser
 
 from markupsafe import Markup
 
-from helpers import (build_site, CARS, ROOT, ROUTE, instance_yaml, make_fixture, temp_dir, write_event, write_instance)
+from helpers import (build_site, CARS, real_site, ROOT, ROUTE, instance_yaml, make_fixture, temp_dir, write_event, write_instance)
 import build  # noqa: E402
 import languages  # noqa: E402
 from validate import BuildError, load_and_validate  # noqa: E402
@@ -422,8 +422,7 @@ class RealDataTests(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
-        cls.out = temp_dir(cls) / "site"
-        build_site(ROOT / "data", cls.out)
+        cls.out = real_site()
 
     def test_no_year_is_written_twice(self):
         # A year passed in already formatted would read 2026年年.
