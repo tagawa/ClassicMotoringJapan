@@ -784,6 +784,7 @@ class FathomEventTests(unittest.TestCase):
         "Make link used: Edition car photos": r'<a href=\"(\.\./)+cars/[a-z-]+/\"',
         "Museum link used: Event": r'<a href=\"(\.\./)+museums/#museum-hall\"',
         "Museum link used: Make page": r'<a href=\"(\.\./)+museums/#museum-hall\"',
+        "Header link used: Events": r'<a class=\"site-nav\" data-fathom=\"[^\"]+\" href=\"[./]*\"',
         "Header link used: Cars": r'<a class=\"site-nav\" data-fathom=\"[^\"]+\" href=\"[./]*cars/\"',
         "Header link used: Museums": r'<a class=\"site-nav\" data-fathom=\"[^\"]+\" href=\"[./]*museums/\"',
         "Language switched": r'<a class=\"language\"',
@@ -857,7 +858,7 @@ class FathomEventTests(unittest.TestCase):
                 self.assertRegex(tag, self.ELEMENTS[name], f"{rel}: {name}")
         footer_and_header = {"Calendar feed subscribe clicked", "Google Calendar feed help opened", "Language switched",
                              "Error report opened: Footer", "YouTube channel opened: Footer", "Header link used: Cars",
-                             "Header link used: Museums"}
+                             "Header link used: Museums", "Header link used: Events"}
         self.assertEqual({name for _, name in self.counted(self.pages["events/autumn-rally/2026/index.html"])},
                          footer_and_header | {"Calendar file downloaded: Edition", "Google Calendar form opened: Edition",
                                               "Entry list opened", "Make link used: Edition car table",

@@ -1012,7 +1012,7 @@ class HeaderWrapTest(unittest.TestCase):
         for rel in ("index.html", "ja/index.html"):
             with self.subTest(page=rel):
                 tops = self.tops(rel, 390)
-                self.assertEqual(len(tops), 3)
+                self.assertEqual(len(tops), 4)
                 self.assertEqual(len(set(tops)), 1, tops)
 
     def test_the_check_fires_on_a_split(self):

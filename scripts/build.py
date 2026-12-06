@@ -160,7 +160,8 @@ def build(data_dir: Path, out_dir: Path,
             years=years_text(year_chart(rows), rows, lang), latest=latest,
             # The WebSite block describes the whole site, once.
             jsonld=[build_website_jsonld()] if lang == "en" else [],
-            japan=japan, map_box=f"0 0 {MAP_WIDTH:g} {MAP_HEIGHT:g}", map_ratio=MAP_HEIGHT / MAP_WIDTH))
+            japan=japan, map_box=f"0 0 {MAP_WIDTH:g} {MAP_HEIGHT:g}", map_ratio=MAP_HEIGHT / MAP_WIDTH,
+            current="home"))
 
     sitemap = [(f"{SITE_URL}/", latest), (f"{SITE_URL}/ja/", latest)]
     for lang in LANGUAGES:

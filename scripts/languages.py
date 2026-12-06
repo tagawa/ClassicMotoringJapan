@@ -41,6 +41,7 @@ class Text(dict):
 TEXT = {
     "en": Text({
         # base.html
+        "nav_events": "Events",
         "nav_cars": "Cars",
         "nav_museums": "Museums",
         "feed_subscribe": "Subscribe to all events in Apple Calendar or Outlook",
@@ -185,6 +186,7 @@ TEXT = {
     }),
     # Drafted by Claude, to be reviewed by the owner before upload (spec 7).
     "ja": Text({
+        "nav_events": "イベント",
         "nav_cars": "車種",
         "nav_museums": "博物館",
         "feed_subscribe": f"全イベントを{_en('Apple')}カレンダー・{_en('Outlook')}に登録",

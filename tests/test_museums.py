@@ -170,6 +170,19 @@ class HeaderTests(MuseumsSiteCase):
                 target = self.out / ("ja/" if rel.parts[0] == "ja" else "") / "museums/index.html"
                 self.assertEqual((page.parent / href / "index.html").resolve(), target.resolve())
 
+    def test_first_link_is_events_to_its_languages_home(self):
+        for page in self.out.rglob("*.html"):
+            rel = page.relative_to(self.out)
+            with self.subTest(page=str(rel)):
+                first = re.search(r'<a class="site-nav" href="([^"]*)"[^>]*>([^<]+)</a>', self.nav(str(rel)))
+                ja = rel.parts[0] == "ja"
+                self.assertEqual(first.group(2), "イベント" if ja else "Events")
+                if rel.name == "404.html":
+                    self.assertEqual(first.group(1), "/")
+                    continue
+                target = self.out / ("ja/" if ja else "") / "index.html"
+                self.assertEqual((page.parent / first.group(1) / "index.html").resolve(), target.resolve())
+
     def test_about_and_404(self):
         self.assertIn('href="../museums/"', self.nav("about/index.html"))
         self.assertIn('href="/museums/"', self.nav("404.html"))
@@ -182,7 +195,8 @@ class HeaderTests(MuseumsSiteCase):
                 self.assertEqual(re.findall(r"<a ", outside), ['<a '], "only the logo sits outside")
 
     def test_current_page_is_marked_and_nothing_else(self):
-        expected = {"cars/index.html": "Cars", "ja/cars/index.html": "車種",
+        expected = {"index.html": "Events", "ja/index.html": "イベント",
+                    "cars/index.html": "Cars", "ja/cars/index.html": "車種",
                     "museums/index.html": "Museums", "ja/museums/index.html": "博物館"}
         for page in self.out.rglob("*.html"):
             rel = page.relative_to(self.out).as_posix()
