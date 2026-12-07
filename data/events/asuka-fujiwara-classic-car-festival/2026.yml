@@ -8,6 +8,11 @@ end_time: "15:00"
 source_url: https://www.yamatosanzan.com/classiccar_5th_2026/
 last_verified: 2026-12-04
 sequence: 0
+videos:
+  # Video by SSLC caRS.
+  - youtube_id: v3f6m91NA7U
+    label_en: The cars on show
+    label_ja: 展示車両
 # Parade times from the organiser page's timetable image; the course from the class A
 # entry rules there. The sites are listed in the source's order, which need not be the
 # order driven. The entry list was not yet published on 2026-11-27.
