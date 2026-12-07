@@ -84,6 +84,8 @@
     <a href="{{ issues_url }}" data-fathom="Error report opened: Footer">{{ t.link_issues }}</a>
     <a href="{{ root }}about/">{{ t.link_about }}</a>
   </p>
+  {# Open-Meteo's licence (CC BY 4.0) asks for credit for the forecasts (spec 6.7). #}
+  <p class="forecast-credit">{{ t.forecast_credit }}<a href="https://open-meteo.com/" data-fathom="Forecast source opened: Footer"{{ mark_en }}>Open-Meteo.com</a></p>
 </footer>
 {% block scripts %}{% endblock %}
 <script>

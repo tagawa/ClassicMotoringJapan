@@ -1123,8 +1123,5 @@ class EventForecastSlotTests(unittest.TestCase):
         days = json.loads(re.search(r"data-days='([^']+)'", self.slots("ja", "fest")["fest/2027"]).group(1))
         self.assertEqual(days, {"2027-02-20": "20日(土)", "2027-02-21": "21日(日)"})
 
-    def test_the_script_is_on_the_page_once_with_the_event_credit(self):
-        html = self.html["en", "fest"]
-        self.assertEqual(html.count('forecast.json"'), 1)
-        self.assertIn('"credit": "Forecast for the venue by "', html)
-        self.assertIn('trackEvent("Forecast source opened: Event")', html)
+    def test_the_script_is_on_the_page_once(self):
+        self.assertEqual(self.html["en", "fest"].count('forecast.json"'), 1)

@@ -1078,15 +1078,17 @@ class HomeForecastTest(unittest.TestCase):
 
     def shown(self, page) -> dict:
         return {"near": page.locator('p.forecast[data-forecast="near/2026"]').is_visible(),
-                "credits": page.locator(".forecast-credit").count()}
+                "fest": page.locator('p.forecast[data-forecast="fest/2026"]').is_visible()}
 
-    def test_a_fresh_forecast_shows_with_one_credit_per_date(self):
+    def test_a_fresh_forecast_shows(self):
         page = self.open(self.forecast())
         near = page.locator('p.forecast[data-forecast="near/2026"]')
         self.assertTrue(near.is_visible())
         # As a screen reader hears it: the glyphs say nothing, the hidden full stops do.
         self.assertEqual(" ".join(near.text_content().split()), "Partly cloudy, 3 to 12°C. Rain 40%.")
-        self.assertEqual(page.locator("li[data-end] > .forecast-credit").count(), 2)
+        # The credit is in the footer (owner, 2026-12-07), so the script writes none.
+        self.assertEqual(page.locator(".site-footer .forecast-credit").count(), 1)
+        self.assertEqual(page.locator(".forecast-credit").count(), 1)
 
     def test_a_multi_day_edition_names_the_day(self):
         text = self.open(self.forecast()).locator('p.forecast[data-forecast="fest/2026"]').inner_text()
@@ -1096,37 +1098,24 @@ class HomeForecastTest(unittest.TestCase):
 
     def test_a_file_over_36_hours_old_shows_nothing(self):
         self.assertEqual(self.shown(self.open(self.forecast(fetched="2026-12-05T07:30:00Z"))),
-                         {"near": False, "credits": 0})
+                         {"near": False, "fest": False})
 
     def test_a_missing_file_shows_nothing(self):
-        self.assertEqual(self.shown(self.open(None)), {"near": False, "credits": 0})
+        self.assertEqual(self.shown(self.open(None)), {"near": False, "fest": False})
 
     def test_a_day_already_over_in_japan_shows_nothing(self):
         # 6 December is still today in UTC, and already yesterday in Japan.
         page = self.open(self.forecast(near_date="2026-12-06"))
         self.assertFalse(page.locator('p.forecast[data-forecast="near/2026"]').is_visible())
 
-    def test_the_credit_link_is_marked_english_on_the_japanese_page(self):
-        page = self.open(self.forecast(), "ja/")
-        lang = page.locator(".forecast-credit a").first.evaluate("a => a.closest('[lang]').getAttribute('lang')")
-        self.assertEqual(lang, "en")
-
-    def test_the_credit_reports_one_fathom_event(self):
+    def test_the_footer_credit_reports_one_fathom_event(self):
         page = self.open(self.forecast())
         # Keep the page: the test is the report, not the visit.
         page.evaluate("document.addEventListener('click', function (e) { e.preventDefault(); }, true)")
-        page.locator(".forecast-credit a").first.click()
-        self.assertEqual(page.evaluate("window.sent"), ["Forecast source opened: Home"])
+        page.locator(".site-footer .forecast-credit a").click()
+        self.assertEqual(page.evaluate("window.sent"), ["Forecast source opened: Footer"])
 
-    def test_the_event_page_shows_the_forecast_with_its_credit_beneath(self):
+    def test_the_event_page_shows_the_forecast(self):
         page = self.open(self.forecast(), "events/near/")
         self.assertTrue(page.locator('p.forecast[data-forecast="near/2026"]').is_visible())
-        self.assertEqual(page.locator('p.forecast[data-forecast="near/2026"] + p.forecast-credit').text_content(),
-                         "Forecast for the venue by Open-Meteo.com")
         self.assertEqual(page.locator(".forecast-credit").count(), 1)
-
-    def test_the_event_pages_credit_reports_its_own_event(self):
-        page = self.open(self.forecast(), "events/near/")
-        page.evaluate("document.addEventListener('click', function (e) { e.preventDefault(); }, true)")
-        page.locator(".forecast-credit a").click()
-        self.assertEqual(page.evaluate("window.sent"), ["Forecast source opened: Event"])

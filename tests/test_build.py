@@ -13,7 +13,7 @@ from urllib.parse import urljoin
 
 import yaml
 
-from helpers import (build_site, CARS, instance_yaml, jsonld_blocks, make_fixture, NISSAN_LISTS, ROOT, temp_dir, unfold,
+from helpers import (build_site, CARS, instance_yaml, jsonld_blocks, make_fixture, NISSAN_LISTS, real_site, ROOT, temp_dir, unfold,
                      write_event, write_instance, write_site)
 import build  # noqa: E402
 import rows  # noqa: E402
@@ -662,6 +662,29 @@ class DeployWorkflowTests(unittest.TestCase):
                       "which drops site/.well-known/ and 404s the agent catalogs")
 
 
+class ForecastCreditTests(unittest.TestCase):
+    """Spec 6.7: Open-Meteo's licence asks for credit; it sits in the footer of every page (owner, 2026-12-07)."""
+
+    def credit(self, page):
+        footer = re.search(r'(?s)<footer class="site-footer">(.*?)</footer>', page.read_text(encoding="utf-8")).group(1)
+        return re.search(r'<p class="forecast-credit">(.*?)</p>', footer).group(1)
+
+    def test_every_page_credits_open_meteo_in_its_footer(self):
+        site = real_site()
+        pages = list(site.rglob("*.html"))
+        self.assertGreater(len(pages), 50)
+        for page in pages:
+            self.assertIn('href="https://open-meteo.com/"', self.credit(page), page)
+
+    def test_the_wording_in_each_language(self):
+        # real_site() strips Fathom attributes; FathomEventTests pins the link's event.
+        site = real_site()
+        self.assertEqual(self.credit(site / "index.html"),
+                         'Weather forecasts by <a href="https://open-meteo.com/">Open-Meteo.com</a>')
+        self.assertEqual(self.credit(site / "ja" / "index.html"),
+                         '天気予報：<a href="https://open-meteo.com/" lang="en">Open-Meteo.com</a>')
+
+
 class ForecastWorkflowTests(unittest.TestCase):
     """Spec 6.7: a daily run carries a fresh forecast, and a failed fetch deploys anyway but goes red."""
 
@@ -831,8 +854,7 @@ class FathomEventTests(unittest.TestCase):
         "Past events link used": r'<a href=\"#past-h\"',
         "Video played": None,
         "404 page shown": None,
-        "Forecast source opened: Home": None,
-        "Forecast source opened: Event": None,
+        "Forecast source opened: Footer": r'<a href=\"https://open-meteo\.com/\"',
     }
     # Car photos need a make-page photo, which this fixture lacks; test_photos.py checks that link.
     NOT_IN_FIXTURE = {"Make link used: Edition car photos"}
@@ -891,7 +913,7 @@ class FathomEventTests(unittest.TestCase):
                 self.assertRegex(tag, self.ELEMENTS[name], f"{rel}: {name}")
         footer_and_header = {"Calendar feed subscribe clicked", "Google Calendar feed help opened", "Language switched",
                              "Error report opened: Footer", "YouTube channel opened: Footer", "Header link used: Cars",
-                             "Header link used: Museums", "Header link used: Events"}
+                             "Header link used: Museums", "Header link used: Events", "Forecast source opened: Footer"}
         self.assertEqual({name for _, name in self.counted(self.pages["events/autumn-rally/2026/index.html"])},
                          footer_and_header | {"Calendar file downloaded: Edition", "Google Calendar form opened: Edition",
                                               "Entry list opened", "Make link used: Edition car table",

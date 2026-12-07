@@ -128,10 +128,9 @@ h1:lang(ja) { word-break: keep-all; overflow-wrap: break-word; }
 /* Margins rather than flex gap, on the left so a fact that starts a wrapped line sits flush. */
 .fact-list { display: block; margin-left: -16px; }
 .fact { display: inline-block; margin-left: 16px; }
-/* The weather forecast (spec 6.7), written by the page script: a gap above it, then one credit per date. */
+/* The weather forecast (spec 6.7), written by the page script. */
 .forecast { margin: 8px 0 0; }
-.forecast-credit { margin: 16px 0 0; color: #5C5C5C; }
-/* A narrow column otherwise breaks the name at its hyphen. */
+/* A narrow footer otherwise breaks the name at its hyphen. */
 .forecast-credit a { white-space: nowrap; }
 /* "Not announced" is no use once an event is over; the script moves past entries here. */
 #past-list .fee-unannounced { display: none; }
@@ -154,7 +153,6 @@ h1:lang(ja) { word-break: keep-all; overflow-wrap: break-word; }
 .coming-up-when { font-weight: 600; }
 .coming-up .meta { margin-top: 4px; color: #5C5C5C; }
 .coming-up .forecast { margin-top: 8px; }
-.coming-up .forecast-credit { margin-top: 4px; }
 /* The two calendar links wrap as one row; margins on the left, as in .fact-list. */
 .coming-up .calendar-links { margin: 4px 0 0 -24px; }
 .coming-up .calendar-links a { margin-left: 24px; }
@@ -446,7 +444,6 @@ summary { cursor: pointer; font-weight: 600; }
   .strips .chart-rest .chart-when { color: #A8A8A8; }
   .all-cars { border-top-color: #333333; border-bottom-color: #333333; }
   .events .meta { color: #A8A8A8; }
-  .forecast-credit { color: #A8A8A8; }
   .header-links a[aria-current] { color: #EBEBEB; }
   .museum { border-top-color: #EBEBEB; }
   .museum .meta { color: #A8A8A8; }

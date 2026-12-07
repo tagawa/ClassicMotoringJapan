@@ -358,4 +358,3 @@ class HomeForecastSlotTests(unittest.TestCase):
         self.assertEqual(self.words("en")["sky"]["partly-cloudy"], "Partly cloudy")
         self.assertEqual(self.words("ja")["sky"]["partly-cloudy"], "晴れ時々曇り")
         self.assertEqual(self.words("ja")["rain"], ["降水確率", "%"])
-        self.assertEqual(self.words("ja")["credit"], "各会場の天気予報：")
