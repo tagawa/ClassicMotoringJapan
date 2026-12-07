@@ -662,6 +662,37 @@ class DeployWorkflowTests(unittest.TestCase):
                       "which drops site/.well-known/ and 404s the agent catalogs")
 
 
+class ForecastWorkflowTests(unittest.TestCase):
+    """Spec 6.7: a daily run carries a fresh forecast, and a failed fetch deploys anyway but goes red."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.workflow = yaml.safe_load((ROOT / ".github/workflows/build.yml").read_text(encoding="utf-8"))
+        cls.steps = cls.workflow["jobs"]["build"]["steps"]
+
+    def test_runs_daily_at_five_in_japan(self):
+        # PyYAML reads the bare key "on" as True.
+        triggers = self.workflow.get("on", self.workflow.get(True))
+        self.assertEqual(triggers["schedule"], [{"cron": "0 20 * * *"}])
+        self.assertIn("push", triggers)
+
+    def test_the_fetch_runs_after_the_build_and_cannot_block_the_deploy(self):
+        runs = [s.get("run", "") + s.get("uses", "") for s in self.steps]
+        step, = [s for s in self.steps if s.get("id") == "forecast"]
+        self.assertEqual(step["run"], "python scripts/forecast.py site")
+        self.assertIs(step.get("continue-on-error"), True)
+        position = self.steps.index(step)
+        self.assertLess(runs.index("python scripts/build.py"), position)
+        self.assertLess(position, [i for i, r in enumerate(runs) if "upload-pages-artifact" in r][0])
+
+    def test_a_failed_fetch_turns_the_run_red_after_the_deploy(self):
+        self.assertEqual(self.workflow["jobs"]["build"]["outputs"]["forecast"], "${{ steps.forecast.outcome }}")
+        job = self.workflow["jobs"]["forecast-failed"]
+        self.assertEqual(job["needs"], ["build", "deploy"])
+        self.assertEqual(job["if"], "needs.build.outputs.forecast == 'failure'")
+        self.assertIn("exit 1", job["steps"][-1]["run"])
+
+
 class AboutPageTests(unittest.TestCase):
     """Where the facts come from, what the site is not, and where to report a mistake."""
 
@@ -800,6 +831,7 @@ class FathomEventTests(unittest.TestCase):
         "Past events link used": r'<a href=\"#past-h\"',
         "Video played": None,
         "404 page shown": None,
+        "Forecast source opened: Home": None,
     }
     # Car photos need a make-page photo, which this fixture lacks; test_photos.py checks that link.
     NOT_IN_FIXTURE = {"Make link used: Edition car photos"}

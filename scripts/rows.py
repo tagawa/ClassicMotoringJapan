@@ -1,6 +1,8 @@
 """One row per edition, the shape every page and file is rendered from."""
 from __future__ import annotations
 
+import datetime as dt
+
 from calendars import google_calendar_url
 from charts import decade_chart, makes_chart, route_chart
 from formatting import _local_dt, fmt_edition, fmt_leaf, fmt_range, fmt_span
@@ -84,6 +86,8 @@ def make_rows(events: dict, editions: list, makes: dict | None = None) -> list[d
             "venue_ja": ed.get("venue_ja") if ed.get("venue_en") else ev.get("venue_ja"),
             "prefecture": ed.get("prefecture") or ev["prefecture"],
             "pin": venue_pin(ev, ed),
+            # Every day the edition runs, for the forecast's day labels (spec 6.7).
+            "days": [ed["start"] + dt.timedelta(days=i) for i in range((ed["end"] - ed["start"]).days + 1)],
             # Like the pin, an address belongs to its venue: an edition elsewhere does not inherit it.
             "street_address": ed.get("street_address") or (None if ed.get("venue_en") else ev.get("street_address")),
             "dot": None,

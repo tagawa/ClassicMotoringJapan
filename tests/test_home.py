@@ -302,3 +302,60 @@ class HomeHoursAndMonthLinksTests(unittest.TestCase):
         nav = re.search(r'(?s)<nav class="month-links" aria-label="月別">(.*?)</nav>', self.html["ja"]).group(1)
         self.assertIn(">2026年12月</a>", nav)
         self.assertIn(">過去のイベント</a>", nav)
+
+
+class HomeForecastSlotTests(unittest.TestCase):
+    """Spec 6.7: an empty slot per row the page script can fill from forecast.json."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = temp_dir(cls)
+        data = cls.tmp / "data"
+        here = "lat: 35.0\nlon: 139.0\n"
+        write_event(data, "near", name_en="Near", extra=here)
+        write_instance(data, "near", 2026, instance_yaml("near", 2026, "2026-12-13", "2026-12-13"))
+        write_event(data, "fest", name_en="Fest", extra=here)
+        write_instance(data, "fest", 2027, instance_yaml("fest", 2027, "2027-02-20", "2027-02-21"))
+        write_event(data, "nowhere", name_en="Nowhere")
+        write_instance(data, "nowhere", 2026, instance_yaml("nowhere", 2026, "2026-12-14", "2026-12-14"))
+        write_event(data, "called-off", name_en="Called Off", extra=here)
+        write_instance(data, "called-off", 2026,
+                       instance_yaml("called-off", 2026, "2026-12-15", "2026-12-15", status="cancelled"))
+        build_site(data, cls.tmp / "site")
+        cls.html = {"en": (cls.tmp / "site" / "index.html").read_text(encoding="utf-8"),
+                    "ja": (cls.tmp / "site" / "ja" / "index.html").read_text(encoding="utf-8")}
+
+    def slots(self, lang):
+        return {m.group(1): m.group(0) for m in re.finditer(r'<p class="forecast" data-forecast="([^"]+)"[^>]*>', self.html[lang])}
+
+    def days(self, lang, key):
+        return json.loads(re.search(r"data-days='([^']+)'", self.slots(lang)[key]).group(1))
+
+    def test_a_slot_for_each_row_with_a_venue_that_is_going_ahead(self):
+        for lang in ("en", "ja"):
+            self.assertEqual(set(self.slots(lang)), {"near/2026", "fest/2027"}, lang)
+
+    def test_slots_start_hidden(self):
+        self.assertTrue(self.slots("en"))
+        for tag in self.slots("en").values():
+            self.assertIn(" hidden", tag)
+
+    def test_a_multi_day_slot_names_each_day_in_the_pages_language(self):
+        self.assertEqual(self.days("en", "fest/2027"), {"2027-02-20": "Sat 20", "2027-02-21": "Sun 21"})
+        self.assertEqual(self.days("ja", "fest/2027"), {"2027-02-20": "20日(土)", "2027-02-21": "21日(日)"})
+
+    def test_a_one_day_slot_has_no_day_labels(self):
+        self.assertNotIn("data-days", self.slots("ja")["near/2026"])
+
+    def test_the_script_is_on_the_page_once(self):
+        for lang in ("en", "ja"):
+            self.assertEqual(self.html[lang].count('forecast.json"'), 1, lang)
+
+    def words(self, lang):
+        return json.loads(re.search(r"var text = (\{.*?\});\n", self.html[lang]).group(1))
+
+    def test_each_page_carries_its_own_languages_words(self):
+        self.assertEqual(self.words("en")["sky"]["partly-cloudy"], "Partly cloudy")
+        self.assertEqual(self.words("ja")["sky"]["partly-cloudy"], "晴れ時々曇り")
+        self.assertEqual(self.words("ja")["rain"], ["降水確率", "%"])
+        self.assertEqual(self.words("ja")["credit"], "各会場の天気予報：")

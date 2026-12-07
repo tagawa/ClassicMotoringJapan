@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% from "icons.html" import event_facts %}
+{% from "forecast.html" import forecast_slot, forecast_script with context %}
 {% block main %}
 <h1>{{ t.home_heading }}</h1>
 <p class="lede">{{ lede }}</p>
@@ -64,6 +65,7 @@
                 <span class="badge cancelled">{{ t.cancelled }}</span>
 {% endif %}
                 <p class="meta">{% if r.ev.name_ja and lang == "en" %}<span lang="ja">{{ r.ev.name_ja }}</span><br>{% endif %}{{ event_facts(r, hours=true) }}</p>
+                {{ forecast_slot(r) }}
               </div>
 {% if r.dot %}
               <svg class="venue-map" viewBox="{{ map_box }}" width="96" height="{{ (96 * map_ratio) | round | int }}" aria-hidden="true" focusable="false"><use xlink:href="#japan" fill="#E0E0E0"/><circle cx="{{ r.dot[0] }}" cy="{{ r.dot[1] }}" r="6" stroke-width="1.5"{% if r.ed.status == "cancelled" %} class="off"{% endif %}/></svg>
@@ -202,4 +204,5 @@
     }
   })();
 </script>
+{{ forecast_script("Home", "data-end", t.forecast_credit_home) }}
 {% endblock %}

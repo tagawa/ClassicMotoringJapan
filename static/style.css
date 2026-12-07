@@ -128,6 +128,9 @@ h1:lang(ja) { word-break: keep-all; overflow-wrap: break-word; }
 /* Margins rather than flex gap, on the left so a fact that starts a wrapped line sits flush. */
 .fact-list { display: block; margin-left: -16px; }
 .fact { display: inline-block; margin-left: 16px; }
+/* The weather forecast (spec 6.7), written by the page script: a gap above it, then one credit per date. */
+.forecast { margin: 8px 0 0; }
+.forecast-credit { margin: 16px 0 0; color: #5C5C5C; }
 /* "Not announced" is no use once an event is over; the script moves past entries here. */
 #past-list .fee-unannounced { display: none; }
 /* The home page's month links: one row that wraps, margins on the left as in .fact-list.
@@ -439,6 +442,7 @@ summary { cursor: pointer; font-weight: 600; }
   .strips .chart-rest .chart-when { color: #A8A8A8; }
   .all-cars { border-top-color: #333333; border-bottom-color: #333333; }
   .events .meta { color: #A8A8A8; }
+  .forecast-credit { color: #A8A8A8; }
   .header-links a[aria-current] { color: #EBEBEB; }
   .museum { border-top-color: #EBEBEB; }
   .museum .meta { color: #A8A8A8; }

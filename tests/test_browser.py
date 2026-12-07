@@ -3,9 +3,13 @@
 Needs Playwright with Chromium. Skipped when Playwright isn't installed, which is
 the normal case here and on GitHub (see the README's local checks).
 """
+import json
 import re
 import sys
+import threading
 import unittest
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -1018,3 +1022,98 @@ class HeaderWrapTest(unittest.TestCase):
     def test_the_check_fires_on_a_split(self):
         # Allowed to wrap inside, the links split at 150px, and the check has to see it.
         self.assertGreater(len(set(self.tops("index.html", 150, ".site-header nav { white-space: normal; }"))), 1)
+
+
+class QuietHandler(SimpleHTTPRequestHandler):
+    def log_message(self, *args):
+        pass
+
+
+@unittest.skipIf(sync_playwright is None, "playwright not installed")
+class HomeForecastTest(unittest.TestCase):
+    """Spec 6.7 on the home list. Served over HTTP: from file:// Chromium refuses to read forecast.json."""
+
+    NOW = "2026-12-06T20:30:00Z"  # already 7 December in Japan
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = temp_dir(cls)
+        data = cls.tmp / "data"
+        here = "lat: 35.0\nlon: 139.0\n"
+        write_event(data, "near", name_en="Near", extra=here)
+        write_instance(data, "near", 2026, instance_yaml("near", 2026, "2026-12-13", "2026-12-13"))
+        write_event(data, "fest", name_en="Fest", extra=here)
+        write_instance(data, "fest", 2026, instance_yaml("fest", 2026, "2026-12-12", "2026-12-13"))
+        build.build(data, cls.tmp / "site")
+        server = ThreadingHTTPServer(("127.0.0.1", 0), partial(QuietHandler, directory=str(cls.tmp / "site")))
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        cls.addClassCleanup(server.server_close)
+        cls.addClassCleanup(server.shutdown)
+        cls.base = f"http://127.0.0.1:{server.server_address[1]}/"
+        start_browser(cls)
+
+    def forecast(self, fetched="2026-12-05T09:30:00Z", near_date="2026-12-13"):
+        return {"fetched": fetched, "editions": {
+            "near/2026": {"date": near_date, "sky": "partly-cloudy", "low": 3, "high": 12, "rain": 40},
+            "fest/2026": {"date": "2026-12-13", "sky": "rain", "low": 5, "high": 9, "rain": 80}}}
+
+    def open(self, answer, path=""):
+        """The home page with forecast.json answered by answer (a dict, or None for a 404)."""
+        ctx = self.browser.new_context(timezone_id="Europe/London")
+        self.addCleanup(ctx.close)
+        ctx.add_init_script("window.sent = []; window.fathom = { trackEvent: function (n) { window.sent.push(n); } };")
+        if answer is None:
+            ctx.route("**/forecast.json", lambda route: route.fulfill(status=404, body="not found"))
+        else:
+            ctx.route("**/forecast.json", lambda route: route.fulfill(body=json.dumps(answer, ensure_ascii=False),
+                                                                     content_type="application/json"))
+        ctx.route("https://open-meteo.com/**", lambda route: route.abort())
+        # Fathom's own script would replace the stub above.
+        ctx.route("**/cdn.usefathom.com/**", lambda route: route.abort())
+        page = ctx.new_page()
+        page.clock.set_fixed_time(self.NOW)
+        page.goto(self.base + path)
+        page.wait_for_load_state("networkidle")
+        return page
+
+    def shown(self, page) -> dict:
+        return {"near": page.locator('p.forecast[data-forecast="near/2026"]').is_visible(),
+                "credits": page.locator(".forecast-credit").count()}
+
+    def test_a_fresh_forecast_shows_with_one_credit_per_date(self):
+        page = self.open(self.forecast())
+        near = page.locator('p.forecast[data-forecast="near/2026"]')
+        self.assertTrue(near.is_visible())
+        # As a screen reader hears it: the glyphs say nothing, the hidden full stops do.
+        self.assertEqual(" ".join(near.text_content().split()), "Partly cloudy, 3 to 12°C. Rain 40%.")
+        self.assertEqual(page.locator("li[data-end] > .forecast-credit").count(), 2)
+
+    def test_a_multi_day_edition_names_the_day(self):
+        text = self.open(self.forecast()).locator('p.forecast[data-forecast="fest/2026"]').inner_text()
+        self.assertTrue(text.startswith("Forecast for Sun 13: Rain, 5 to 9°C"), text)
+        ja = self.open(self.forecast(), "ja/").locator('p.forecast[data-forecast="fest/2026"]').inner_text()
+        self.assertTrue(ja.startswith("13日(日)の予報：雨、5〜9\u2103"), ja)
+
+    def test_a_file_over_36_hours_old_shows_nothing(self):
+        self.assertEqual(self.shown(self.open(self.forecast(fetched="2026-12-05T07:30:00Z"))),
+                         {"near": False, "credits": 0})
+
+    def test_a_missing_file_shows_nothing(self):
+        self.assertEqual(self.shown(self.open(None)), {"near": False, "credits": 0})
+
+    def test_a_day_already_over_in_japan_shows_nothing(self):
+        # 6 December is still today in UTC, and already yesterday in Japan.
+        page = self.open(self.forecast(near_date="2026-12-06"))
+        self.assertFalse(page.locator('p.forecast[data-forecast="near/2026"]').is_visible())
+
+    def test_the_credit_link_is_marked_english_on_the_japanese_page(self):
+        page = self.open(self.forecast(), "ja/")
+        lang = page.locator(".forecast-credit a").first.evaluate("a => a.closest('[lang]').getAttribute('lang')")
+        self.assertEqual(lang, "en")
+
+    def test_the_credit_reports_one_fathom_event(self):
+        page = self.open(self.forecast())
+        # Keep the page: the test is the report, not the visit.
+        page.evaluate("document.addEventListener('click', function (e) { e.preventDefault(); }, true)")
+        page.locator(".forecast-credit a").first.click()
+        self.assertEqual(page.evaluate("window.sent"), ["Forecast source opened: Home"])

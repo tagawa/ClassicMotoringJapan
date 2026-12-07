@@ -1,5 +1,6 @@
 """Languages (spec 6.6): the interface text, the Japanese pages, and the Latin-script guard."""
 
+import datetime as dt
 import json
 import re
 import shutil
@@ -149,13 +150,18 @@ class TextTests(unittest.TestCase):
         self.assertEqual(unmarked_latin("Map"), ["Map"])
         for key, value in languages.TEXT["ja"].items():
             samples = [value]
+            # A table's keys are names a script looks words up by, never shown; its values are the text.
+            if isinstance(value, dict):
+                samples = list(value.values())
+            elif isinstance(value, list):
+                samples = value
             if callable(value):
                 samples = []
-                # Each function is tried with every sample that fits it: a count, a label, a day.
-                for args in ((1,), (2,), ("2026年",), (1, "10月18日(日)")):
+                # Each function is tried with every sample that fits it: a count, a label, a day, a date.
+                for args in ((1,), (2,), ("2026年",), (1, "10月18日(日)"), (dt.date(2026, 12, 13),)):
                     try:
                         samples.append(value(*args))
-                    except TypeError:
+                    except (TypeError, AttributeError):
                         pass
                 self.assertTrue(samples, key)
             for sample in samples:
