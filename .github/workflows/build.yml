@@ -3,6 +3,10 @@ name: Build and deploy
 on:
   push:
     branches: [main]
+  # Daily, so every morning's deploy carries a fresh weather forecast (spec 6.7).
+  # GitHub often starts scheduled runs late; tools/reviews.yml raises a check of the real times.
+  schedule:
+    - cron: "0 20 * * *"  # daily, 05:00 in Japan
   workflow_dispatch:
 
 permissions:
@@ -19,6 +23,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       indexnow-urls: ${{ steps.indexnow.outputs.urls }}
+      forecast: ${{ steps.forecast.outcome }}
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-python@v6
@@ -27,6 +32,11 @@ jobs:
       - run: pip install -r requirements.txt
       - run: python -m unittest discover -s tests -v
       - run: python scripts/build.py
+      # Fetched here, not by visitors' browsers, so no visitor's IP address reaches Open-Meteo.
+      # A failure deploys the site without forecast.json; forecast-failed then turns the run red.
+      - id: forecast
+        continue-on-error: true
+        run: python scripts/forecast.py site
       # Compares the new build with the live site, so it has to run before deploy.
       # A failure here must never block the deploy.
       - id: indexnow
@@ -64,3 +74,12 @@ jobs:
       - run: python scripts/indexnow.py submit
         env:
           URLS: ${{ needs.build.outputs.indexnow-urls }}
+
+  # After deploy, so a failed forecast never holds the site back, but GitHub still emails
+  # whoever last edited the cron line above.
+  forecast-failed:
+    needs: [build, deploy]
+    if: needs.build.outputs.forecast == 'failure'
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "The site deployed without a weather forecast; see the build job's forecast step." && exit 1
