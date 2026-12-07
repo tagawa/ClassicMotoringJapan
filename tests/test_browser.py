@@ -1117,3 +1117,16 @@ class HomeForecastTest(unittest.TestCase):
         page.evaluate("document.addEventListener('click', function (e) { e.preventDefault(); }, true)")
         page.locator(".forecast-credit a").first.click()
         self.assertEqual(page.evaluate("window.sent"), ["Forecast source opened: Home"])
+
+    def test_the_event_page_shows_the_forecast_with_its_credit_beneath(self):
+        page = self.open(self.forecast(), "events/near/")
+        self.assertTrue(page.locator('p.forecast[data-forecast="near/2026"]').is_visible())
+        self.assertEqual(page.locator('p.forecast[data-forecast="near/2026"] + p.forecast-credit').text_content(),
+                         "Forecast for the venue by Open-Meteo.com")
+        self.assertEqual(page.locator(".forecast-credit").count(), 1)
+
+    def test_the_event_pages_credit_reports_its_own_event(self):
+        page = self.open(self.forecast(), "events/near/")
+        page.evaluate("document.addEventListener('click', function (e) { e.preventDefault(); }, true)")
+        page.locator(".forecast-credit a").click()
+        self.assertEqual(page.evaluate("window.sent"), ["Forecast source opened: Event"])

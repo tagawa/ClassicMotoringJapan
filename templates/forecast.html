@@ -30,7 +30,8 @@
 {%- endmacro %}
 
 {# holder: the attribute of the element whose end the credit line goes at, one per date on the
-   home list. place names the Fathom event (spec 6, Analytics). #}
+   home list; none puts it straight after each forecast, as in the event page's next-date block.
+   place names the Fathom event (spec 6, Analytics). #}
 {% macro forecast_script(place, holder, credit) %}
 <script>
   (function () {
@@ -92,6 +93,10 @@
         var f = data.editions[slots[i].getAttribute("data-forecast")];
         if (!f || f.date < todayInJapan || !text.sky[f.sky]) continue;
         fill(slots[i], f);
+        if (!{{ holder | tojson }}) {
+          slots[i].parentNode.insertBefore(creditLine(), slots[i].nextSibling);
+          continue;
+        }
         var holder = slots[i].parentNode;
         while (holder && holder.nodeType === 1 && !holder.hasAttribute({{ holder | tojson }})) holder = holder.parentNode;
         if (holder && holder.nodeType === 1 && !holder.credited) {

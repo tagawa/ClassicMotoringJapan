@@ -131,6 +131,8 @@ h1:lang(ja) { word-break: keep-all; overflow-wrap: break-word; }
 /* The weather forecast (spec 6.7), written by the page script: a gap above it, then one credit per date. */
 .forecast { margin: 8px 0 0; }
 .forecast-credit { margin: 16px 0 0; color: #5C5C5C; }
+/* A narrow column otherwise breaks the name at its hyphen. */
+.forecast-credit a { white-space: nowrap; }
 /* "Not announced" is no use once an event is over; the script moves past entries here. */
 #past-list .fee-unannounced { display: none; }
 /* The home page's month links: one row that wraps, margins on the left as in .fact-list.
@@ -151,6 +153,8 @@ h1:lang(ja) { word-break: keep-all; overflow-wrap: break-word; }
 .coming-up p { margin: 0; }
 .coming-up-when { font-weight: 600; }
 .coming-up .meta { margin-top: 4px; color: #5C5C5C; }
+.coming-up .forecast { margin-top: 8px; }
+.coming-up .forecast-credit { margin-top: 4px; }
 /* The two calendar links wrap as one row; margins on the left, as in .fact-list. */
 .coming-up .calendar-links { margin: 4px 0 0 -24px; }
 .coming-up .calendar-links a { margin-left: 24px; }

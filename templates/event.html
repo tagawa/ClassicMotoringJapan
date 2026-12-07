@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% from "icons.html" import map_link, calendar_links, drop_passed, event_hero, status_cell, mark_held, event_facts %}
+{% from "forecast.html" import forecast_slot, forecast_script with context %}
 {% block main %}
 <h1>{{ local(ev, "name") }}</h1>
 {% if ev.name_ja and lang == "en" %}<p class="ja" lang="ja">{{ ev.name_ja }}</p>{% endif %}
@@ -18,6 +19,7 @@
     <p class="coming-up-when">{{ r.when_full }}</p>
     <p class="coming-up-status">{{ status_cell(r) }}</p>
     <p class="meta">{{ event_facts(r) }}</p>
+    {{ forecast_slot(r) }}
 {% if r.ics_path %}
     <p class="calendar-links" data-hide-after="{{ r.ed.end.isoformat() }}">{{ calendar_links(r, root, place="Event", stacked=false) }}</p>
 {% endif %}
@@ -137,5 +139,6 @@
     if (last) last.removeAttribute("hidden");
   })();
 </script>
+{{ forecast_script("Event", none, t.forecast_credit_event) }}
 {% endif %}
 {% endblock %}

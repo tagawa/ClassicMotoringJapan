@@ -832,6 +832,7 @@ class FathomEventTests(unittest.TestCase):
         "Video played": None,
         "404 page shown": None,
         "Forecast source opened: Home": None,
+        "Forecast source opened: Event": None,
     }
     # Car photos need a make-page photo, which this fixture lacks; test_photos.py checks that link.
     NOT_IN_FIXTURE = {"Make link used: Edition car photos"}

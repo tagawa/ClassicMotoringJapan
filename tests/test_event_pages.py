@@ -1088,3 +1088,43 @@ class EditionColumnsTests(unittest.TestCase):
         html = (tmp / "site/events/autumn-rally/2026/index.html").read_text(encoding="utf-8")
         self.assertIn('<dl class="facts">', html)
         self.assertNotIn("page-columns", html)
+
+
+class EventForecastSlotTests(unittest.TestCase):
+    """Spec 6.7: the next-date block carries the same forecast slot as the home list."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = temp_dir(cls)
+        data = cls.tmp / "data"
+        write_event(data, "fest", name_en="Fest", extra="lat: 35.0\nlon: 139.0\n")
+        write_instance(data, "fest", 2026, instance_yaml("fest", 2026, "2026-12-13", "2026-12-13"))
+        write_instance(data, "fest", 2027, instance_yaml("fest", 2027, "2027-02-20", "2027-02-21"))
+        write_event(data, "nowhere", name_en="Nowhere")
+        write_instance(data, "nowhere", 2026, instance_yaml("nowhere", 2026, "2026-12-14", "2026-12-14"))
+        build_site(data, cls.tmp / "site")
+        site = cls.tmp / "site"
+        cls.html = {(lang, slug): (site / prefix / "events" / slug / "index.html").read_text(encoding="utf-8")
+                    for lang, prefix in (("en", ""), ("ja", "ja")) for slug in ("fest", "nowhere")}
+
+    def slots(self, lang, slug):
+        return {m.group(1): m.group(0) for m in re.finditer(r'<p class="forecast" data-forecast="([^"]+)"[^>]*>',
+                                                             self.html[lang, slug])}
+
+    def test_a_slot_in_each_editions_block_after_its_facts(self):
+        for lang in ("en", "ja"):
+            self.assertEqual(set(self.slots(lang, "fest")), {"fest/2026", "fest/2027"}, lang)
+        self.assertRegex(self.html["en", "fest"], r'<p class="meta">.*?</p>\s*<p class="forecast" data-forecast="fest/2026"')
+
+    def test_no_slot_without_coordinates(self):
+        self.assertEqual(self.slots("en", "nowhere"), {})
+
+    def test_a_multi_day_edition_names_its_days_in_japanese(self):
+        days = json.loads(re.search(r"data-days='([^']+)'", self.slots("ja", "fest")["fest/2027"]).group(1))
+        self.assertEqual(days, {"2027-02-20": "20日(土)", "2027-02-21": "21日(日)"})
+
+    def test_the_script_is_on_the_page_once_with_the_event_credit(self):
+        html = self.html["en", "fest"]
+        self.assertEqual(html.count('forecast.json"'), 1)
+        self.assertIn('"credit": "Forecast for the venue by "', html)
+        self.assertIn('trackEvent("Forecast source opened: Event")', html)
