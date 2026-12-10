@@ -13,7 +13,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from helpers import instance_yaml, real_site, temp_dir, write_event, write_instance  # noqa: E402
+from helpers import CARS, instance_yaml, real_site, temp_dir, write_event, write_instance  # noqa: E402
 import build  # noqa: E402
 
 try:
@@ -343,6 +343,88 @@ class NextDateTest(unittest.TestCase):
 
 
 @unittest.skipIf(sync_playwright is None, "playwright not installed")
+class EndedBandBrowserTest(unittest.TestCase):
+    """A past edition's band shows once that edition has ended in Japan, pointing on (spec 4.5)."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = temp_dir(cls)
+        data = cls.tmp / "data"
+        editions = {
+            "soon-meet": [(2025, "2025-12-13", "2025-12-14", "confirmed"), (2026, "2026-12-13", None, "confirmed"),
+                          (2027, "2027-12-12", None, "tentative")],
+            "all-run": [(2024, "2024-11-23", None, "confirmed"), (2025, "2025-11-22", None, "confirmed"),
+                        (2026, "2026-11-21", None, "confirmed")],
+            "skip-cancelled": [(2025, "2025-05-10", None, "confirmed"), (2026, "2026-05-09", None, "cancelled"),
+                               (2027, "2027-05-08", None, "confirmed")],
+            "cancelled-self": [(2025, "2025-05-10", None, "cancelled"), (2026, "2026-05-09", None, "confirmed")],
+        }
+        for slug, eds in editions.items():
+            write_event(data, slug)
+            for n, (year, start, end, status) in enumerate(eds):
+                # The first edition gets a page of its own; that page is the one under test.
+                write_instance(data, slug, year, instance_yaml(slug, year, start, end or start, status=status,
+                                                               extra=CARS if n == 0 else ""))
+        build.build(data, cls.tmp / "site")
+        start_browser(cls)
+
+    def shown(self, slug: str, utc_instant: str, javascript: bool = True, home: str = "") -> dict:
+        ctx = self.browser.new_context(timezone_id="Europe/London", java_script_enabled=javascript)
+        page = ctx.new_page()
+        page.clock.set_fixed_time(utc_instant)
+        stem = 2024 if slug == "all-run" else 2025
+        page.goto((self.tmp / "site" / f"{home}events/{slug}/{stem}/index.html").as_uri())
+        leaf = page.locator(".ended-band .coming-up-item:visible .leaf-day")
+        result = {
+            "band": page.locator(".ended-band").is_visible(),
+            "lead": page.locator(".ended-band .coming-up-lead:visible").all_inner_texts(),
+            "items": [i.get_attribute("data-ends") for i in page.locator(".ended-band .coming-up-item:visible").all()],
+            "status": page.locator(".ended-band .coming-up-item:visible .coming-up-status").all_inner_texts(),
+            "leaf_bg": leaf.evaluate("el => getComputedStyle(el).backgroundColor") if leaf.count() else None,
+            "steps": page.locator(".edition-steps").is_visible(),
+        }
+        ctx.close()
+        return result
+
+    def test_hidden_before_the_edition_has_ended(self):
+        self.assertFalse(self.shown("soon-meet", "2025-12-10T03:00:00Z")["band"])
+
+    def test_waits_for_the_last_day_of_a_multi_day_edition(self):
+        # 00:30 on the 14th in Japan, then 23:00 on the 14th, then 00:30 on the 15th.
+        self.assertFalse(self.shown("soon-meet", "2025-12-13T15:30:00Z")["band"])
+        self.assertFalse(self.shown("soon-meet", "2025-12-14T14:00:00Z")["band"])
+        shown = self.shown("soon-meet", "2025-12-14T15:30:00Z")
+        self.assertEqual((shown["band"], shown["items"], shown["lead"]),
+                         (True, ["2026-12-13"], ["This event has ended. Next date:"]))
+
+    def test_moves_on_to_the_first_not_ended(self):
+        shown = self.shown("soon-meet", "2026-12-14T03:00:00Z")
+        self.assertEqual((shown["items"], shown["status"]), (["2027-12-12"], ["Not confirmed"]))
+
+    def test_latest_once_every_later_edition_has_run(self):
+        shown = self.shown("all-run", "2026-12-10T03:00:00Z")
+        self.assertEqual((shown["items"], shown["lead"], shown["status"], shown["leaf_bg"]),
+                         (["2026-11-21"], ["This event has ended. Latest event:"], ["Held"], "rgb(92, 92, 92)"))
+
+    def test_an_upcoming_next_date_keeps_the_brand_red_leaf(self):
+        # The control for the grey leaf above: the colour check can fail.
+        self.assertEqual(self.shown("all-run", "2025-11-01T03:00:00Z")["leaf_bg"], "rgb(140, 28, 36)")
+
+    def test_a_cancelled_later_edition_is_skipped(self):
+        self.assertEqual(self.shown("skip-cancelled", "2026-01-01T03:00:00Z")["items"], ["2027-05-08"])
+
+    def test_a_cancelled_page_leaves_out_has_ended(self):
+        self.assertEqual(self.shown("cancelled-self", "2025-06-01T03:00:00Z")["lead"], ["Next date:"])
+
+    def test_japanese_lead(self):
+        self.assertEqual(self.shown("soon-meet", "2025-12-20T03:00:00Z", home="ja/")["lead"],
+                         ["この回は終了しました。次の開催："])
+
+    def test_no_band_without_javascript(self):
+        shown = self.shown("soon-meet", "2026-01-01T03:00:00Z", javascript=False)
+        self.assertEqual((shown["band"], shown["steps"]), (False, True))
+
+
 class CarsIndexWidthTest(unittest.TestCase):
     """The /cars/ table fits a 320px phone without sideways scrolling."""
 

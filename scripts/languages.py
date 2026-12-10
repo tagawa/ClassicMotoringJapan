@@ -176,6 +176,10 @@ TEXT = {
         "next_not_announced": "Next date not announced",
         # event.html, the next-date block
         "next_date_label": "Next date",
+        # edition.html, a past edition's band (spec 4.5)
+        "ended_lead": "This event has ended. ",
+        "ended_next": "Next date:",
+        "ended_latest": "Latest event:",
         "checked": "Checked ",
         "last_held": "Last held ",
         "no_date": "No date announced yet",
@@ -323,6 +327,9 @@ TEXT = {
         "col_latest": "台数（最新のリスト）",
         "next_not_announced": "次回日程は未発表",
         "next_date_label": "次回の日程",
+        "ended_lead": "この回は終了しました。",
+        "ended_next": "次の開催：",
+        "ended_latest": "最新の回：",
         "checked": "確認日：",
         "last_held": "前回の開催：",
         "no_date": "日程未発表",
@@ -551,6 +558,10 @@ def row_text(r: dict, lang: str) -> dict:
         when_full += f" {ed['start_time']}〜{ed['end_time']}" + ("（各日）" if r["rrule"] else "")
         hours = f"{ed['start_time']}〜{ed['end_time']}" + ("（各日）" if r["rrule"] else "")
     status = {"cancelled": "中止。", "tentative": "日程未確定。"}.get(ed["status"], "")
+    if r["later"]:
+        nxt = r["later"][0]["ed"]
+        status += (f"次回：{span_ja(nxt['start'], nxt['end'], year=True)}"
+                   f"{'（日程未確定）' if nxt['status'] == 'tentative' else ''}。")
     venue = r["venue_ja"] or r["venue"]
     out = {
         "label": label, "full_name": f"{name} {label}", "when_full": when_full,

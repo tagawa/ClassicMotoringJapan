@@ -62,6 +62,7 @@ def local_rows(rows: list[dict], lang: str) -> list[dict]:
         for key in ("previous", "next", "previous_videos"):
             if r[key] is not None:
                 r[key] = laid[id(r[key])]
+        r["later"] = [laid[id(x)] for x in r["later"]]
     return list(laid.values())
 
 

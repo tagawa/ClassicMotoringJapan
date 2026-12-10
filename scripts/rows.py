@@ -149,6 +149,9 @@ def make_rows(events: dict, editions: list, makes: dict | None = None) -> list[d
         r["next"] = next((n for n in rows if n["slug"] == r["slug"] and n["ed"]["start"] > r["ed"]["start"]), None)
         r["previous"] = next((p for p in reversed(rows)
                               if p["slug"] == r["slug"] and p["ed"]["start"] < r["ed"]["start"]), None)
+        # What a past edition's band and description point on to, soonest first (spec 4.5, 8).
+        r["later"] = [n for n in rows if n["slug"] == r["slug"] and n["ed"]["start"] > r["ed"]["start"]
+                      and n["ed"]["status"] != "cancelled"]
     return rows
 
 

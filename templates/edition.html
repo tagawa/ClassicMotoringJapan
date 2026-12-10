@@ -29,6 +29,24 @@
 </nav>
 <h1>{{ local(ev, "name") }} {{ r.label }}</h1>
 {% if ev.name_ja and lang == "en" %}<p class="ja" lang="ja">{{ ev.name_ja }}</p>{% endif %}
+{# Every later edition not cancelled, hidden, because the build never reads the clock: the script
+   below shows the band once this edition has ended, with the first later one not ended (spec 4.5). #}
+{% if r.later %}
+{% set lead = "" if ed.status == "cancelled" else t.ended_lead %}
+<div class="coming-up ended-band" hidden>
+<p class="coming-up-lead" data-lead="next" hidden>{{ lead }}{{ t.ended_next }}</p>
+<p class="coming-up-lead" data-lead="latest" hidden>{{ lead }}{{ t.ended_latest }}</p>
+{% for x in r.later %}
+<div class="coming-up-item" data-ends="{{ x.ed.end.isoformat() }}" hidden>
+  <span class="leaf" aria-hidden="true"><span class="leaf-day">{{ x.leaf[0] }}</span><span class="leaf-date">{{ x.leaf[1] }}</span></span>
+  <div class="coming-up-text">
+    <p class="coming-up-when"><a href="{{ home }}{{ x.path }}" data-fathom="Later event link used: Ended band">{{ x.when_full }}</a></p>
+    <p class="coming-up-status">{{ status_cell(x) }}</p>
+  </div>
+</div>
+{% endfor %}
+</div>
+{% endif %}
 {# Beside a photo, on a wide window, the facts and the ways on sit in a side column (spec 6.5).
    Not sticky: the sections below use the frame's full width. #}
 {% if photo %}
@@ -289,6 +307,29 @@
 {% endif %}
 {% if r.ics_path or (ed.course and ed.course.map_url) %}
 {{ drop_passed() }}
+{% endif %}
+{% if r.later %}
+<script>
+  (function () {
+    // Once this edition's last day has ended in Japan, the band shows the first later edition
+    // not ended or, with none, the latest, greyed (spec 4.5).
+    var todayInJapan = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
+    if (!("{{ ed.end.isoformat() }}" < todayInJapan)) return;
+    var band = document.querySelector(".ended-band");
+    var items = band.querySelectorAll(".coming-up-item"), shown = null, i;
+    for (i = 0; i < items.length; i++) {
+      if (items[i].getAttribute("data-ends") >= todayInJapan) { shown = items[i]; break; }
+    }
+    var latest = !shown;
+    if (latest) {
+      shown = items[items.length - 1];
+      shown.className += " coming-up-latest";
+    }
+    shown.removeAttribute("hidden");
+    band.querySelector('[data-lead="' + (latest ? "latest" : "next") + '"]').removeAttribute("hidden");
+    band.removeAttribute("hidden");
+  })();
+</script>
 {% endif %}
 {{ mark_held() }}
 {% if ev.spectator_fee_jpy is none %}

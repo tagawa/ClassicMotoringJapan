@@ -7,7 +7,7 @@ import unittest
 from html.parser import HTMLParser
 
 from helpers import (build_site, CARS, cars_yaml, display_cars_yaml, instance_yaml, jsonld_blocks, make_fixture, ROOT,
-                     ROUTE, ROUTE_ONE_DAY, temp_dir, unfold, write_event, write_instance)
+                     real_site, ROUTE, ROUTE_ONE_DAY, temp_dir, unfold, write_event, write_instance)
 import build  # noqa: E402
 import settings  # noqa: E402
 import validate  # noqa: E402
@@ -1125,3 +1125,90 @@ class EventForecastSlotTests(unittest.TestCase):
 
     def test_the_script_is_on_the_page_once(self):
         self.assertEqual(self.html["en", "fest"].count('forecast.json"'), 1)
+
+
+class EndedBandTests(unittest.TestCase):
+    """A past edition's band under the heading, pointing on to the next date (spec 4.5)."""
+
+    def setUp(self):
+        self.tmp = temp_dir(self)
+        self.data = self.tmp / "data"
+        write_event(self.data, "meet")
+        self.edition(2025, "2025-12-13", "2025-12-14", extra=CARS)
+
+    def edition(self, year, start, end=None, status="confirmed", extra=""):
+        write_instance(self.data, "meet", year, instance_yaml("meet", year, start, end or start, status=status,
+                                                              extra=extra))
+
+    def page(self, rel="events/meet/2025/index.html") -> str:
+        build_site(self.data, self.tmp / "site")
+        return (self.tmp / "site" / rel).read_text(encoding="utf-8")
+
+    def band(self, html: str) -> str:
+        found = re.search(r'(?s)<div class="coming-up ended-band" hidden>.*?\n</div>\n</div>\n', html)
+        return found.group(0) if found else ""
+
+    @staticmethod
+    def text(fragment: str) -> str:
+        return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", fragment)).strip()
+
+    def leads(self, html: str) -> list[str]:
+        return [self.text(p) for p in re.findall(r'<p class="coming-up-lead" data-lead="[a-z]+" hidden>.*?</p>',
+                                                 self.band(html))]
+
+    def test_band_sits_between_the_names_and_the_facts(self):
+        self.edition(2026, "2026-12-13")
+        html = self.page()
+        band = html.index('<div class="coming-up ended-band" hidden>')
+        self.assertLess(html.index('<p class="ja" lang="ja">'), band)
+        self.assertLess(band, html.index('<dl class="facts">'))
+
+    def test_band_precedes_the_photo_columns(self):
+        html = (real_site() / "events/coppa-di-tokyo/2024/index.html").read_text(encoding="utf-8")
+        self.assertLess(html.index('<div class="coming-up ended-band" hidden>'), html.index('<div class="page-columns">'))
+
+    def test_one_hidden_item_per_later_edition_not_cancelled(self):
+        self.edition(2026, "2026-12-13", status="cancelled")
+        self.edition(2027, "2027-12-12")
+        self.edition(2028, "2028-12-10", status="tentative")
+        band = self.band(self.page())
+        self.assertEqual(re.findall(r'<div class="coming-up-item" data-ends="([^"]+)" hidden>', band),
+                         ["2027-12-12", "2028-12-10"])
+        self.assertEqual(band.count('<div class="coming-up-item"'), 2)
+        self.assertEqual(band.count('<p class="coming-up-lead"'), 2)
+
+    def test_no_band_without_a_later_edition(self):
+        self.assertNotIn("ended-band", self.page())
+        self.edition(2026, "2026-12-13", extra=CARS)
+        self.assertNotIn("ended-band", self.page("events/meet/2026/index.html"))
+
+    def test_a_later_edition_without_a_page_links_the_event_page(self):
+        self.edition(2026, "2026-12-13")
+        self.assertIn('<a href="../../../events/meet/">Sun 13 Dec 2026</a>', self.band(self.page()))
+
+    def test_a_later_edition_with_a_page_links_it(self):
+        self.edition(2026, "2026-12-13", extra=CARS)
+        self.assertIn('<a href="../../../events/meet/2026/">Sun 13 Dec 2026</a>', self.band(self.page()))
+
+    def test_leads_read_as_designed(self):
+        self.edition(2026, "2026-12-13")
+        self.assertEqual(self.leads(self.page()),
+                         ["This event has ended. Next date:", "This event has ended. Latest event:"])
+        self.edition(2025, "2025-12-13", "2025-12-14", status="cancelled", extra=CARS)
+        self.assertEqual(self.leads(self.page()), ["Next date:", "Latest event:"])
+
+    def test_japanese_band_reads_in_japanese(self):
+        self.edition(2026, "2026-12-13", extra='start_time: "10:00"\nend_time: "14:00"\n')
+        html = self.page("ja/events/meet/2025/index.html")
+        band = self.band(html)
+        self.assertEqual(self.leads(html)[0], "この回は終了しました。次の開催：")
+        self.assertIn(">2026年12月13日(日) 10:00〜14:00</a>", band)
+        self.assertNotIn("Sun", band)
+
+    def test_lead_and_latest_styles(self):
+        css = (ROOT / "static" / "style.css").read_text(encoding="utf-8")
+        self.assertRegex(css, r"\n\.ended-band \.coming-up-lead \{[^}]*margin-bottom: 8px;[^}]*color: #5C5C5C;")
+        self.assertRegex(css, r"\n\.ended-band \.coming-up-latest \.leaf-day \{ background: #5C5C5C; \}")
+        dark = re.search(r"@media \(prefers-color-scheme: dark\) \{(.*?)\n\}", css, re.S).group(1)
+        self.assertRegex(dark, r"\.ended-band \.coming-up-lead \{ color: #A8A8A8; \}")
+        self.assertRegex(dark, r"\.ended-band \.coming-up-latest \.leaf-day \{ background: #A8A8A8; \}")

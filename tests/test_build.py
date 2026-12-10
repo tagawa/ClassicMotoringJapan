@@ -849,6 +849,7 @@ class FathomEventTests(unittest.TestCase):
         "Error report opened: About": r'<a href=\"https://github\.com/',
         "Video opened on YouTube": r'<a href=\"https://www\.youtube\.com/watch',
         "Course map opened": r'<a href=\"https://example\.com/course\.pdf\"',
+        "Later event link used: Ended band": r'<a href=\"(\.\./)+events/[a-z-]+/([0-9a-z-]+/)?\"',
         "Section link used": r'<a href=\"#(videos|cars|route|course)\"',
         "Month link used": r'<a href=\"#m-\d{4}-\d{2}\"',
         "Past events link used": r'<a href=\"#past-h\"',

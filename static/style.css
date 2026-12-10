@@ -156,6 +156,10 @@ h1:lang(ja) { word-break: keep-all; overflow-wrap: break-word; }
 /* The two calendar links wrap as one row; margins on the left, as in .fact-list. */
 .coming-up .calendar-links { margin: 4px 0 0 -24px; }
 .coming-up .calendar-links a { margin-left: 24px; }
+/* A past edition's band reuses the block; once every later edition has run, its leaf is grey
+   like a past date's on the home list. */
+.ended-band .coming-up-lead { margin-bottom: 8px; color: #5C5C5C; }
+.ended-band .coming-up-latest .leaf-day { background: #5C5C5C; }
 
 .badge {
   display: inline-block;
@@ -448,6 +452,8 @@ summary { cursor: pointer; font-weight: 600; }
   .museum { border-top-color: #EBEBEB; }
   .museum .meta { color: #A8A8A8; }
   .coming-up .meta { color: #A8A8A8; }
+  .ended-band .coming-up-lead { color: #A8A8A8; }
+  .ended-band .coming-up-latest .leaf-day { background: #A8A8A8; }
   .page-side .month-links { border-top-color: #333333; }
   .page-side .month-links .count { color: #A8A8A8; }
   .coming-up { border-top-color: #333333; border-bottom-color: #333333; }
