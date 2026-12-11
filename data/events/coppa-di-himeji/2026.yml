@@ -81,12 +81,12 @@ cars:
   - entry_no: "1"
     year: 1926
     make: Bugatti
-    model: T37
+    model: Type 37
     country: FR
   - entry_no: "2"
     year: 1929
     make: Bugatti
-    model: T35B
+    model: Type 35B
     country: FR
   - entry_no: "3"
     year: 1921

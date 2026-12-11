@@ -32,6 +32,15 @@ Bristol:
     credit: Mr.choppers
     license: CC BY-SA 3.0
     source_url: "https://commons.wikimedia.org/wiki/File:1960_Bristol_406_in_Silver_(Tokyo),_front_right.jpg"
+Bugatti:
+  # Taken at Eastern Creek's Tasman Revival Meeting, Australia, November 2010, so no event.
+  - file: bugatti-type-35c_tasman-revival_2010
+    make: Bugatti
+    model: Type 35C
+    alt_en: A pale blue Bugatti Type 35C, number 35, racing along a circuit
+    credit: jason goulding
+    license: CC BY 2.0
+    source_url: "https://www.flickr.com/photos/14373548@N03/5213416873/"
 Citroën:
   - file: citroen-traction-avant_coppa-di-tokyo_2024
     make: Citroën

@@ -334,11 +334,11 @@ cars:
   - entry_no: "01"
     year: 1928
     make: Bugatti
-    model: T40
+    model: Type 40
   - entry_no: "02"
     year: 1927
     make: Bugatti
-    model: T35B
+    model: Type 35B
   - entry_no: "03"
     year: 1930
     make: Aston Martin

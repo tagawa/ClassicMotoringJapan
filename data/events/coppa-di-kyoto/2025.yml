@@ -64,7 +64,7 @@ cars:
   - entry_no: "1"
     year: 1925
     make: Bugatti
-    model: T13 Brescia
+    model: Type 13 Brescia
     country: FR
   - entry_no: "2"
     year: 1934
