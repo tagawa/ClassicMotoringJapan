@@ -11,3 +11,8 @@ last_verified: 2026-12-11
 sequence: 0
 # The morning session's limit, new in 2026.
 cutoff_year: 1990
+videos:
+  # The site's own film, made from the owner's footage.
+  - youtube_id: mQZh8dG3Sho
+    label_en: Arrivals, the car park and departures at the Tokyo Prince Hotel
+    label_ja: 東京プリンスホテルでの到着、展示、退場
