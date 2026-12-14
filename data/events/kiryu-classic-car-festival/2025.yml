@@ -8,9 +8,10 @@ end_time: "15:00"
 # The 18th running, and the largest so far: about 200 cars on display, about 100 on
 # the rally and the committee's own, some 340 in all. Hino lent a Contessa 900 Sprint
 # and a Hino Renault 4CV for the special display. The source is the organiser's
-# press release, issued through the Kiryu Chamber of Commerce.
-source_url: https://san-tatsu.jp/pressrelease/472243/
-last_verified: 2026-10-04
+# press release, issued through the Kiryu Chamber of Commerce on PR Times (the
+# san-tatsu.jp copy first cited went 404 by 2026-12-14).
+source_url: https://prtimes.jp/main/html/rd/p/000000018.000071874.html
+last_verified: 2026-12-14
 sequence: 0
 videos:
   # Video by nobo dake.
