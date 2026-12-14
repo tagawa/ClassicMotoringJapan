@@ -11,6 +11,15 @@ end_time: "14:00"
 source_url: https://acj1908.com/events/%e8%b0%b7%e4%bf%9d%e5%a4%a9%e6%ba%80%e5%ae%ae%e6%97%a7%e8%bb%8a%e7%a5%ad2026
 last_verified: 2026-12-11
 sequence: 0
+videos:
+  # Video by SKYLINE E-HCR32.
+  - youtube_id: XvIYnu5U1gA
+    label_en: Cars arriving at the shrine, then the cars on display at two of the sites
+    label_ja: 神社に到着する車両と、2会場の展示車両
+  # Video by SKYLINE E-HCR32.
+  - youtube_id: bEdlWJGdajg
+    label_en: Cars leaving up the slope from the shrine, and the drive along Daigaku-dori
+    label_ja: 神社からの坂を上って出発する車両と、大学通りの走行
 route_en: |
   Three sites:
   - the shrine grounds: 140 cars

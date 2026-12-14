@@ -64,6 +64,38 @@ Citroën:
     credit: Mr.choppers
     license: CC BY-SA 3.0
     source_url: "https://commons.wikimedia.org/wiki/File:1973_Citro%C3%ABn_Ami_Super_Break_in_Vert_Argente,_front_left_side.jpg"
+Jaguar:
+  - file: jaguar-e-type_tokyo-coffee-and-cars_2026
+    make: Jaguar
+    model: "E-Type"
+    event: tokyo-coffee-and-cars
+    year: 2026
+    edition: "2026"
+    alt_en: A pale blue Jaguar E-Type coupé with wire wheels, parked in the hotel car park
+Mercedes-Benz:
+  - file: mercedes-benz-300sl_tokyo-coffee-and-cars_2026
+    make: Mercedes-Benz
+    model: "300SL"
+    event: tokyo-coffee-and-cars
+    year: 2026
+    edition: "2026"
+    alt_en: A cream Mercedes-Benz 300SL roadster with its black hood up, parked in the hotel car park
+Messerschmitt:
+  - file: messerschmitt-kr200_tokyo-coffee-and-cars_2026
+    make: Messerschmitt
+    model: "KR200"
+    event: tokyo-coffee-and-cars
+    year: 2026
+    edition: "2026"
+    alt_en: A red Messerschmitt KR200 bubble car with its clear canopy closed, driving into the car park
+Toyota:
+  - file: toyota-2000gt_tokyo-coffee-and-cars_2026
+    make: Toyota
+    model: "2000GT"
+    event: tokyo-coffee-and-cars
+    year: 2026
+    edition: "2026"
+    alt_en: A white Toyota 2000GT coupé parked beside a black saloon in the hotel car park
 TVR:
   - file: tvr-grantura_shcc_2024
     make: TVR
