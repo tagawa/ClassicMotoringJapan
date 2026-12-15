@@ -349,7 +349,7 @@ TEXT = {
 }
 
 # Edition words as file names give them (2026-spring.yml). A word missing here fails the build.
-EDITION_WORDS_JA = {"spring": "春", "autumn": "秋", "september": "9月", "new-year": "新春"}
+EDITION_WORDS_JA = {"spring": "春", "autumn": "秋", "september": "9月", "new-year": "新春", "year-end": "歳末"}
 # typical_eras values other than decades ("1950s"), which era_ja writes itself.
 ERAS_JA = {"Prewar": "戦前"}
 COUNTRY_NAMES_JA = {"BR": "ブラジル", "CN": "中国", "DE": "ドイツ", "FR": "フランス", "GB": "イギリス",

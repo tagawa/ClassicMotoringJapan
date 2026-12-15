@@ -1,0 +1,24 @@
+slug: exchange-mart-showa-cars
+name_en: Exchange Mart Showa Cars Meeting
+name_ja: エクスチェンジマート 昭和のクルマ
+organizer: エクスチェンジマート (Exchange Mart)
+official_url: https://exchangemart.xsrv.jp/
+summary_en: >
+  A gathering of Showa-era cars within Exchange Mart, a hobbyists' swap meet run
+  since 1999, with a flea market of Showa goods alongside. Cars must be first
+  registered in the Showa era, which ended in January 1989; imports go by year of
+  manufacture. The cars come as stalls, booked ahead by registered members. Exchange
+  Mart held New Year and summer Showa-car meetings at Oiso Long Beach from 2005 to 2023.
+prefecture: Kanagawa
+venue_en: Oiso Long Beach, car park 1
+venue_ja: 大磯ロングビーチ 第一駐車場
+street_address: 546 Kokufuhongo, Oiso, Naka District, Kanagawa (神奈川県中郡大磯町国府本郷546)
+# OSM's pin for Oiso Long Beach, as SHCC's; the organiser's map does not place car park 1.
+lat: 35.3009
+lon: 139.2822
+# Billed as a 開催協力金 (contribution to running costs).
+spectator_fee_jpy: 500
+spectator_notes_en: >
+  Visitors are admitted until 10:00. Visitors' cars cannot enter the stall area.
+  Held in rain or shine.
+last_verified: 2026-12-15
