@@ -270,7 +270,8 @@ td.flagged { text-indent: -32px; }
 .make-table th:last-child, .make-table td:last-child { padding-right: 0; }
 .make-page { display: block; text-indent: 0; color: #5C5C5C; }
 /* /cars/: a make's thumbnail under its name, clear of the flag's indent like the page note. */
-.make-thumb { display: block; width: 64px; margin-top: 8px; text-indent: 0; }
+/* display: table puts it on its own line yet only as wide as its photo, which varies (64 to 96). */
+.make-thumb { display: table; margin-top: 8px; text-indent: 0; }
 .make-thumb img { display: block; border-radius: 8px; }
 
 details { margin-top: 48px; }

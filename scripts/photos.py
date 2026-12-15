@@ -25,10 +25,10 @@ CAR_RATIO_MAX = (2, 1)
 # the widths one per row on a phone or two side by side need.
 GRID_RATIO = (3, 2)
 GRID_WIDTHS = (360, 720, 1080)
-# A make page's photo as a thumbnail on /cars/ (spec 5): 64 for 1x screens, 128 for 2x and 3x.
+# A make page's photo as a thumbnail on /cars/ (spec 5), in that photo's shape at this height and
+# twice it for 2x and 3x screens; a 4:3 crop cut off cars' noses and tails (owner, 2026-12-15).
 # JPEG only: at this size WebP saved nothing (measured 2026-11-27).
-THUMB_RATIO = (4, 3)
-THUMB_WIDTHS = (64, 128)
+THUMB_HEIGHT = 48
 # Event photos (spec 4.10) aim for 2:1, but one already between these two ratios keeps its
 # shape, for a picture a 2:1 crop would spoil (owner, 2026-11-30).
 EVENT_RATIO_MIN = (16, 9)
@@ -244,10 +244,8 @@ def car_photo_info(item: dict, rows: list[dict], events: dict) -> dict:
             "share": f"{stem}-share.jpg" if own else None,
             "car_year": ph.get("car_year"), "car": f"{ph['make']} {ph['model']}",
             "ev": events.get(ph.get("event")), "year": ph.get("year"), "row": row,
-            "make": ph["make"], "thumb": {"src": f"{stem}-thumb-{THUMB_WIDTHS[0]}.jpg",
-                                          "src_2x": f"{stem}-thumb-{THUMB_WIDTHS[1]}.jpg",
-                                          "width": THUMB_WIDTHS[0],
-                                          "height": THUMB_WIDTHS[0] * THUMB_RATIO[1] // THUMB_RATIO[0]}}
+            "make": ph["make"], "thumb": {"src": f"{stem}-thumb-1x.jpg", "src_2x": f"{stem}-thumb-2x.jpg",
+                                          "width": round(THUMB_HEIGHT * w / h), "height": THUMB_HEIGHT}}
 
 
 def car_grid_info(item: dict, rows: list[dict], events: dict) -> dict:
@@ -271,10 +269,10 @@ def write_car_photo(item: dict, data_dir: Path, out_dir: Path) -> None:
     _write_widths(shown, out_dir, info["stem"], icc)
     if info["share"]:
         _write_share(img, out_dir / info["share"], icc)
-    thumb = _crop(img, *THUMB_RATIO)
-    for w in THUMB_WIDTHS:
-        sized = thumb.resize((w, w * THUMB_RATIO[1] // THUMB_RATIO[0]), Image.LANCZOS)
-        _save_jpeg(sized, out_dir / f"{info['stem']}-thumb-{w}.jpg", icc)
+    # The 2x file is exactly twice the 1x one, so a 2x screen draws it at the size the tag names.
+    for scale in (1, 2):
+        sized = shown.resize((info["thumb"]["width"] * scale, THUMB_HEIGHT * scale), Image.LANCZOS)
+        _save_jpeg(sized, out_dir / f"{info['stem']}-thumb-{scale}x.jpg", icc)
 
 
 def write_photo(slug: str, item: dict, out_dir: Path) -> None:

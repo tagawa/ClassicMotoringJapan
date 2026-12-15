@@ -950,7 +950,7 @@ class CarPhotoGridTests(unittest.TestCase):
     def test_only_the_page_photo_gets_hero_files_and_only_the_others_get_grid_files(self):
         names = {p.name for p in (self.out / "static/photos/cars").iterdir()}
         self.assertEqual(names, {f"datsun-meet-b-{w}.{ext}" for w in (720, 1080, 1440) for ext in ("jpg", "webp")}
-                         | {"datsun-meet-b-share.jpg", "datsun-meet-b-thumb-64.jpg", "datsun-meet-b-thumb-128.jpg"}
+                         | {"datsun-meet-b-share.jpg", "datsun-meet-b-thumb-1x.jpg", "datsun-meet-b-thumb-2x.jpg"}
                          | {f"datsun-{n}-grid-{w}.{ext}" for n in ("two", "three") for w in (360, 720, 1080)
                             for ext in ("jpg", "webp")})
 
@@ -982,22 +982,32 @@ class CarIndexThumbnailTests(unittest.TestCase):
                 self.assertIn('tabindex="-1"', link)
                 self.assertIn('aria-hidden="true"', link)
                 stem = f"{root}static/photos/cars/datsun-meet-b-thumb"
-                self.assertIn(f'src="{stem}-64.jpg"', img)
-                self.assertIn(f'srcset="{stem}-64.jpg 1x, {stem}-128.jpg 2x"', img)
-                for attr in ('alt=""', 'width="64"', 'height="48"', 'loading="lazy"'):
+                self.assertIn(f'src="{stem}-1x.jpg"', img)
+                self.assertIn(f'srcset="{stem}-1x.jpg 1x, {stem}-2x.jpg 2x"', img)
+                for attr in ('alt=""', 'width="72"', 'height="48"', 'loading="lazy"'):
                     self.assertIn(attr, img)
 
     def test_the_groups_other_makes_and_a_make_without_a_page_have_none(self):
         for make in ("Nissan", "Nissan Diesel", "Lotus"):
             self.assertNotIn("make-thumb", self.make_cell(make), make)
 
-    def test_thumbnails_are_4_3_jpegs_at_64_and_128_with_no_webp(self):
+    def test_thumbnails_keep_the_3_2_photos_shape_at_48_and_96_high_as_jpegs_with_no_webp(self):
         folder = self.out / "static/photos/cars"
-        for w, h in ((64, 48), (128, 96)):
-            with Image.open(folder / f"datsun-meet-b-thumb-{w}.jpg") as im:
-                self.assertEqual((im.size, im.format), ((w, h), "JPEG"))
+        for scale, size in (("1x", (72, 48)), ("2x", (144, 96))):
+            with Image.open(folder / f"datsun-meet-b-thumb-{scale}.jpg") as im:
+                self.assertEqual((im.size, im.format), (size, "JPEG"))
                 self.assertEqual(dict(im.getexif()), {})
         self.assertEqual(list(folder.glob("*-thumb-*.webp")), [])
+
+    def test_a_photo_wider_than_2_1_gives_a_2_1_thumbnail_like_its_make_page(self):
+        tmp = temp_dir(self)
+        write_car_site(tmp / "data", {"Nissan": [CarPhotoPageTests.ENTRY]}, size=(3000, 1000))
+        build_site(tmp / "data", tmp / "site")
+        folder = tmp / "site/static/photos/cars"
+        for scale, size in (("1x", (96, 48)), ("2x", (192, 96))):
+            with Image.open(folder / f"datsun-meet-b-thumb-{scale}.jpg") as im:
+                self.assertEqual(im.size, size)
+        self.assertIn('width="96" height="48"', (tmp / "site/cars/index.html").read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":
