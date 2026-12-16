@@ -9,7 +9,7 @@ end_time: "14:00"
 # The 118th anniversary of the 1908 run. Entry closed on 31 October; the published
 # entry lists give only members' numbers, so there are no cars to list.
 source_url: https://acj1908.com/events/%e8%b0%b7%e4%bf%9d%e5%a4%a9%e6%ba%80%e5%ae%ae%e6%97%a7%e8%bb%8a%e7%a5%ad2026
-last_verified: 2026-12-11
+last_verified: 2026-12-16
 sequence: 0
 videos:
   # Video by SKYLINE E-HCR32.
@@ -20,6 +20,10 @@ videos:
   - youtube_id: bEdlWJGdajg
     label_en: Cars leaving up the slope from the shrine, and the drive along Daigaku-dori
     label_ja: 神社からの坂を上って出発する車両と、大学通りの走行
+  # Video by 産経ニュース.
+  - youtube_id: u65Xv2D6yuE
+    label_en: News report on the display at the shrine and the drive through Kunitachi
+    label_ja: 神社での展示と国立市内の走行を伝えるニュース
 route_en: |
   Three sites:
   - the shrine grounds: 140 cars
