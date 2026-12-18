@@ -16,9 +16,11 @@ street_address: 546 Kokufuhongo, Oiso, Naka District, Kanagawa (神奈川県中�
 # OSM's pin for Oiso Long Beach, as SHCC's; the organiser's map does not place car park 1.
 lat: 35.3009
 lon: 139.2822
-# Billed as a 開催協力金 (contribution to running costs).
-spectator_fee_jpy: 500
+# From the December 2026 flyer, on the front page and productoiso.html. The visitors' page
+# (product2.html) still gives the ordinary swap meets' 500 yen.
+spectator_fee_jpy: 1000
 spectator_notes_en: >
-  Visitors are admitted until 10:00. Visitors' cars cannot enter the stall area.
+  Tickets are sold on the day only. Children below high school age get in free, and
+  parking is free. Visitors are admitted until 10:00. Visitors' cars cannot enter the stall area.
   Held in rain or shine.
-last_verified: 2026-12-15
+last_verified: 2026-12-18

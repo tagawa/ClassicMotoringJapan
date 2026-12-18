@@ -14,7 +14,8 @@ street_address: 165 Kiyomicho-Mikkamachi, Takayama, Gifu (岐阜県高山市清�
 # only entries opening on 2 May 2026, so the date, venue and car count come from the
 # description of the video below. The page prints this link as the organiser's
 # announcement, which is why it points at the club and not the video. No times or fee
-# were found.
+# were found, so the fee is null here: the event's 0 is for 2027.
+spectator_fee_jpy: null
 source_url: https://eikokusha.my.canva.site/
 last_verified: 2026-10-10
 sequence: 0

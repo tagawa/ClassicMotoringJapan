@@ -31,9 +31,9 @@ access_notes_en: |
   The 2026 festival was held elsewhere, at Wood Forum Hida in Takayama, Gifu.
 # About 130 came to Takayama in 2026; the 2027 flyer offers 200 places at Little World.
 typical_scale: About 130 cars, with room for 200 at Little World
-spectator_fee_jpy: null
+# The Q&A on the organiser's page: watching is free, parking is not.
+spectator_fee_jpy: 0
 spectator_notes_en: >
-  The organiser's page gives no spectator arrangements for 2027: neither a fee
-  nor whether the cars stand inside the museum grounds. It gives the hours,
-  9:00 to 15:00, as planned.
-last_verified: 2026-10-10
+  The main site in 2027 is Little World's car park 3. Visitors use the museum's
+  paid car parks. The organiser gives the hours, 9:00 to 15:00, as planned.
+last_verified: 2026-12-18

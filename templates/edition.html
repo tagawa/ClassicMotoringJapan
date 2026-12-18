@@ -70,12 +70,12 @@
   <dd>{{ r.when_full }}<br><span class="edition-status">{{ status_cell(r) }}</span>{% if r.ics_path %}<span class="calendar-links" data-hide-after="{{ ed.end.isoformat() }}"><br>{{ calendar_links(r, root, place="Edition") }}</span>{% endif %}</dd>
   <dt>{{ t.where }}</dt>
   <dd>{{ local(r, "venue") }}{{ t.sep }}{{ r.prefecture | pref }}{% if r.street_address %}<br>{{ r.street_address | address }}{% endif %}{{ map_link(r.pin, place="Edition") }}</dd>
-{% if ev.spectator_fee_jpy is none %}
+{% if r.fee is none %}
   <dt class="fee-unannounced">{{ t.cost }}</dt>
-  <dd class="fee-unannounced">{{ ev.spectator_fee_jpy | fee }}</dd>
+  <dd class="fee-unannounced">{{ r.fee | fee }}</dd>
 {% else %}
   <dt>{{ t.cost }}</dt>
-  <dd>{{ ev.spectator_fee_jpy | fee }}</dd>
+  <dd>{{ r.fee | fee }}</dd>
 {% endif %}
   <dt>{{ t.last_verified }}</dt>
   <dd>{{ ed.last_verified | ymd }}{{ t.against_open }}<a href="{{ ed.source_url }}" data-fathom="Source opened: Edition">{{ ed.source_url | domain }}</a>{{ t.against_close }}</dd>
@@ -332,7 +332,7 @@
 </script>
 {% endif %}
 {{ mark_held() }}
-{% if ev.spectator_fee_jpy is none %}
+{% if r.fee is none %}
 <script>
   (function () {
     // "Not announced" is no use once the edition is over. Past means its last day has

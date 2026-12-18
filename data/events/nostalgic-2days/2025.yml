@@ -9,6 +9,8 @@ end: 2025-02-23
 source_url: https://www.youtube.com/watch?v=iSixLQsKGcY
 last_verified: 2026-12-05
 sequence: 0
+# Day ticket, from JAF Mate (jafmate.jp/car/traffic_topics_20250203_1196965.html).
+spectator_fee_jpy: 3000
 videos:
   # Video by ノスヒロ公式チャンネル Nostalgic Hero, the organiser's magazine.
   - youtube_id: iSixLQsKGcY

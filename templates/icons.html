@@ -95,7 +95,7 @@
    since the glyphs part the facts on screen, but a screen reader still hears each one end. #}
 {# hours=true puts the hours first; the event page's next-date block gives them in its date line. #}
 {% macro event_facts(r, hours=false) -%}
-{% set stop = '<span class="visually-hidden">. </span>' | safe %}<span class="fact-list">{% if hours and r.hours %}<span class="fact">{{ clock_icon() }}{{ r.hours }}{{ stop }}</span>{% endif %}<span class="fact">{{ pin_icon() }}{{ r.prefecture | pref }}{{ stop }}</span><span class="fact{% if r.ev.spectator_fee_jpy is none %} fee-unannounced{% endif %}">{{ ticket_icon() }}{{ r.ev.spectator_fee_jpy | fee }}{{ stop }}</span>{% if r.has_route %}<span class="fact">{{ route_icon() }}{{ t.driven_route }}{{ stop }}</span>{% endif %}{% if r.cutoff_year %}<span class="fact">{{ car_icon() }}{{ t.cars_to(r.cutoff_year) }}{{ stop }}</span>{% endif %}</span>
+{% set stop = '<span class="visually-hidden">. </span>' | safe %}<span class="fact-list">{% if hours and r.hours %}<span class="fact">{{ clock_icon() }}{{ r.hours }}{{ stop }}</span>{% endif %}<span class="fact">{{ pin_icon() }}{{ r.prefecture | pref }}{{ stop }}</span><span class="fact{% if r.fee is none %} fee-unannounced{% endif %}">{{ ticket_icon() }}{{ r.fee | fee }}{{ stop }}</span>{% if r.has_route %}<span class="fact">{{ route_icon() }}{{ t.driven_route }}{{ stop }}</span>{% endif %}{% if r.cutoff_year %}<span class="fact">{{ car_icon() }}{{ t.cars_to(r.cutoff_year) }}{{ stop }}</span>{% endif %}</span>
 {%- endmacro %}
 
 {# The window less the frame's 16px padding each side, up to the main column's 720px (spec 4.10, 6.5). #}

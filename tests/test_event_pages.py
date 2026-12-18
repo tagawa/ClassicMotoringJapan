@@ -654,6 +654,58 @@ class UnannouncedFeeTests(unittest.TestCase):
         self.assertNotIn("offers", block)
 
 
+
+class EditionFeeTests(unittest.TestCase):
+    """An edition's own admission replaces the event's wherever that edition is printed (spec 4.2).
+
+    Without it, British Car Festival's 2026 page took 2027's "Free to watch", which no source gave.
+    """
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = temp_dir(cls)
+        data = cls.tmp / "data"
+        write_event(data, "meet", fee=0)
+        for year, extra in ((2024, "spectator_fee_jpy: 1500\n"), (2025, "spectator_fee_jpy: null\n"), (2026, "")):
+            write_instance(data, "meet", year, instance_yaml("meet", year, f"{year}-11-03", f"{year}-11-03",
+                                                             extra=CARS + extra))
+        build_site(data, cls.tmp / "site")
+
+    def page(self, rel: str) -> str:
+        return (self.tmp / "site" / rel / "index.html").read_text(encoding="utf-8")
+
+    def facts(self, html: str) -> list[str]:
+        return re.findall(r"Free to watch|Admission not announced|\u00a51,500",
+                          " ".join(re.findall(r'(?s)<span class="fact-list">(.*?)</p>', html)))
+
+    def test_each_edition_page_gives_its_own_admission(self):
+        shown = {2024: "\u00a51,500", 2025: "Admission not announced", 2026: "Free to watch"}
+        for year, words in shown.items():
+            with self.subTest(year=year):
+                self.assertRegex(self.page(f"events/meet/{year}"), rf"<dt[^>]*>Cost</dt>\s*<dd[^>]*>{words}</dd>")
+
+    def test_an_unannounced_one_is_dropped_once_over_though_the_event_has_a_price(self):
+        html = self.page("events/meet/2025")
+        self.assertIn('<dt class="fee-unannounced">Cost</dt>', html)
+        self.assertIn('if ("2025-11-03" < todayInJapan)', html)
+
+    def test_the_home_page_gives_each_entry_its_own(self):
+        self.assertEqual(sorted(self.facts(self.page("."))),
+                         sorted(["\u00a51,500", "Admission not announced", "Free to watch"]))
+
+    def test_the_event_page_keeps_the_events_own_cost(self):
+        self.assertRegex(self.page("events/meet"), r"<dt>Cost</dt>\s*<dd>Free to watch</dd>")
+
+    def test_the_structured_data_follows_the_edition(self):
+        prices = {}
+        for year in (2024, 2025, 2026):
+            blocks = [json.loads(b) for b in re.findall(r'(?s)<script type="application/ld\+json">(.*?)</script>',
+                                                        self.page(f"events/meet/{year}"))]
+            event = next(b for b in blocks if b["@type"] == "Event")
+            prices[year] = event.get("offers", {}).get("price"), event.get("isAccessibleForFree")
+        self.assertEqual(prices, {2024: (1500, False), 2025: (None, None), 2026: (0, True)})
+
+
 class HeldEditionTests(unittest.TestCase):
     """A confirmed edition that has run reads "Held" in the event page's Dates table.
 

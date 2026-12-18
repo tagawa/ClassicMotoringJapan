@@ -573,7 +573,7 @@ class FeedMatchesPagesTests(unittest.TestCase):
         "venue": lambda r: r["venue"], "prefecture": lambda r: r["prefecture"],
         "street_address": lambda r: r["street_address"], "cutoff_year": lambda r: r["cutoff_year"],
         "lat": lambda r: r["pin"] and r["pin"]["lat"], "lon": lambda r: r["pin"] and r["pin"]["lon"],
-        "all_day": lambda r: not r["is_timed"],
+        "all_day": lambda r: not r["is_timed"], "spectator_fee_jpy": lambda r: r["fee"],
     }
 
     @classmethod
@@ -588,7 +588,8 @@ class FeedMatchesPagesTests(unittest.TestCase):
                                                          extra="venue_en: Other Field\n"))
         write_instance(data, "meet", 2028, instance_yaml("meet", 2028, "2028-11-03", "2028-11-03", extra=(
             'start_time: "09:00"\nend_time: "15:00"\nvenue_en: Far Field\nprefecture: Aichi\n'
-            "street_address: 2-2 Far, Aichi (愛知県遠市2-2)\nlat: 35.1752\nlon: 137.0911\ncutoff_year: 1989\n")))
+            "street_address: 2-2 Far, Aichi (愛知県遠市2-2)\nlat: 35.1752\nlon: 137.0911\ncutoff_year: 1989\n"
+            "spectator_fee_jpy: 800\n")))
         build_site(data, tmp / "site")
         events, editions = validate.load_and_validate(data)
         cls.rows = {f"{r['slug']}-{r['id']}": r for r in rows.make_rows(events, editions)}

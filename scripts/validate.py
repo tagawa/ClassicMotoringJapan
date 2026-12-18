@@ -123,6 +123,8 @@ EDITION_OPTIONAL = {
     "lat": "lat", "lon": "lon", "videos": "videos",
     # For an event whose limit moves each year: this edition's, when it is not the event's.
     "cutoff_year": "int",
+    # For a year whose admission was not the event's; null overrides a number.
+    "spectator_fee_jpy": "fee",
     # Written by tools/course.py from the organiser's course map, never by hand.
     "course": "course",
 }

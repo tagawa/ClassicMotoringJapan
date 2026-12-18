@@ -37,10 +37,10 @@ def build_jsonld(r: dict) -> Markup | None:
         "url": r["abs_url"],
     }
     # An unannounced admission is not a free one, and false would be a claim of its own.
-    if ev["spectator_fee_jpy"] is not None:
-        data["isAccessibleForFree"] = ev["spectator_fee_jpy"] == 0
+    if r["fee"] is not None:
+        data["isAccessibleForFree"] = r["fee"] == 0
         # No offer url: Google means a ticket page by it, and the data has none.
-        data["offers"] = {"@type": "Offer", "price": ev["spectator_fee_jpy"], "priceCurrency": "JPY"}
+        data["offers"] = {"@type": "Offer", "price": r["fee"], "priceCurrency": "JPY"}
     # Markup may claim only what its page shows, and only the event page shows the summary.
     # No organizer: the field describes the organiser for visitors rather than naming it.
     if ev.get("summary_en") and not r["has_page"]:

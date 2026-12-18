@@ -92,6 +92,8 @@ def make_rows(events: dict, editions: list, makes: dict | None = None) -> list[d
             "street_address": ed.get("street_address") or (None if ed.get("venue_en") else ev.get("street_address")),
             "dot": None,
             "has_route": bool(present["route"]),
+            # Not "or": an edition's 0 and null both override the event's price.
+            "fee": ed.get("spectator_fee_jpy", ev["spectator_fee_jpy"]),
             "cutoff_year": ed.get("cutoff_year") or ev.get("cutoff_year"),
             "when": fmt_range(ed["start"], ed["end"]),
             "when_day": fmt_span(ed["start"], ed["end"]),

@@ -35,7 +35,7 @@ def build_api(rows: list[dict]) -> str:
             "street_address": r["street_address"],
             "lat": pin["lat"] if pin else None,
             "lon": pin["lon"] if pin else None,
-            "spectator_fee_jpy": ev["spectator_fee_jpy"],
+            "spectator_fee_jpy": r["fee"],
             "url": r["abs_url"],
             "official_url": ev["official_url"],
             "source_url": ed["source_url"],

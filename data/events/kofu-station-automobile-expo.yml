@@ -20,10 +20,10 @@ street_address: 2-2-1 Kitaguchi, Kofu, Yamanashi (山梨県甲府市北口2丁�
 lat: 35.6677
 lon: 138.5701
 nearest_station: Kofu (JR Chuo line, Minobu line)
-# Free per the October 2026 post; the January post doesn't repeat it.
+# Free entry and 雨天決行 are on the January 2027 flyer (minkara: userid/2251740/blog/49466223/).
 spectator_fee_jpy: 0
 spectator_notes_en: >
-  Show cars arrive between 8:30 and 9:30. Motorcycles enter on the
-  day only.
+  Held in rain. Show cars arrive between 8:30 and 9:30. Vehicles are entered on
+  the day, except those carried over from October.
 cutoff_year: 1995
-last_verified: 2026-12-02
+last_verified: 2026-12-18

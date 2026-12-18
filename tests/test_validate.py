@@ -605,6 +605,10 @@ class ValidationTests(unittest.TestCase):
         self.assert_rejected(instance_yaml("meet", 2026, "2026-10-18", "2026-10-18", extra=extra),
                              "country: must be one of")
 
+    def test_an_edition_fee_must_be_a_number_or_null(self):
+        self.assert_rejected(instance_yaml("meet", 2026, "2026-10-18", "2026-10-18", extra="spectator_fee_jpy: -500\n"),
+                             "spectator_fee_jpy: must be a whole number of 0 or more, or null")
+
     def test_a_cutoff_year_must_be_a_whole_number(self):
         self.assert_rejected(instance_yaml("meet", 2026, "2026-10-18", "2026-10-18", extra="cutoff_year: about 2000\n"),
                              "cutoff_year: must be a whole number")
