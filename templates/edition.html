@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "icons.html" import map_link, video_icon, calendar_links, drop_passed, event_hero, flag, flag_defs, status_cell, mark_held %}
+{% from "icons.html" import venue_lines, map_link, video_icon, calendar_links, drop_passed, event_hero, flag, flag_defs, status_cell, mark_held %}
 {# Seen from above, nose along +x, which rotate="auto" turns to the line's heading. Without
    SMIL it stays at the origin, outside the drawn line, and the still map shows (spec 4.8). #}
 {% macro map_car(path_id, car) -%}
@@ -69,7 +69,7 @@
   <dt>{{ t.when }}</dt>
   <dd>{{ r.when_full }}<br><span class="edition-status">{{ status_cell(r) }}</span>{% if r.ics_path %}<span class="calendar-links" data-hide-after="{{ ed.end.isoformat() }}"><br>{{ calendar_links(r, root, place="Edition") }}</span>{% endif %}</dd>
   <dt>{{ t.where }}</dt>
-  <dd>{{ local(r, "venue") }}{{ t.sep }}{{ r.prefecture | pref }}{% if r.street_address %}<br>{{ r.street_address | address }}{% endif %}{{ map_link(r.pin, place="Edition") }}</dd>
+  <dd>{{ venue_lines(r) }}{{ map_link(r.pin, place="Edition") }}</dd>
 {% if r.fee is none %}
   <dt class="fee-unannounced">{{ t.cost }}</dt>
   <dd class="fee-unannounced">{{ r.fee | fee }}</dd>

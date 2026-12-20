@@ -7,5 +7,11 @@ end: 2026-12-19
 start_time: "10:00"
 end_time: "14:30"
 source_url: https://minkara.carview.co.jp/userid/2251740/blog/49138477/
-last_verified: 2026-12-18
+last_verified: 2026-12-20
 sequence: 0
+videos:
+  # The channel, 前橋サンデーミーティング, gives no Latin form of its name, so the credit is romanised.
+  # Video by Maebashi Sunday Meeting.
+  - youtube_id: tnE_Cn79zus
+    label_en: The cars on show and the swap meet stalls
+    label_ja: 展示車両とスワップミートの出店

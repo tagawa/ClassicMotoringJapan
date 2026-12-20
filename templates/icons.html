@@ -7,6 +7,17 @@
 {%- endmacro %}
 
 {# place names the Fathom event, one per kind of page or table (spec section 6, Analytics). #}
+{# The Where row's venue and address. The address names the prefecture, so the venue
+   line gives it only when no address does (owner, 2026-12-20). #}
+{% macro venue_lines(at) -%}
+{%- set pref_name = at.prefecture | pref -%}
+{%- if at.street_address and pref_name in at.street_address -%}
+<div class="venue-name">{{ local(at, "venue") }}</div>{{ at.street_address | address }}
+{%- else -%}
+{{ local(at, "venue") }}{{ t.sep }}{{ pref_name }}{% if at.street_address %}<br>{{ at.street_address | address }}{% endif %}
+{%- endif -%}
+{%- endmacro %}
+
 {% macro map_link(pin, place) %}
 {%- if pin %}<br><a class="map" href="{{ pin.url }}" data-fathom="Map opened: {{ place }}">{{ pin_icon() }}{{ t.map }}</a>{% endif -%}
 {% endmacro %}

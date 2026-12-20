@@ -259,6 +259,14 @@ class StructuredDataTruthTests(unittest.TestCase):
         self.assertIn(self.ADDRESS, self.visible(self.pages[page]))
         self.assertEqual(self.events(page)["Test Event 2026"]["location"]["address"]["streetAddress"], self.ADDRESS)
 
+    def test_the_prefecture_is_given_once_by_the_address_when_there_is_one(self):
+        # "..., Saitama" ran on into "Kiyokucho, Kuki, Saitama" on a phone (owner, 2026-12-20).
+        for page in ("events/meet/index.html", "events/meet/2026/index.html"):
+            self.assertIn('<dd><div class="venue-name">Test Park</div>1-1 Test, Testville, Shizuoka (', self.pages[page], page)
+
+    def test_a_venue_with_no_address_keeps_its_prefecture(self):
+        self.assertIn("<dd>Other Field, Shizuoka", self.pages["events/meet/2027/index.html"])
+
     def test_an_edition_at_its_own_venue_does_not_take_the_events_address(self):
         page = "events/meet/2027/index.html"
         self.assertNotIn("streetAddress", self.events(page)["Test Event 2027"]["location"]["address"])

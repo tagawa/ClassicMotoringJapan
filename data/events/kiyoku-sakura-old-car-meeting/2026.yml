@@ -1,0 +1,17 @@
+slug: kiyoku-sakura-old-car-meeting
+year: 2026
+status: confirmed
+start: 2026-04-05
+end: 2026-04-05
+# The 5th meeting, at the 33rd festival. Hours from the city's page, which is the event's
+# official_url until it is rewritten for 2027.
+start_time: "10:00"
+end_time: "15:00"
+source_url: https://minkara.carview.co.jp/userid/2251740/blog/48831602/
+last_verified: 2026-12-20
+sequence: 0
+videos:
+  # Video by 81 chaser.
+  - youtube_id: csjAl3EGr-Y
+    label_en: The cars under the cherry blossom
+    label_ja: 桜並木の下の展示車両

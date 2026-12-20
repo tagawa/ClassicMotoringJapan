@@ -89,11 +89,17 @@ AMERICAN_RE = re.compile(r"\b(" + "|".join(AMERICAN_SPELLINGS) + r")\b", re.IGNO
 # Proper names spelt the American way, which the spelling check skips.
 AMERICAN_SPELLING_NAMES = ("Hiruzen Kogen Center",)
 # Visitors read "event" for one running of an event; enthusiasts don't say edition (owner, 2026-11-23).
+BRACKETED_RE = re.compile(r"\([^()]*\)")
+# Narrow, like EDITORIAL_PHRASES: the ways a venue has been given a position. "then" is allowed.
+POSITION_RE = re.compile(r"\b(?:by|beside|near|behind|opposite|next to|in front of)\b", re.IGNORECASE)
+START_RE = re.compile(r"\b(?:start|finish)\b", re.IGNORECASE)
+START_BRACKETS = ("(start)", "(finish)", "(start and finish)")
+
 EDITION_RE = re.compile(r"\beditions?\b", re.IGNORECASE)
 
 EVENT_REQUIRED = {
     "slug": "str", "name_en": "str", "official_url": "url",
-    "prefecture": "str", "venue_en": "str", "spectator_fee_jpy": "fee",
+    "prefecture": "str", "venue_en": "venue", "spectator_fee_jpy": "fee",
     "last_verified": "date",
 }
 EVENT_OPTIONAL = {
@@ -103,7 +109,7 @@ EVENT_OPTIONAL = {
     "name_ja": "str",
     # The venue as its own Japanese sources print it, for the Japanese pages (spec 6.6).
     "venue_ja": "str",
-    "organizer": "str", "summary_en": "prose", "street_address": "str",
+    "organizer": "str", "summary_en": "prose", "street_address": "address",
     "nearest_station": "prose", "access_notes_en": "prose", "typical_eras": "strlist",
     "typical_scale": "str", "spectator_notes_en": "prose", "photography_notes_en": "prose",
     "lat": "lat", "lon": "lon",
@@ -116,7 +122,7 @@ EDITION_REQUIRED = {
     "source_url": "url", "last_verified": "date", "sequence": "count",
 }
 EDITION_OPTIONAL = {
-    "start_time": "time", "end_time": "time", "venue_en": "str", "venue_ja": "str", "street_address": "str",
+    "start_time": "time", "end_time": "time", "venue_en": "venue", "venue_ja": "str", "street_address": "address",
     # For an event that moves: the prefecture this edition ran in, when it is not the event's.
     "prefecture": "str",
     "route_en": "prose", "route": "route", "list_as_of": "date", "cars": "cars",
@@ -140,7 +146,7 @@ VIDEO_REQUIRED = {"youtube_id": "youtube_id", "label_en": "str"}
 VIDEO_OPTIONAL = {"label_ja": "str"}
 # A museum on /museums/ (spec 4.13). Prose because each is a block a visitor reads.
 MUSEUM_REQUIRED = {
-    "slug": "str", "name_en": "str", "official_url": "url", "prefecture": "str", "street_address": "str",
+    "slug": "str", "name_en": "str", "official_url": "url", "prefecture": "str", "street_address": "address",
     "visiting_en": "prose", "admission_en": "prose", "summary_en": "prose", "last_verified": "date",
 }
 MUSEUM_OPTIONAL = {
@@ -239,10 +245,40 @@ def _check_links(v: str, where: str, errors: list[str]) -> None:
                       f"with no space between ] and ( and an https:// address")
 
 
+def _check_venue(v: str, where: str, errors: list[str]) -> None:
+    """Refuse a venue that reads as a sentence or a list of places (spec 4.1)."""
+    bare = BRACKETED_RE.sub("", v)
+    if position := POSITION_RE.search(bare):
+        errors.append(f"{where}: {position.group(0)!r} makes the venue read as a sentence. Put the position "
+                      f"in brackets: 'Kiyoku Sakura-dori (Kiyoku industrial estate entrance)'")
+    if bare.count(",") > 1:
+        errors.append(f"{where}: more than one comma reads as a list of places. Put the detail in "
+                      f"brackets: 'Senba Lake Park (Sakura, Fureai and Hanamizuki squares)'")
+    for detail in BRACKETED_RE.findall(v):
+        if START_RE.search(detail) and detail not in START_BRACKETS:
+            errors.append(f"{where}: {detail} could mean a start in one place and a finish in another. Give "
+                          f"the start or finish its own brackets: 'Himeji Otemae Park (start and finish)'")
+
+
+def _check_address(v: str, where: str, errors: list[str]) -> None:
+    """Refuse text after the Japanese, and a place written twice running (spec 4.1)."""
+    if "(" in v and not v.endswith(")"):
+        errors.append(f"{where}: nothing goes after the Japanese in brackets; a note on what the address "
+                      f"points at belongs in a comment or the access notes")
+    parts = [part.strip() for part in v.partition("(")[0].split(",")]
+    for part, following in zip(parts, parts[1:]):
+        if part == following:
+            errors.append(f"{where}: gives {part!r} twice running; write it once")
+
+
 def _check_value(kind: str, v, where: str, errors: list[str]) -> None:
-    if kind == "str":
+    if kind in ("str", "venue", "address"):
         if not isinstance(v, str) or not v.strip():
             errors.append(f"{where}: must be non-empty text, got {v!r}")
+        elif kind == "venue":
+            _check_venue(v, where, errors)
+        elif kind == "address":
+            _check_address(v, where, errors)
     elif kind == "url":
         if not isinstance(v, str) or not URL_RE.match(v):
             errors.append(f"{where}: must be a full http(s) URL, got {v!r}")
@@ -354,7 +390,7 @@ def _check_fields(obj, required: dict, optional: dict, where: str, errors: list[
             _check_value(kind, obj[key], f"{where}: {key}", errors)
     # Every English text field, prose or not: a label or place name is read as much as a summary.
     for key, kind in {**required, **optional}.items():
-        if key in obj and kind in ("str", "prose", "strlist") and not key.endswith("_ja"):
+        if key in obj and kind in ("str", "venue", "address", "prose", "strlist") and not key.endswith("_ja"):
             values = obj[key] if isinstance(obj[key], list) else [obj[key]]
             for value in values:
                 if isinstance(value, str):

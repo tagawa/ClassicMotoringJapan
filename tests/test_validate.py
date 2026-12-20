@@ -312,6 +312,71 @@ class HouseStyleTests(unittest.TestCase):
         build_site(self.data, self.tmp / "site")
 
 
+class PlaceNameTests(unittest.TestCase):
+    """A venue or address that reads as a sentence or a list of places (spec 4.1, owner 2026-12-20)."""
+
+    def errors(self, kind: str, value: str) -> str:
+        found = []
+        validate._check_value(kind, value, "here", found)
+        return "\n".join(found)
+
+    def test_a_position_outside_brackets_is_refused(self):
+        for venue in ("Kiyoku Sakura-dori, by the Kiyoku industrial estate entrance",
+                      "Yamato River riverside park, in front of Kashiwara City Hall",
+                      "Boat Race Toda, Win Win Square beside the west entrance gate (2nd floor)"):
+            with self.subTest(venue=venue):
+                self.assertIn("brackets", self.errors("venue", venue))
+
+    def test_more_than_one_comma_outside_brackets_is_refused(self):
+        for venue in ("Senba Lake Park, Sakura, Fureai and Hanamizuki squares",
+                      "Tokyo Prince Hotel, car park 2, Shibakoen"):
+            with self.subTest(venue=venue):
+                self.assertIn("comma", self.errors("venue", venue))
+
+    def test_start_and_finish_share_their_brackets_with_nothing(self):
+        # Read as starting in one place and finishing in the other (owner, 2026-12-20).
+        self.assertIn("start", self.errors(
+            "venue", "Taiheiyo Club Karuizawa (Kitakaruizawa, Naganohara; start and finish)"))
+        for venue in ("Taiheiyo Club Karuizawa, Kitakaruizawa (start and finish)", "Atsuta Jingu, Nagoya (start)"):
+            with self.subTest(venue=venue):
+                self.assertEqual(self.errors("venue", venue), "")
+
+    def test_clear_venues_pass(self):
+        for venue in ("Makuhari Messe", "Kiyoku Sakura-dori (Kiyoku industrial estate entrance)",
+                      "Boat Race Toda, Win Win Square (2nd floor, beside the west entrance gate)",
+                      "Senba Lake Park (Sakura, Fureai and Hanamizuki squares)",
+                      "Yabo Tenmangu shrine and two nearby car parks",
+                      # Owner's choice: "then" says the cars move on (2026-12-20).
+                      "Hachioji City Hall car park (start), then Koshu-kaido"):
+            with self.subTest(venue=venue):
+                self.assertEqual(self.errors("venue", venue), "")
+
+    def test_text_after_an_addresss_japanese_is_refused(self):
+        self.assertIn("after the Japanese", self.errors(
+            "address", "1-2-1 Takashima, Suwa, Nagano (長野県諏訪市高島1丁目2-1), the venue's entrance"))
+
+    def test_a_place_written_twice_running_in_an_address_is_refused(self):
+        self.assertIn("'Karuizawa' twice", self.errors(
+            "address", "Karuizawa, Karuizawa, Kitasaku District, Nagano (長野県北佐久郡軽井沢町軽井沢)"))
+
+    def test_clear_addresses_pass(self):
+        for address in ("1 Test Street", "3-3-1 Shibakoen, Minato, Tokyo (東京都港区芝公園3-3-1)"):
+            with self.subTest(address=address):
+                self.assertEqual(self.errors("address", address), "")
+
+    def test_the_rules_and_the_house_style_reach_every_place_field(self):
+        for fields, key, kind in ((validate.EVENT_REQUIRED, "venue_en", "venue"),
+                                  (validate.EDITION_OPTIONAL, "venue_en", "venue"),
+                                  (validate.EVENT_OPTIONAL, "street_address", "address"),
+                                  (validate.EDITION_OPTIONAL, "street_address", "address"),
+                                  (validate.MUSEUM_REQUIRED, "street_address", "address")):
+            self.assertEqual(fields[key], kind)
+        for key, kind in (("venue_en", "venue"), ("street_address", "address")):
+            found = []
+            validate._check_fields({key: "Fuji Center"}, {key: kind}, {}, "here", found)
+            self.assertIn("American spelling", "\n".join(found), key)
+
+
 class ProseLinkTests(unittest.TestCase):
     """Prose may carry [text](https://...) links: anchors on the page, plain text elsewhere."""
 

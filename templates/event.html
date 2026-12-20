@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "icons.html" import map_link, calendar_links, drop_passed, event_hero, status_cell, mark_held, event_facts %}
+{% from "icons.html" import venue_lines, map_link, calendar_links, drop_passed, event_hero, status_cell, mark_held, event_facts %}
 {% from "forecast.html" import forecast_slot, forecast_script with context %}
 {% block main %}
 <h1>{{ local(ev, "name") }}</h1>
@@ -71,7 +71,7 @@
 <h2>{{ t.visiting }}</h2>
 <dl class="facts">
   <dt>{{ t.where }}</dt>
-  <dd>{{ local(ev, "venue") }}{{ t.sep }}{{ ev.prefecture | pref }}{% if ev.street_address %}<br>{{ ev.street_address | address }}{% endif %}{{ map_link(pin, place="Event") }}</dd>
+  <dd>{{ venue_lines(ev) }}{{ map_link(pin, place="Event") }}</dd>
 {% if ev.nearest_station or ev.access_notes_en %}
   <dt>{{ t.getting_there }}</dt>
   <dd>{% if ev.nearest_station %}{{ t.nearest_station }}{{ ev.nearest_station | prose }}{% endif %}{% if ev.nearest_station and ev.access_notes_en %}<br>{% endif %}{{ (ev.access_notes_en or "") | prose }}</dd>

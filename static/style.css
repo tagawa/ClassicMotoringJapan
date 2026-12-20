@@ -198,6 +198,8 @@ h1:lang(ja) { word-break: keep-all; overflow-wrap: break-word; }
 }
 .facts dt { font-weight: 600; }
 .facts dd { margin: 0; }
+/* A gap before the address, so a venue that wraps doesn't run on into it. */
+.venue-name { margin-bottom: 8px; }
 
 /* /museums/: each museum under a rule like a month heading's, its name and map in a row like
    a home list entry, then the event page's facts list (spec 5). */
