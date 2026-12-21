@@ -1,0 +1,28 @@
+slug: akune-historic-motor-festival
+name_en: Akune Historic Motor Festival
+name_ja: 阿久根ヒストリックモーターフェスティバル
+organizer: 阿久根ヒストリックモーターフェスティバル実行委員会 (the festival's committee)
+# The site names the committee's chair with a mobile number; neither goes here.
+official_url: https://akune-historic-motor-festival.com/
+summary_en: >
+  A show of old cars, motorcycles and stationary engines once used in farm work,
+  at Akune harbour, with a swap meet and local food stalls. Cars are to be from
+  1989 or earlier and motorcycles from 1998 or earlier, as a guide; rare vehicles
+  of historical interest are accepted from any year. First held in 2027.
+prefecture: Kagoshima
+venue_en: Akune Oshima ferry landing
+venue_ja: 阿久根大島行渡船場前 特設会場
+street_address: 10 Harumicho, Akune, Kagoshima (鹿児島県阿久根市晴海町10)
+lat: 32.0291
+lon: 130.1919
+nearest_station: Akune (Hisatsu Orange Railway), about 15 minutes' walk
+typical_scale: About 150 vehicles
+spectator_fee_jpy: 0
+spectator_notes_en: |
+  - 9:30: road safety blessing by a Shinto priest
+  - 10:00: rice cakes thrown to the crowd
+  - 13:00: prize draw
+
+  Cancelled in heavy rain. Visitor parking is not announced.
+cutoff_year: 1989
+last_verified: 2026-12-21

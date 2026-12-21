@@ -1,0 +1,34 @@
+slug: tour-de-munakata
+name_en: Tour de Munakata
+name_ja: ツール・ド・ムナカタ
+organizer: ツール・ド・ムナカタ運営事務局 (the event's office)
+official_url: https://www.td-munakata.com/
+# No cutoff_year: the entry page gives no build year, only that cars are road-registered,
+# in original condition and not replicas.
+summary_en: |
+  A two-day classic car show at Munakata Taisha, a World Heritage shrine, held
+  since 2019. For 2027 the organiser plans up to 50 cars and 30 motorcycles on
+  display each day.
+
+  On Sunday up to 40 cars also leave the shrine on a touring rally around
+  Munakata, and finish back there.
+prefecture: Fukuoka
+venue_en: Munakata Taisha (Hetsu-miya)
+venue_ja: 宗像大社（辺津宮）
+street_address: 2331 Tashima, Munakata, Fukuoka (福岡県宗像市田島2331)
+# The pin is the shrine. The rally is to start from its second car park (第二駐車場予定).
+lat: 33.8311
+lon: 130.5145
+nearest_station: Togo (JR Kagoshima line)
+access_notes_en: >
+  From Togo station, a Nishitetsu bus takes about 15 minutes to Munakata
+  Taisha-mae, beside the shrine.
+typical_scale: Up to 50 cars and 30 motorcycles on display, and 40 cars in the rally
+# The entry page lists only exhibitors' and entrants' fees.
+spectator_fee_jpy: null
+spectator_notes_en: |
+  - Saturday: display 10:00 to 16:00
+  - Sunday: rally from 9:00, display 10:00 to 16:00
+
+  Held in rain, but may be cancelled if the weather reaches warning level.
+last_verified: 2026-12-21
