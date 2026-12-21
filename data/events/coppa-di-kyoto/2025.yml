@@ -319,7 +319,7 @@ cars:
   - entry_no: "52"
     year: 1961
     make: Maserati
-    model: 3500 GT
+    model: 3500GT
     country: IT
   - entry_no: "53"
     year: 1953

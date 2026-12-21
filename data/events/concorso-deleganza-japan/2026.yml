@@ -1,0 +1,237 @@
+slug: concorso-deleganza-japan
+year: 2026
+status: confirmed
+start: 2026-04-11
+end: 2026-04-12
+# Hours differed by day. The source is the organiser's list of cars, posted on the opening day.
+source_url: https://concorsodeleganza.jp/jp/news/265
+# The general ticket, for both days (ticketme.io).
+spectator_fee_jpy: 18000
+last_verified: 2026-12-21
+sequence: 0
+videos:
+  # Video by Classic Driver.
+  - youtube_id: fbWWanveRUA
+    label_en: Owners talk about their cars, with English subtitles
+    label_ja: オーナーが語る出展車両（英語字幕つき）
+  # Video by CONCORSO D'ELEGANZA JAPAN official.
+  - youtube_id: DkPWaoDqYfo
+    label_en: Both days
+    label_ja: 2日間の記録
+  # Video by Nara Shimbun.
+  - youtube_id: PIgcLRqLD8U
+    label_en: News report on the evening, in Japanese
+    label_ja: 夜のショーのニュース報道
+list_as_of: 2026-04-11
+cars:
+  - year: 1886
+    make: Benz
+    model: Patent-Motorwagen
+  - year: 1928
+    make: Rolls-Royce
+    model: Phantom I Experimental Torpedo by Jarvis
+  - year: 1928
+    make: Lancia
+    model: Lambda 8a Serie Torpedo Lungo Tipo 224
+  - year: 1935
+    make: Bentley
+    model: 3 1/2 Litre Drop-head Coupe
+  - year: 1938
+    make: Rolls-Royce
+    model: Phantom III Touring Limousine by Park Ward
+  - year: 1939
+    make: Bentley
+    model: 4 1/4 Litre High Vision Saloon by H.J.Mulliner
+  - year: 1933
+    make: Aston Martin
+    model: 1 1/2 Litre “Le Mans” Short Chassis Special 2/4 seater by E. Bertelli
+  - year: 1935
+    make: Fiat
+    model: 508 CS MM Berlinetta “Aerodinamica”
+  - year: 1936
+    make: Fiat
+    model: Siata 508S Balilla Sport Spider
+  - year: 1937
+    make: SS Jaguar
+    model: 3 1/2 Litre “100”
+  - year: 1939
+    make: Zanussi
+    model: Fiat 500 Sport
+  - year: 1939
+    make: Fiat
+    model: Siata 500 MM Pescara
+  - year: 1948
+    make: Fiat
+    model: 1100 S MM “Gobbone”
+  - year: 1949
+    make: OSCA
+    model: MT4 1100
+  - year: 1950
+    make: Stanguellini
+    model: 1100 Sport Internazionale
+  - year: 1950
+    make: Giaur
+    model: 750 Sport
+  - year: 1951
+    make: Fiat
+    model: Branca Sport
+  - year: 1952
+    make: Fiat
+    model: 750 Derivata MM Zagato
+  - year: 1957
+    make: Fiat-Abarth
+    model: 750 Vignale “Goccia”
+  - year: 1959
+    make: Stanguellini
+    model: Formula Junior
+  - year: 1959
+    make: Fiat-Abarth
+    model: 750 Record Monza Zagato
+  - year: 1960
+    make: Alfa Romeo
+    model: Giulietta SZ
+  - year: 1964
+    make: Porsche
+    model: 904 Carrera GTS
+  - year: 1966
+    make: Fiat-Abarth
+    model: 1000 SP
+  - year: 1992
+    make: Mazda
+    model: RX-792P
+  - year: 1948
+    make: Cisitalia
+    model: 202 Grand Sport Cabriolet
+  - year: 1956
+    make: Porsche
+    model: 356 A Speedster
+  - year: 1963
+    make: Alfa Romeo
+    model: Giulia SS
+  - year: 1965
+    make: Ferrari
+    model: 330 GT 2+2
+  - year: 1970
+    make: Ferrari
+    model: Dino 246 GT
+  - year: 1971
+    make: Lamborghini
+    model: Miura P400SV
+  - year: 1971
+    make: Maserati
+    model: Ghibli SS
+  - year: 1973
+    make: Ferrari
+    model: Dino 246 GTS
+  - year: 1979
+    make: Lamborghini
+    model: Countach LP400 S
+  - year: 1990
+    make: Ferrari
+    model: 348 tb Zagato Elaborazione
+  - year: 1991
+    make: Toyota
+    model: Supra 2.5GT Twin Turbo Limited
+  - year: 1994
+    make: Ferrari
+    model: 512TR Speciale
+  - year: 1994
+    make: Porsche
+    model: 911 Speedster
+  - year: 2000
+    make: Lamborghini
+    model: Diablo GT
+  - year: 2001
+    make: Honda
+    model: NSX Type S-Zero
+  - year: 1950
+    make: Fiat
+    model: 1100E Cabriolet Stabilimenti Farina
+  - year: 1953
+    make: Fiat
+    model: 500C “Topolino”
+  - year: 1961
+    make: Facel Vega
+    model: Facellia F-2 Convertible
+  - year: 1964
+    make: Jensen
+    model: C-V8 GT Saloon
+  - year: 1966
+    make: ASA
+    model: 1000 GT “Ferrarina”
+  - year: 1979
+    make: Rolls-Royce
+    model: Camargue
+  - year: 1979
+    make: Mercedes-Benz
+    model: 300TD
+  - year: 1987
+    make: Toyota
+    model: AXV-II
+  - year: 1949
+    make: Ferrari
+    model: 166 Inter Berlinetta Aerlux
+  - year: 1950
+    make: Ferrari
+    model: 195 Inter Berlinetta
+  - year: 1950
+    make: Alfa Romeo
+    model: 1900 C Super Sprint
+  - year: 1960
+    make: Maserati
+    model: 3500GT
+  - year: 1962
+    make: Lancia
+    model: Flaminia GT 3C
+  - year: 1963
+    make: Aston Martin
+    model: DB4 Saloon
+  - year: 1965
+    make: Aston Martin
+    model: DB5 Vantage Saloon
+  - year: 1967
+    make: Aston Martin
+    model: DB6 Saloon
+  - year: 1967
+    make: Lamborghini
+    model: 400GT
+  - year: 1975
+    make: Jensen
+    model: Interceptor III
+  - year: 1954
+    make: Lotus
+    model: Mark VIII
+  - year: 1960
+    make: Lotus
+    model: "19"
+  - year: 1961
+    make: Lotus
+    model: Elite
+  - year: 1963
+    make: Ford
+    model: Cortina Lotus Mk 1
+    country: GB
+  - year: 1963
+    make: Lotus
+    model: 23B
+  - year: 2011
+    make: Lexus
+    model: LFA
+  - year: 2015
+    make: Ferrari
+    model: LaFerrari
+  - year: 2017
+    make: Ferrari
+    model: GTC4 Lusso 70th Anniversary
+  - year: 2018
+    make: Ferrari
+    model: J50
+  - year: 2020
+    make: Ferrari
+    model: Monza SP1
+  - year: 2022
+    make: Porsche
+    model: 911 Reimagined by Singer – Classic Turbo
+  - year: 2025
+    make: Maserati
+    model: MCXtrema

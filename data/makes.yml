@@ -12,6 +12,7 @@ Alvis: GB
 AMC: US
 Amilcar: FR
 Arnolt: null  # an American firm's car on a British Bristol chassis with an Italian body
+ASA: IT
 Aston Martin: GB
 Austin: GB
 Austin-Healey: GB
@@ -20,6 +21,7 @@ Autozam: JP
 Bandini: IT
 Beck: null  # builds replicas of other makes' cars; set `country` on the car only with a source
 Bentley: GB
+Benz: DE
 Birkin: null  # a Seven replica; its maker's country has not been checked
 BMW: DE
 BMW Alpina: DE
@@ -48,6 +50,7 @@ Efini: JP
 ERA: null  # builds Cobra replicas; set `country` on the car only with a source
 Ermini: IT
 Eunos: JP
+Facel Vega: FR
 Ferrari: IT
 Fiat: IT
 Fiat-Abarth: IT
@@ -104,6 +107,7 @@ Sammio: GB
 Siata: IT
 Simca: FR
 Singer: GB
+SS Jaguar: GB  # SS Cars, renamed Jaguar in 1945
 Stanguellini: IT
 Subaru: JP
 Suzuki: JP
@@ -120,3 +124,4 @@ Volkswagen: DE
 Volvo: SE
 Westfield: GB
 Willys: US
+Zanussi: IT
