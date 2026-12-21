@@ -1,6 +1,6 @@
 name: Check what's due
 
-# A trial to 2026-12-22 (spec, section 6, Upkeep). A failed run means a post-event check
+# A trial (spec, section 6, Upkeep). A failed run means a post-event check
 # or a recheck is waiting; GitHub emails whoever last edited the cron line below.
 # Separate from build.yml so something being due never stops the site publishing.
 on:
