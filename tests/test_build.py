@@ -694,10 +694,10 @@ class ForecastWorkflowTests(unittest.TestCase):
         cls.workflow = yaml.safe_load((ROOT / ".github/workflows/build.yml").read_text(encoding="utf-8"))
         cls.steps = cls.workflow["jobs"]["build"]["steps"]
 
-    def test_runs_daily_at_five_in_japan(self):
+    def test_runs_daily_the_evening_before_in_japan(self):
         # PyYAML reads the bare key "on" as True.
         triggers = self.workflow.get("on", self.workflow.get(True))
-        self.assertEqual(triggers["schedule"], [{"cron": "0 20 * * *"}])
+        self.assertEqual(triggers["schedule"], [{"cron": "17 8 * * *"}])
         self.assertIn("push", triggers)
 
     def test_the_fetch_runs_after_the_build_and_cannot_block_the_deploy(self):
