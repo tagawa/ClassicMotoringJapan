@@ -3,10 +3,10 @@ name: Build and deploy
 on:
   push:
     branches: [main]
-  # Daily, so every morning's deploy carries a fresh weather forecast (spec 6.7).
-  # GitHub often starts scheduled runs late; tools/reviews.yml raises a check of the real times.
+  # Daily, so every morning's visitors get a recent weather forecast (spec 6.7).
+  # Set for the evening before, and off the hour, because GitHub often starts scheduled runs hours late.
   schedule:
-    - cron: "0 20 * * *"  # daily, 05:00 in Japan
+    - cron: "17 8 * * *"  # daily, 17:17 in Japan
   workflow_dispatch:
 
 permissions:
