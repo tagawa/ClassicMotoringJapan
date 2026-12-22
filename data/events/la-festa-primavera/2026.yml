@@ -21,7 +21,7 @@ route:
       - start_time: "08:00"
         end_time: "11:30"
         place_en: Atsuta Jingu, Nagoya (start)
-        place_ja: 名古屋市・熱田神宮
+        place_ja: 名古屋市・熱田神宮（スタート）
         prefecture: Aichi
         lat: 35.1254
         lon: 136.9093
@@ -314,7 +314,7 @@ route:
       - start_time: "16:05"
         end_time: "17:15"
         place_en: Okazaki Park, Kyoto City (finish)
-        place_ja: 京都市・岡崎公園
+        place_ja: 京都市・岡崎公園（ゴール）
         prefecture: Kyoto
         lat: 35.0140
         lon: 135.7832

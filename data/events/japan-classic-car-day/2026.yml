@@ -19,20 +19,20 @@ videos:
     label_en: A film of the day
     label_ja: 当日の記録
 route_en: >
-  The cars gather at the Daikanyama T-Site car park from 7:00 and drive through
+  The cars gathered at the Daikanyama T-Site car park from 7:00 and drove through
   central Tokyo for about an hour before the display.
 route:
   - date: 2026-11-03
     checkpoints:
       - start_time: "08:30"
         place_en: Daikanyama T-Site car park (start)
-        place_ja: 代官山蔦屋書店駐車場
+        place_ja: 代官山蔦屋書店駐車場（スタート）
         prefecture: Tokyo
         lat: 35.6493
         lon: 139.6998
       - start_time: "09:30"
         place_en: Tokyo Prince Hotel (finish)
-        place_ja: 東京プリンスホテル
+        place_ja: 東京プリンスホテル（ゴール）
         prefecture: Tokyo
         lat: 35.6589
         lon: 139.7488

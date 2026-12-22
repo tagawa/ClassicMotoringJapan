@@ -36,13 +36,13 @@ route:
       - start_time: "09:00"
         end_time: "09:30"
         place_en: Gateaux Kingdom Koumi (cars on display)
-        place_ja: ガトーキングダム小海
+        place_ja: ガトーキングダム小海（車両展示）
         prefecture: Nagano
         lat: 36.0558
         lon: 138.4140
       - start_time: "10:00"
         place_en: Gateaux Kingdom Koumi (start)
-        place_ja: ガトーキングダム小海
+        place_ja: ガトーキングダム小海（スタート）
         prefecture: Nagano
         lat: 36.0558
         lon: 138.4140
@@ -86,7 +86,7 @@ route:
         lon: 138.3756
       - start_time: "16:45"
         place_en: Gateaux Kingdom Koumi (finish)
-        place_ja: ガトーキングダム小海
+        place_ja: ガトーキングダム小海（ゴール）
         prefecture: Nagano
         lat: 36.0558
         lon: 138.4140
@@ -94,19 +94,19 @@ route:
     checkpoints:
       - start_time: "10:00"
         place_en: Gateaux Kingdom Koumi (hill climb, first heat)
-        place_ja: ガトーキングダム小海
+        place_ja: ガトーキングダム小海（ヒルクライム1本目）
         prefecture: Nagano
         lat: 36.0558
         lon: 138.4140
       - start_time: "11:15"
         place_en: Gateaux Kingdom Koumi (hill climb, second heat)
-        place_ja: ガトーキングダム小海
+        place_ja: ガトーキングダム小海（ヒルクライム2本目）
         prefecture: Nagano
         lat: 36.0558
         lon: 138.4140
       - start_time: "12:00"
         place_en: Gateaux Kingdom Koumi (prizegiving)
-        place_ja: ガトーキングダム小海
+        place_ja: ガトーキングダム小海（表彰式）
         prefecture: Nagano
         lat: 36.0558
         lon: 138.4140

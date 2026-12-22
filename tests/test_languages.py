@@ -423,12 +423,57 @@ class JapanesePagesTests(unittest.TestCase):
         self.assertIn("ルート走行", html)
 
 
+def empty_sections(html: str) -> list[str]:
+    """The headings of <main> with neither text nor a video before the next one, or before the end."""
+    parts = re.split(r"(?s)<h2[^>]*>(.*?)</h2>", re.search(r"(?s)<main.*?</main>", html).group(0))
+    return [heading for heading, after in zip(parts[1::2], parts[2::2])
+            if "<iframe" not in after and not re.sub(r"(?s)<[^>]+>|\s", "", after)]
+
+
+class DescribedRouteTests(unittest.TestCase):
+    """A Japanese page leaves English prose out, so a route only described has no section there (spec 6.6)."""
+
+    @classmethod
+    def setUpClass(cls):
+        tmp = temp_dir(cls)
+        data, cls.out = tmp / "data", tmp / "site"
+        write_event(data, "meet", name_ja="会")
+        route = "route_en: From the town hall along the high street.\n"
+        write_instance(data, "meet", 2026, instance_yaml("meet", 2026, "2026-10-18", "2026-10-18", extra=CARS + route))
+        write_instance(data, "meet", 2027, instance_yaml("meet", 2027, "2027-10-17", "2027-10-17", extra=route))
+        build_site(data, cls.out)
+
+    def page(self, rel: str) -> str:
+        return (self.out / rel / "index.html").read_text(encoding="utf-8")
+
+    def test_the_check_finds_an_empty_section(self):
+        self.assertEqual(empty_sections("<main><h2>A</h2><p>x</p><h2>B</h2>\n</main>"), ["B"])
+
+    def test_the_japanese_page_neither_heads_nor_promises_it(self):
+        html = self.page("ja/events/meet/2026")
+        self.assertEqual(empty_sections(html), [])
+        self.assertNotIn('id="route"', html)
+        self.assertNotIn('href="#', html)
+        self.assertIn("<title>会 2026年：エントリーリスト</title>", html)
+        self.assertIn('id="route"', self.page("events/meet/2026"))
+
+    def test_a_page_with_nothing_else_is_named_for_the_date_and_venue_it_shows(self):
+        self.assertIn("<title>会 2027年：日時・会場</title>", self.page("ja/events/meet/2027"))
+        self.assertIn(">日時・会場</a>", self.page("ja/events/meet"))
+
+
 class RealDataTests(unittest.TestCase):
     """The guard over every Japanese page the real data builds."""
 
     @classmethod
     def setUpClass(cls):
         cls.out = real_site()
+
+    def test_no_page_has_an_empty_section(self):
+        pages = list(self.out.rglob("index.html"))
+        self.assertGreater(len(pages), 100)
+        self.assertEqual({str(p.relative_to(self.out)): found for p in pages
+                          if (found := empty_sections(p.read_text(encoding="utf-8")))}, {})
 
     def test_no_year_is_written_twice(self):
         # A year passed in already formatted would read 2026年年.

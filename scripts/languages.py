@@ -549,9 +549,11 @@ def row_text(r: dict, lang: str) -> dict:
     names = {"route": "ルート", "cars": cars_label, "videos": "動画", "course": "コース図"}
     cars, route, videos = ed.get("cars") or [], ed.get("route") or [], ed.get("videos") or []
     jump_text = {"course": "コース図", "videos": f"動画（{len(videos)}本）",
-                 "cars": f"{cars_label}（{len(cars)}{'台' if entry_list else '車種'}）",
+                 "cars": f"{cars_label}（{len(cars)}{'台' if r['counts_cars'] else '車種'}）",
                  "route": (f"ルート（{len(route)}日間）" if len(route) > 1 else "ルート（1日）") if route else "ルート"}
-    parts_phrase = "・".join(names[name_] for name_ in r["sections"])
+    # A route only described is English prose, left out until phase 2, so its section goes too (spec 6.6).
+    sections = [name_ for name_ in r["sections"] if name_ != "route" or route]
+    parts_phrase = "・".join(names[name_] for name_ in sections) or "日時・会場"
     when = span_ja(ed["start"], ed["end"], year=True)
     when_full, hours = when, None
     if r["is_timed"]:
@@ -570,7 +572,9 @@ def row_text(r: dict, lang: str) -> dict:
         "display_name": local("ja", ev, "name") + (f" {word}" if (word := edition_word_ja(r["id"])) else ""),
         "parts_phrase": parts_phrase, "cars_label": cars_label,
         "cars_caveat": "出走車両は変更・欠場の可能性があります" if entry_list else "展示内容は変更の可能性があります",
-        "jumps": [{**jump, "text": jump_text[jump["id"]]} for jump in r["jumps"]],
+        "sections": sections,
+        "jumps": [{**jump, "text": jump_text[jump["id"]]} for jump in r["jumps"]
+                  if jump["id"] in sections and len(sections) > 1],
         "car_columns": [{**c, "label": {"entry_no": "番号", "year": "年式", "make": "メーカー", "model": "モデル",
                                         "colour": "色"}[c["key"]]} for c in r["car_columns"]],
         "videos": [{**v, "title": f"{name} {label}、{v['label_ja'] or v['label']}"} for v in r["videos"]],

@@ -90,6 +90,10 @@ class JapaneseProseTests(MuseumsSiteCase):
         for word in MARKERS.values():
             self.assertNotIn(word, html)
 
+    def test_the_where_row_gives_the_prefecture_once(self):
+        for where in re.findall(r"(?s)<dt>所在地</dt>\s*<dd>(.*?)(?:<br>|</dd>)", self.page("ja/museums/index.html")):
+            self.assertRegex(where, "テスト1-1")
+
     def test_japanese_page_still_shows_name_prefecture_and_source(self):
         entry = self.section("ja/museums/index.html", "alpha-hall")
         self.assertIn("アルファ館", entry)

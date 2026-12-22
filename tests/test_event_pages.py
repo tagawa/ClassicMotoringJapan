@@ -853,13 +853,13 @@ class EditionPrefectureTests(unittest.TestCase):
 class OnThisPageTests(unittest.TestCase):
     """A jump to each section of a long edition page, counted from what the section shows."""
 
-    def page(self, extra: str) -> str:
+    def page(self, extra: str, home: str = "") -> str:
         tmp = temp_dir(self)
         data = tmp / "data"
         write_event(data, "meet")
         write_instance(data, "meet", 2026, instance_yaml("meet", 2026, "2026-10-18", "2026-10-19", extra=extra))
         build_site(data, tmp / "site")
-        return (tmp / "site" / "events" / "meet" / "2026" / "index.html").read_text(encoding="utf-8")
+        return (tmp / "site" / home / "events" / "meet" / "2026" / "index.html").read_text(encoding="utf-8")
 
     def jumps(self, html: str) -> list[tuple[str, str]]:
         nav = re.search(r'(?s)<nav class="on-this-page" aria-label="On this page">(.*?)</nav>', html)
@@ -879,6 +879,13 @@ class OnThisPageTests(unittest.TestCase):
         html = self.page(display_cars_yaml([("Toyota", "2000GT"), ("Honda", "S500")])
                          + "route_en: From the town hall along the high street.\n")
         self.assertEqual(self.jumps(html), [("#route", "Route"), ("#cars", "Cars on display (2 models)")])
+
+    def test_a_line_up_with_years_counts_cars(self):
+        # Concorso d'Eleganza Japan 2026 read "70 models" above "All 70 cars" (review of 2026-12-22).
+        dated = display_cars_yaml([("Toyota", "2000GT"), ("Honda", "S500")]).replace("  - make: ", "  - year: 1967\n    make: ")
+        html = self.page(VIDEOS + dated)
+        self.assertIn(("#cars", "Cars on display (2 cars)"), self.jumps(html))
+        self.assertIn("展示車両（2台）", self.page(VIDEOS + dated, "ja/"))
 
     def test_a_page_with_one_section_needs_no_jumps(self):
         self.assertEqual(self.jumps(self.page(CARS)), [])
@@ -1073,7 +1080,6 @@ class ComingUpTests(unittest.TestCase):
     def test_not_announced_block(self):
         none = self.none(self.page("cancelled-last"))
         self.assertIn("Next date not announced", none)
-        # The page's own Last verified date: one date on the page (owner, 2026-12-02).
         self.assertIn('Checked 2026-09-20, against <a href="https://example.com/cancelled-last/">example.com</a>', none)
         held = re.findall(r'<p class="last-held" data-ends="([^"]+)" hidden>Last held (.*?)</p>', none)
         self.assertEqual([ends for ends, _ in held], ["2024-05-11", "2025-05-10"])
@@ -1082,10 +1088,31 @@ class ComingUpTests(unittest.TestCase):
         self.assertIn('<span class="fact-list">', none)
         self.assertIn("次回日程は未発表", self.none(self.page("cancelled-last", "ja/")))
 
-    def test_checked_date_is_the_pages_last_verified(self):
-        html = self.page("next-test")
-        self.assertIn("Checked 2026-10-01, against", self.none(html))
-        self.assertIn("<dd>2026-10-01</dd>", html)
+    def checked(self, event: str, older: str, latest: str) -> str:
+        """The not-announced block for an event and two editions, each checked on its own day against its own site."""
+        tmp = temp_dir(self)
+        data = tmp / "data"
+        write_event(data, "meet")
+        path = data / "events/meet.yml"
+        path.write_text(re.sub(r"last_verified: \S+", f"last_verified: {event}", path.read_text(encoding="utf-8")),
+                        encoding="utf-8")
+        for year, verified, cutoff in ((2025, older, ""), (2026, latest, "cutoff_year: 1996\n")):
+            write_instance(data, "meet", year, re.sub(
+                r"source_url: \S+", f"source_url: https://ed{year}.example.org/",
+                instance_yaml("meet", year, f"{year}-05-10", f"{year}-05-10", verified=verified, extra=cutoff)))
+        build_site(data, tmp / "site")
+        return self.none((tmp / "site/events/meet/index.html").read_text(encoding="utf-8"))
+
+    def test_checked_names_the_site_checked_that_day(self):
+        # Fujioka: the latest edition's check is newer than the event's, and was of another site.
+        self.assertIn('Checked 2026-11-03, against <a href="https://ed2026.example.org/">',
+                      self.checked("2026-09-27", "2026-09-27", "2026-11-03"))
+        # Kiryu: a later check of an older edition says nothing about the next date.
+        self.assertIn('Checked 2026-11-03, against <a href="https://example.com/meet/">',
+                      self.checked("2026-11-03", "2026-12-14", "2026-11-03"))
+
+    def test_one_editions_year_limit_is_not_given_for_the_next(self):
+        self.assertNotIn("Cars to", self.checked("2026-11-03", "2026-11-03", "2026-11-03"))
 
     def test_no_block_without_editions(self):
         self.assertNotIn("coming-up", self.page("quiet-meet"))

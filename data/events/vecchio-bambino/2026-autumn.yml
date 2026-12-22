@@ -103,7 +103,7 @@ route:
         lon: 134.1378
       - start_time: "17:00"
         place_en: Yubara Onsen, Maniwa (finish)
-        place_ja: 真庭市・湯原温泉郷
+        place_ja: 真庭市・湯原温泉郷（ゴール）
         prefecture: Okayama
         lat: 35.2027
         lon: 133.7371
@@ -111,7 +111,7 @@ route:
     checkpoints:
       - start_time: "08:30"
         place_en: Yubara Onsen, Maniwa (start)
-        place_ja: 真庭市・湯原温泉郷
+        place_ja: 真庭市・湯原温泉郷（スタート）
         prefecture: Okayama
         lat: 35.2027
         lon: 133.7371
@@ -156,7 +156,7 @@ route:
         lon: 133.9049
       - start_time: "16:00"
         place_en: Okayama Plaza Hotel, Okayama (finish)
-        place_ja: 岡山市・岡山プラザホテル
+        place_ja: 岡山市・岡山プラザホテル（ゴール）
         prefecture: Okayama
         lat: 34.6707
         lon: 133.9362

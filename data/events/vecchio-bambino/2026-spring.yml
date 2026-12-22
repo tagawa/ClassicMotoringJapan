@@ -22,7 +22,7 @@ route:
     checkpoints:
       - start_time: "08:00"
         place_en: Brazilian Park Washuzan Highland, Kurashiki (start)
-        place_ja: 倉敷市・ブラジリアンパーク鷲羽山ハイランド
+        place_ja: 倉敷市・ブラジリアンパーク鷲羽山ハイランド（スタート）
         prefecture: Okayama
         lat: 34.4464
         lon: 133.7982
@@ -86,7 +86,7 @@ route:
         lon: 133.5978
       - start_time: "15:30"
         place_en: Okayama Plaza Hotel, Okayama (finish)
-        place_ja: 岡山市・岡山プラザホテル
+        place_ja: 岡山市・岡山プラザホテル（ゴール）
         prefecture: Okayama
         lat: 34.6707
         lon: 133.9362

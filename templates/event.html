@@ -28,11 +28,12 @@
 {% endfor %}
 <div class="coming-up-none" hidden>
   <p class="coming-up-when">{{ t.next_not_announced }}</p>
-  <p>{{ t.checked }}{{ verified | ymd }}{{ t.against_open }}<a href="{{ ev.official_url }}" data-fathom="Source opened: Event not announced">{{ ev.official_url | domain }}</a>{{ t.against_close }}</p>
+  <p>{{ t.checked }}{{ checked[0] | ymd }}{{ t.against_open }}<a href="{{ checked[1] }}" data-fathom="Source opened: Event not announced">{{ checked[1] | domain }}</a>{{ t.against_close }}</p>
 {% for r in rows if r.ed.status != "cancelled" %}
   <p class="last-held" data-ends="{{ r.ed.end.isoformat() }}" hidden>{{ t.last_held }}{% if r.has_page %}<a href="{{ home }}{{ r.path }}">{{ r.when_full }}</a>{% else %}{{ r.when_full }}{% endif %}</p>
 {% endfor %}
-  <p class="meta">{{ event_facts(rows | last) }}</p>
+{# An edition's own year limit was for that year alone, so only the event's is given here (spec 5). #}
+  <p class="meta">{{ event_facts(dict(rows | last, cutoff_year=ev.cutoff_year)) }}</p>
 </div>
 </section>
 </div>

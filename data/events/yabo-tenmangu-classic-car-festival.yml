@@ -17,11 +17,14 @@ street_address: 5209 Yaho, Kunitachi, Tokyo (東京都国立市谷保5209)
 lat: 35.6801
 lon: 139.4439
 nearest_station: Yaho (JR Nambu line)
-access_notes_en: >
-  The third site is the JA Tokyo Midori Fujimidai branch car park by the
-  station's north exit. A free tuk-tuk shuttle runs between the shrine and that
-  car park from 9:30 to 13:45, at no fixed times. Visitors coming by car use
-  nearby paid car parks.
+access_notes_en: |
+  Three sites in 2026:
+  - the shrine grounds: 140 cars
+  - the Endo-gumi car park opposite the shrine approach, at 5107 Yaho: 10 cars
+  - the JA Tokyo Midori Fujimidai branch car park by the station's north exit, at 1-12-8 Fujimidai: 40 cars
+
+  A free tuk-tuk shuttle ran between the shrine and the JA car park from 9:30 to
+  13:45, at no fixed times. Visitors coming by car use nearby paid car parks.
 typical_scale: About 190 cars
 spectator_fee_jpy: 0
 spectator_notes_en: >

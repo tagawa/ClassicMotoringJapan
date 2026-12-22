@@ -40,15 +40,15 @@ route:
     checkpoints:
       - start_time: "08:30"
         place_en: Shiodome Nishi Park (cars check in)
-        place_ja: 汐留西公園
+        place_ja: 汐留西公園（受付）
         prefecture: Tokyo
       - start_time: "10:00"
         place_en: Shiodome Nishi Park (start)
-        place_ja: 汐留西公園
+        place_ja: 汐留西公園（スタート）
         prefecture: Tokyo
       - start_time: "12:00"
         place_en: Shiodome Nishi Park (finish)
-        place_ja: 汐留西公園
+        place_ja: 汐留西公園（ゴール）
         prefecture: Tokyo
 list_as_of: 2026-11-20
 cars:

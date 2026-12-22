@@ -25,11 +25,6 @@ videos:
   - youtube_id: u65Xv2D6yuE
     label_en: News report on the display at the shrine and the drive through Kunitachi
     label_ja: 神社での展示と国立市内の走行を伝えるニュース
-route_en: |
-  Three sites:
-  - the shrine grounds: 140 cars
-  - the Endo-gumi car park opposite the shrine approach, at 5107 Yaho: 10 cars
-  - the JA Tokyo Midori Fujimidai branch car park, at 1-12-8 Fujimidai: 40 cars
-
-  After the display, from 14:00 to 15:00, the cars drive through Kunitachi along
+route_en: >
+  After the display, from 14:00 to 15:00, the cars drove through Kunitachi along
   Daigaku-dori.

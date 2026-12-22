@@ -19,13 +19,13 @@ route:
       - start_time: "08:30"
         end_time: "09:30"
         place_en: Nikko Kirifuri Ice Arena, car park 2 (meeting and start)
-        place_ja: 日光霧降アイスアリーナ
+        place_ja: 日光霧降アイスアリーナ（第2駐車場、集合・スタート）
         prefecture: Tochigi
         lat: 36.7608
         lon: 139.6099
       - start_time: "17:00"
         place_en: Chuzenji Kanaya Hotel (finish)
-        place_ja: 中禅寺金谷ホテル
+        place_ja: 中禅寺金谷ホテル（ゴール）
         prefecture: Tochigi
         lat: 36.7519
         lon: 139.4635
@@ -35,7 +35,7 @@ route:
         # The outline starts the final party at 12:00, so the concours ends then.
         end_time: "12:00"
         place_en: Chuzenji Kanaya Hotel (concours d'elegance)
-        place_ja: 中禅寺金谷ホテル
+        place_ja: 中禅寺金谷ホテル（コンクール・デレガンス）
         prefecture: Tochigi
         lat: 36.7519
         lon: 139.4635

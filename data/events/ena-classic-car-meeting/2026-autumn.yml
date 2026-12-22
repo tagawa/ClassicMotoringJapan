@@ -6,6 +6,8 @@ end: 2026-09-20
 # Titled "2026 秋の恵那峡クラシックカーミーティング". The listing and its touring
 # map give the date, the route and the two display areas, and no times.
 source_url: https://www.kankou-ena.jp/event/11268.php
+# The listing doesn't mention a fee; only May's says watching is free.
+spectator_fee_jpy: null
 last_verified: 2026-10-10
 sequence: 0
 videos:
