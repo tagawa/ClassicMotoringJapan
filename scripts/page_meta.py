@@ -97,10 +97,11 @@ def event_description(ev: dict) -> str:
 def edition_description(r: dict) -> str:
     """Status first, so a cancelled edition's snippet cannot read like a normal listing."""
     status = {"cancelled": "Cancelled. ", "tentative": "Dates not confirmed. "}.get(r["ed"]["status"], "")
-    # Then the next date, for a searcher who landed on a past year (spec 8).
+    # Then the newest date listed, for a searcher who landed on a past year. Not "Next": the build
+    # never reads the clock, so that would go on naming a date that has passed (spec 8).
     if r["later"]:
-        nxt = r["later"][0]
-        status += f"Next: {nxt['when']}{' (dates not confirmed)' if nxt['ed']['status'] == 'tentative' else ''}. "
+        latest = r["later"][-1]
+        status += f"Latest: {latest['when']}{' (dates not confirmed)' if latest['ed']['status'] == 'tentative' else ''}. "
     return f"{status}{r['parts_phrase']} for {r['full_name']}: {r['when']}, {r['venue']}, {r['prefecture']}."
 
 

@@ -210,7 +210,7 @@ def fmt_fee_ja(fee: int | None) -> str:
 
 
 def fmt_edition(edition: str) -> str:
-    return edition.replace("-", " ").capitalize()
+    return edition.replace("-", " ").title()
 
 
 def _local_dt(d: dt.date, hhmm: str) -> dt.datetime:

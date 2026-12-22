@@ -16,6 +16,7 @@ import yaml
 from helpers import (build_site, CARS, instance_yaml, jsonld_blocks, make_fixture, NISSAN_LISTS, real_site, ROOT, temp_dir, unfold,
                      write_event, write_instance, write_site)
 import build  # noqa: E402
+import formatting  # noqa: E402
 import rows  # noqa: E402
 import settings  # noqa: E402
 import validate  # noqa: E402
@@ -302,6 +303,8 @@ class BuildOutputTests(unittest.TestCase):
         self.assertIn("UID:hill-climb-2026-autumn@classicmotoringjapan.com", self.ics)
         self.assertIn("SUMMARY:Hill Climb Spring", self.ics)
         self.assertIn("SUMMARY:Hill Climb Autumn", self.ics)
+        # The word ends a name ("Kofu Station Automobile Expo New Year"), so every part is capitalised.
+        self.assertEqual(formatting.fmt_edition("new-year"), "New Year")
 
     def test_editions_share_one_evergreen_page(self):
         html = self.pages["events/hill-climb/index.html"]

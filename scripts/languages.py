@@ -559,9 +559,9 @@ def row_text(r: dict, lang: str) -> dict:
         hours = f"{ed['start_time']}〜{ed['end_time']}" + ("（各日）" if r["rrule"] else "")
     status = {"cancelled": "中止。", "tentative": "日程未確定。"}.get(ed["status"], "")
     if r["later"]:
-        nxt = r["later"][0]["ed"]
-        status += (f"次回：{span_ja(nxt['start'], nxt['end'], year=True)}"
-                   f"{'（日程未確定）' if nxt['status'] == 'tentative' else ''}。")
+        latest = r["later"][-1]["ed"]
+        status += (f"最新の日程：{span_ja(latest['start'], latest['end'], year=True)}"
+                   f"{'（日程未確定）' if latest['status'] == 'tentative' else ''}。")
     venue = r["venue_ja"] or r["venue"]
     out = {
         "label": label, "full_name": f"{name} {label}", "when_full": when_full,

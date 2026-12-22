@@ -327,8 +327,8 @@ if __name__ == "__main__":
     unittest.main()
 
 
-class NextDateDescriptionTests(unittest.TestCase):
-    """A past edition found by search names the next date before anything else (spec 8)."""
+class LatestDateDescriptionTests(unittest.TestCase):
+    """A past edition found by search names the newest date listed before anything else (spec 8)."""
 
     def setUp(self):
         self.tmp = temp_dir(self)
@@ -343,33 +343,40 @@ class NextDateDescriptionTests(unittest.TestCase):
         build_site(self.data, self.tmp / "site")
         return HeadParser((self.tmp / "site" / rel).read_text(encoding="utf-8")).meta["description"]
 
-    def test_names_the_next_edition_first(self):
+    def test_names_the_latest_edition_first(self):
         self.later(2027, "2027-10-17")
         self.assertEqual(self.description("events/meet/2026/index.html"),
-                         "Next: 17 Oct 2027. Entry list for Test Event 2026: 18–19 Oct 2026, Test Park, Shizuoka.")
+                         "Latest: 17 Oct 2027. Entry list for Test Event 2026: 18–19 Oct 2026, Test Park, Shizuoka.")
 
-    def test_says_when_the_next_dates_are_not_confirmed(self):
+    def test_says_when_the_latest_dates_are_not_confirmed(self):
         self.later(2027, "2027-10-17", status="tentative")
         self.assertTrue(self.description("events/meet/2026/index.html")
-                        .startswith("Next: 17 Oct 2027 (dates not confirmed). Entry list"))
+                        .startswith("Latest: 17 Oct 2027 (dates not confirmed). Entry list"))
+
+    def test_of_two_later_editions_the_last_is_named(self):
+        self.later(2027, "2027-10-17")
+        self.later(2028, "2028-10-15")
+        self.assertTrue(self.description("events/meet/2026/index.html").startswith("Latest: 15 Oct 2028. "))
+        ja = HeadParser((self.tmp / "site/ja/events/meet/2026/index.html").read_text(encoding="utf-8"))
+        self.assertTrue(ja.meta["description"].startswith("最新の日程：2028年10月15日(日)。"))
 
     def test_skips_a_cancelled_edition(self):
         self.later(2027, "2027-10-17", status="cancelled")
         self.later(2028, "2028-10-15")
-        self.assertTrue(self.description("events/meet/2026/index.html").startswith("Next: 15 Oct 2028. "))
+        self.assertTrue(self.description("events/meet/2026/index.html").startswith("Latest: 15 Oct 2028. "))
 
     def test_own_status_still_leads(self):
         write_instance(self.data, "meet", 2026, instance_yaml("meet", 2026, "2026-10-18", "2026-10-19",
                                                               status="cancelled", extra=CARS))
         self.later(2027, "2027-10-17")
-        self.assertTrue(self.description("events/meet/2026/index.html").startswith("Cancelled. Next: 17 Oct 2027. "))
+        self.assertTrue(self.description("events/meet/2026/index.html").startswith("Cancelled. Latest: 17 Oct 2027. "))
 
-    def test_japanese_names_the_next_edition_first(self):
+    def test_japanese_names_the_latest_edition_first(self):
         self.later(2027, "2027-10-17")
         self.assertTrue(self.description("ja/events/meet/2026/index.html")
-                        .startswith("次回：2027年10月17日(日)。テストイベント 2026年の"))
+                        .startswith("最新の日程：2027年10月17日(日)。テストイベント 2026年の"))
 
     def test_japanese_unconfirmed(self):
         self.later(2027, "2027-10-17", status="tentative")
         self.assertTrue(self.description("ja/events/meet/2026/index.html")
-                        .startswith("次回：2027年10月17日(日)（日程未確定）。"))
+                        .startswith("最新の日程：2027年10月17日(日)（日程未確定）。"))
