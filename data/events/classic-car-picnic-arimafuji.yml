@@ -1,0 +1,35 @@
+slug: classic-car-picnic-arimafuji
+name_en: Classic Car Picnic in Arimafuji Park
+name_ja: クラシックカーピクニック in 有馬富士公園
+organizer: クラシックカーピクニック 楽しませ隊 (the event's own team)
+official_url: https://lit.link/en/classiccarpicnic
+summary_en: |
+  A picnic for owners of small classic cars, with flea market stalls beside the cars. Entry is limited to these models:
+
+  - Nissan Pao, Figaro, Be-1, S-Cargo and Rasheen
+  - Fiat 500, 124, 126 and Panda, and Autobianchi
+  - Mini, Volkswagen Beetle and Type 2, Renault 4
+  - Subaru 360, Honda N360 and Step Van
+
+  The Fiats, Beetles and Minis are the old models only.
+prefecture: Hyogo
+venue_en: Arimafuji Park, temporary car park
+venue_ja: 兵庫県立有馬富士公園 臨時駐車場
+street_address: 1091-2 Fukushima, Sanda, Hyogo (兵庫県三田市福島1091-2)
+# The temporary car park as OSM names it; it is where the organiser's map shows it.
+lat: 34.9113
+lon: 135.2212
+nearest_station: Shin-Sanda (JR Takarazuka line)
+# From https://www.hyogo-park.or.jp/arimafuji/contents/access/, read 2026-12-22.
+access_notes_en: |
+  - Bus: from Shin-Sanda station, Shinki Bus route 20 to Arimafuji Koen-mae (有馬富士公園前), 5 minutes
+  - Walk: about 2 km, 30 minutes, from Shin-Sanda station
+  - Car: about 15 minutes from the Kobe-Sanda or Sanda-nishi interchange. Visitors use car parks 1, 2 and 3, which are free
+# "入場無料" in Kiss Press's report on the March 2025 event; the organiser gives no visitor
+# price for 2027, only an entry fee per car.
+spectator_fee_jpy: null
+spectator_notes_en: >
+  Admission was free in March 2025. Cancelled if it rains, with no rain date; the
+  decision is posted on Instagram the day before. The toilets are about 5 minutes' walk away,
+  by car parks 1 and 2. Dogs are allowed on a lead. Smoking and open fires are not.
+last_verified: 2026-12-22

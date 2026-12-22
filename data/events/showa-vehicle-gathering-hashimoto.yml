@@ -1,0 +1,24 @@
+slug: showa-vehicle-gathering-hashimoto
+name_en: Showa Vehicle Gathering in Hashimoto
+name_ja: 昭和の乗り物大集合 in 橋本
+organizer: All Japan old car Club 実行委員会 (the club's committee)
+# Its page gives a contact email, which does not go here.
+official_url: https://sites.google.com/view/syouwa-nonorimonoinhasimoto/
+summary_en: >
+  A display of 100 Japanese and imported cars built in 2000 or earlier, in the car park of a
+  prefectural gymnasium. It is held together with Wakayama Festival, a vintage
+  clothing, craft and food market with music inside the gymnasium. In April 2026 the same
+  club ran a larger gathering at the former Nanki-Shirahama airport.
+prefecture: Wakayama
+venue_en: Hashimoto Gymnasium (car park in front)
+venue_ja: 和歌山県立橋本体育館前駐車場
+# No lat/lon: GSI's point for this address reverse-geocodes to another district.
+street_address: 454 Kitababa, Hashimoto, Wakayama (和歌山県橋本市北馬場454)
+typical_scale: 100 cars
+# No source gives an admission price.
+spectator_fee_jpy: null
+spectator_notes_en: >
+  Wakayama Festival is open from 10:00 to 16:00. The car display is cancelled in severe
+  weather, decided two days before.
+cutoff_year: 2000
+last_verified: 2026-12-22

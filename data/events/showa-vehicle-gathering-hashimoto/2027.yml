@@ -1,0 +1,12 @@
+slug: showa-vehicle-gathering-hashimoto
+year: 2027
+status: confirmed
+start: 2027-01-16
+end: 2027-01-16
+# The car display's hours. The organiser's jmty.jp post gives 10:00 to 16:00, which are
+# Wakayama Festival's hours on its flyer.
+start_time: "11:00"
+end_time: "14:00"
+source_url: https://sites.google.com/view/syouwa-nonorimonoinhasimoto/
+last_verified: 2026-12-22
+sequence: 0
