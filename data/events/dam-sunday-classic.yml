@@ -1,0 +1,29 @@
+slug: dam-sunday-classic
+name_en: Dam Sunday Classic
+name_ja: ダムサンデークラシック
+organizer: ダムサンデークラブ (Dam Sunday Club)
+# One page for the monthly meeting, with an edition per announced date. The first-Sunday Dam Sunday,
+# open to cars of any year, is left out.
+official_url: https://damsundayclub.hatenablog.com/
+summary_en: >
+  A monthly gathering of classic cars at a viewpoint on Lake Kusaki, the
+  reservoir behind Kusaki Dam, normally on the third Sunday. Owners come and go as they please, with no
+  registration or membership fee. Most cars are British, European and Japanese
+  models from the 1950s to the 1970s.
+prefecture: Gunma
+venue_en: Mikagehara Viewpoint (Lake Kusaki)
+venue_ja: みかげ原展望地（草木湖）
+street_address: Azumacho Kusaki, Midori, Gunma (群馬県みどり市東町草木)
+# The pin the club links from its 2 January 2026 post.
+lat: 36.5672
+lon: 139.3794
+typical_eras: [1950s, 1960s, 1970s]
+# No source gives an admission price.
+spectator_fee_jpy: null
+spectator_notes_en: >
+  Visitors may come in a car of any age. The viewpoint has no vending
+  machines. In August 2026 the meeting moved to another car park because a
+  fallen tree blocked the entrance; the club announces such changes on its blog.
+# Stated by Jack Historic Car Club, which ran the meeting until 2026 (http://jhcc.blog99.fc2.com/).
+cutoff_year: 1980
+last_verified: 2026-12-22

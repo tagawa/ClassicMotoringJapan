@@ -222,6 +222,10 @@ class JapaneseWordsTests(unittest.TestCase):
         self.assertEqual(languages.label_ja(2026, "2026"), "2026年")
         self.assertEqual(languages.label_ja(2026, "2026-spring"), "2026年春")
         self.assertEqual(languages.label_ja(2027, "2027-new-year"), "2027年新春")
+        # A monthly event names its editions by month, so every month needs a form.
+        for number in range(1, 13):
+            word = dt.date(2027, number, 1).strftime("%B").lower()
+            self.assertEqual(languages.label_ja(2027, f"2027-{word}"), f"2027年{number}月")
 
     def test_an_edition_word_with_no_japanese_fails_the_build_with_its_name(self):
         tmp = temp_dir(self)
