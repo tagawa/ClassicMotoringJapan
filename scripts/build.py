@@ -41,16 +41,22 @@ from settings import (ABOUT_DESCRIPTION, ARD_PATH, ARD_PREDECESSOR_PATH, CONTENT
                       SHARE_SIZE, SITE_LEDE, SITE_NAME, SITE_URL, YOUTUBE_CHANNEL_URL)
 from validate import BuildError, load_and_validate, load_car_photos, load_make_groups, load_makes, load_museums
 
+# In the output folder while a build runs, so the next one knows what a failed build left behind.
+UNFINISHED = ".building"
+
+
 def reset_out_dir(out_dir: Path) -> None:
     """Empty out_dir, but only if it is empty or holds a previous build."""
     if out_dir.exists():
         # Any .ics, so that renaming the feed does not make the last build unrecognisable.
         previous_build = (out_dir / "index.html").is_file() and any(out_dir.glob("*.ics"))
+        previous_build = previous_build or (out_dir / UNFINISHED).is_file()
         if any(out_dir.iterdir()) and not previous_build:
             raise BuildError([f"{out_dir}: not empty and not a previous build, so it was left untouched. "
                               f"Choose another --out folder"])
         shutil.rmtree(out_dir)
     out_dir.mkdir(parents=True)
+    (out_dir / UNFINISHED).touch()
 
 
 def local_rows(rows: list[dict], lang: str) -> list[dict]:
@@ -293,6 +299,7 @@ def build(data_dir: Path, out_dir: Path,
                    for u, d in sorted(sitemap, key=lambda entry: entry[0]))
     write("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n'
           '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls + "</urlset>\n")
+    (out_dir / UNFINISHED).unlink()
 
 
 def main() -> int:

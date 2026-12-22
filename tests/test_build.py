@@ -1051,6 +1051,18 @@ class OutputFolderTests(unittest.TestCase):
         build_site(self.data, out)
         self.assertFalse((out / "events.ics").exists())
 
+    def test_rebuilds_over_what_a_failed_build_left(self):
+        # 2026-12-22: a word with no Japanese form stopped a build partway, and the next one refused to run.
+        data, out = self.data, self.tmp / "site"
+        write_instance(data, "meet", "2026-winter", instance_yaml("meet", 2026, "2026-12-06", "2026-12-06", extra=CARS))
+        with self.assertRaises(validate.BuildError):
+            build_site(data, out)
+        self.assertTrue(any(out.iterdir()), "the build failed before writing anything, so this tests nothing")
+        (data / "events" / "meet" / "2026-winter.yml").rename(data / "events" / "meet" / "2026-autumn.yml")
+        build_site(data, out)
+        self.assertTrue((out / "index.html").is_file())
+        self.assertFalse((out / ".building").exists(), "the marker would be published")
+
     def test_rebuilds_over_a_previous_build(self):
         out = self.tmp / "site"
         build_site(self.data, out)
