@@ -15,6 +15,7 @@ from helpers import (build_site, CARS, display_cars_yaml, HeadParser, instance_y
                      temp_dir, write_event, write_instance)
 import build  # noqa: E402
 import settings  # noqa: E402
+import validate  # noqa: E402
 
 
 def make_description_fixture(data: Path) -> None:
@@ -321,6 +322,19 @@ class RealSiteStructuredDataTests(unittest.TestCase):
                 self.assertEqual(missing, [])
         # A checker that found no claims at all would pass every page.
         self.assertGreater(checked, 100)
+
+    def test_an_edition_in_part_of_the_events_venue_keeps_its_address_and_pin(self):
+        # "Large Lawn, <the event's park>" is the same place, but an edition with its own venue_en inherits
+        # neither, so Toyota's two pages had no address or map link (structured-data review, 2026-12-24).
+        events, editions = validate.load_and_validate(ROOT / "data")
+        pairs = [(edition["data"], events[edition["data"]["slug"]]) for edition in editions]
+        same_place = [(ed, ev) for ed, ev in pairs if ev["venue_en"] in ed.get("venue_en", "")]
+        self.assertTrue(same_place)
+        for ed, ev in same_place:
+            for field in ("street_address", "lat", "lon"):
+                if field in ev:
+                    with self.subTest(edition=f"{ed['slug']} {ed['start']}", field=field):
+                        self.assertIn(field, ed)
 
 
 if __name__ == "__main__":

@@ -12,6 +12,10 @@ last_verified: 2026-11-17
 sequence: 1
 venue_en: Large Lawn, Aichi Expo Memorial Park (Morikoro Park, Nagakute)
 venue_ja: 愛・地球博記念公園 大芝生広場（モリコロパーク、長久手市）
+# The park's address and the lawn's pin, as on the event: an edition with its own venue inherits neither.
+street_address: 1533-1 Ibaragabasama-otsu, Nagakute, Aichi (愛知県長久手市茨ケ廻間乙1533-1)
+lat: 35.1752
+lon: 137.0911
 route_en: |
   About 120 cars on a 12 km parade on public roads through Nagakute to the park:
   - 08:30: departure ceremony at the museum
