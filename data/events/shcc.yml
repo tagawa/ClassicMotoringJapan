@@ -4,9 +4,11 @@ name_ja: SHCCミーティング（大磯ミーティング）
 organizer: 湘南ヒストリックカークラブ (Shonan Historic Car Club)
 official_url: https://shcc.info/
 summary_en: >
-  A time trial on a temporary course in the Oiso Long Beach car park, with a swap
-  meet and a club display. Open to cars built up to 1969 and same-model replicas.
-  The club has held it twice a year since 1987.
+  A time trial on a temporary course in the Oiso Long Beach car park, with a
+  swap meet and a club display. Open to cars built up to 1969, same-model
+  replicas and others the club approves. The club has held it
+  since 1987.
+summary_ja: 大磯ロングビーチの駐車場に設けた特設コースで、1台ずつタイムを競うタイムトライアル（ジムカーナ）です。スワップミートとクラブの車両展示もあります。対象は1969年までに生産された車、レプリカを含む同型車、主催者が認めた車です。1987年から開催されています。
 prefecture: Kanagawa
 venue_en: Oiso Long Beach
 venue_ja: 大磯ロングビーチ
@@ -17,7 +19,21 @@ typical_eras: [Prewar, 1950s, 1960s]
 spectator_fee_jpy: 0
 spectator_notes_en: >
   Car park 2 is closed to visitors, who use car park 3. Goes ahead in rain.
+spectator_notes_ja: 第2駐車場は立ち入り禁止で、見学者は第3駐車場を利用します。雨天決行。
 cutoff_year: 1969
-last_verified: 2026-10-26
+entry_notes_en: |
+  For the time trial in autumn 2026, one car and driver:
+  - ¥20,000
+  - ¥15,000 for club members
+
+  Entries a month before the deadline cost ¥2,000 less. The club may turn cars
+  away if there are too many.
+entry_notes_ja: |
+  2026年秋のタイムトライアルの参加料（1台1名）：
+  - 一般 20,000円
+  - SHCC会員 15,000円
+
+  締切の1か月前までに申し込むと2,000円引きです。参加台数が多い場合は断られることがあります。
+last_verified: 2026-12-25
 photo:
   car_photo: tvr-grantura_shcc_2024

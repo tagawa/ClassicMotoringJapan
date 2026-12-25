@@ -3,10 +3,12 @@ name_en: Nostalgic 2days
 organizer: 株式会社芸文社 (Geibunsha)
 official_url: https://nos2days.com/
 summary_en: >
-  An indoor show of classic cars, mostly Japanese, and the trade that
-  restores them. Its organiser publishes the magazines Nostalgic Hero and
-  Hachimaru Hero. Dealers, parts makers and restoration specialists fill
-  three exhibition halls, and some cars and parts are for sale on the stand.
+  An indoor show of classic cars, mainly from the 1960s to the 1980s, and
+  the trade that restores them. The cars are Japanese and imported. Its
+  organiser publishes the magazines Nostalgic Hero and Hachimaru Hero.
+  Dealers, parts makers and restoration specialists fill three exhibition
+  halls, and many of the cars on their stands are for sale.
+summary_ja: 1960〜1980年代を中心とするクラシックカーと、その再生を手がける業者が集まる屋内展示会です。車は国産も輸入もあります。主催は雑誌「ノスタルジックヒーロー」「ハチマルヒーロー」の出版元です。販売店、パーツメーカー、レストア業者が3つの展示ホールに出展し、各ブースの展示車の多くは購入できます。
 prefecture: Kanagawa
 venue_en: Pacifico Yokohama (Exhibition Halls B, C and D)
 venue_ja: パシフィコ横浜 展示ホールB・C・D
@@ -14,20 +16,48 @@ street_address: 1-1-1 Minatomirai, Nishi, Yokohama, Kanagawa (神奈川県横浜
 lat: 35.4600
 lon: 139.6353
 nearest_station: Minatomirai (Minatomirai line), or Sakuragicho (JR Negishi line, Yokohama Municipal Subway Blue Line)
+nearest_station_ja: みなとみらい駅（みなとみらい線）、桜木町駅（JR根岸線、横浜市営地下鉄ブルーライン）
 access_notes_en: |
   On foot:
-  - about 5 minutes from Minatomirai, through Queen's Square Yokohama and over the
-    footbridge
+  - about 5 minutes from Minatomirai, through Queen's Square Yokohama and over
+    the footbridge
   - about 12 minutes from Sakuragicho
 
-  From Tokyo, Shinagawa, Haneda or Narita, change at Yokohama for the Minatomirai
-  line.
+  From Tokyo, Shinagawa, Shin-Yokohama, Haneda or Narita, change at Yokohama for
+  the Minatomirai line.
+access_notes_ja: |
+  徒歩での所要時間：
+  - みなとみらい駅から約5分（クイーンズスクエア横浜を通り抜け、陸橋を渡る）
+  - 桜木町駅から約12分
+
+  東京駅、品川駅、新横浜駅、羽田空港、成田空港からは、横浜駅でみなとみらい線に乗り換えます。
 spectator_fee_jpy: 4500
 spectator_notes_en: |
   For 2027:
-  - ¥3,500 in advance
+  - ¥3,500 in advance, at 12 bookshops from 28 December or Ticket Pia from 20
+    January
+  - ¥6,500 for two in advance, at Ticket Pia from 20 January
+  - ¥5,500 with a souvenir glass, 5 to 19 January
   - ¥4,500 on the day
 
-  Each ticket includes a ¥1,000 voucher. Free for primary school age and
-  under. Last entry 16:30. Advance sales have not opened.
-last_verified: 2026-12-18
+  Each ticket includes a ¥1,000 voucher. Free with a guardian for primary school
+  age and under, and for registered students of [listed
+  schools](https://nos2days.com/event-guide/#student). Last entry 16:30.
+spectator_notes_ja: |
+  2027年の料金：
+  - 前売券 3,500円（書店12店舗で12月28日から、チケットぴあで1月20日から）
+  - 前売ペア券 6,500円（チケットぴあで1月20日から）
+  - オリジナルグラス付き前売券 5,500円（1月5日〜19日）
+  - 当日券 4,500円
+
+  各券に1人1,000円分の金券が付きます。小学生以下は保護者同伴で無料、[対象校](https://nos2days.com/event-guide/#student)の生徒・学生は登録すれば無料です。最終入場は16:30です。
+photography_notes_en: >
+  Allowed for personal use. Tripods, monopods and live streaming are not
+  allowed. The organiser asks for faces and number plates to be blurred in
+  videos posted online.
+photography_notes_ja: 個人利用の範囲で撮影できます。三脚・一脚の使用と生配信は禁止です。動画をネットに公開する場合は、顔やナンバープレートをぼかすなどの配慮が求められています。
+entry_notes_en: >
+  Owners can apply in advance for one of 10 display places; exhibitors show
+  the other cars.
+entry_notes_ja: 一般オーナーの車両展示は事前応募制で、10台が選ばれます。ほかの車は出展社による展示です。
+last_verified: 2026-12-25

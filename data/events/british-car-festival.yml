@@ -7,6 +7,7 @@ summary_en: >
   A yearly gathering of British cars of every age, from Austin, MG, Jaguar and
   the classic Mini to Lotus, Caterham, Morgan and Aston Martin. First held in
   2025. The 2026 festival was at Wood Forum Hida in Takayama, Gifu.
+summary_ja: 年に一度、年代を問わず英国車が集まるイベントです。オースチン、MG、ジャガー、クラシックミニから、ロータス、ケーターハム、モーガン、アストンマーティンまで並びます。2025年に始まり、2026年は岐阜県高山市のウッドフォーラム飛騨で開催されました。
 prefecture: Aichi
 venue_en: Little World, Inuyama
 venue_ja: 野外民族博物館リトルワールド（犬山市）
@@ -16,6 +17,7 @@ street_address: 90-48 Imai, Inuyama, Aichi (愛知県犬山市今井成沢90-48)
 lat: 35.3731
 lon: 137.0189
 nearest_station: Inuyama (Meitetsu Inuyama line)
+nearest_station_ja: 犬山駅（名鉄犬山線）
 access_notes_en: |
   Gifu Bus from Inuyama station takes about 20 minutes. Inuyama is:
   - about 30 minutes from Meitetsu Nagoya
@@ -24,14 +26,27 @@ access_notes_en: |
   The car park in front of the entrance costs, cash only:
   - ¥1,000 a car
   - ¥500 a motorcycle
+access_notes_ja: |
+  犬山駅から岐阜バスで約20分です。犬山駅までの所要時間：
+  - 名鉄名古屋駅から約30分
+  - 名鉄岐阜駅から約40分
+
+  入口前の駐車場の料金（現金のみ）：
+  - 乗用車 1,000円
+  - バイク 500円
 # About 130 came to Takayama in 2026; the 2027 flyer offers 200 places at Little World.
 typical_scale: About 130 cars, with room for 200 at Little World
+typical_scale_ja: 約130台、リトルワールドでの募集は200台
 # The Q&A on the organiser's page: watching is free, parking is not.
 spectator_fee_jpy: 0
 spectator_notes_en: >
   The main site in 2027 is Little World's car park 3. Visitors use the
   museum's paid car parks.
+spectator_notes_ja: 2027年のメイン会場は、リトルワールドの第3駐車場です。見学者はリトルワールドの有料駐車場を利用します。
+entry_fee_jpy: 5000
 entry_notes_en: >
-  British cars have priority in selection. The 2026 festival had a waiting
-  list for entries.
-last_verified: 2026-12-18
+  The fee includes entry to Little World and a ¥1,000 voucher; passengers
+  take part free. British cars have priority in selection, but BMW Minis and
+  other makes can apply. The 2026 festival had a waiting list for entries.
+entry_notes_ja: 参加費には、リトルワールドの入場料と、園内で使える1,000円の金券が含まれます。同乗者は無料で参加できます。英国車を優先して選考しますが、BMWミニや英国車以外の車も申し込めます。2026年は参加のキャンセル待ちが出ました。
+last_verified: 2026-12-25

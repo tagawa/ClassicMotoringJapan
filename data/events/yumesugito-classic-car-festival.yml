@@ -3,14 +3,17 @@ name_en: Showa-Heisei Classic Car Festival at Agri Park Yumesugito
 name_ja: 昭和平成クラシックカーフェスティバル in アグリパークゆめすぎと
 organizer: 日本旧軽車会 (Nihon Kyukeisha-kai)
 # The club has no site of its own. This post reproduces its flyer and entry form.
+# The flyer's ミニカー, in the list of eligible vehicles, is the microcar class, not models.
 official_url: https://minkara.carview.co.jp/userid/2251740/blog/49407885/
 summary_en: >
-  Up to 100 vehicles built between 1946 and 2000, plus prewar ones: cars, kei
-  cars, motorcycles, three-wheelers and sidecars, Japanese and imported.
-  Miniature cars, supercars and the Copen are accepted from any year. Each
-  meeting features particular models; in 2027 the Mini, the Skyline GT-R, the
-  Datsun Bluebird 310 to 320 and Mitsubishi cars. There are 20 swap meet
-  stalls.
+  Up to 100 vehicles built between 1946 and 2000, plus prewar ones: cars,
+  kei cars, motorcycles, three-wheelers and sidecars, Japanese and imported.
+  Microcars, supercars and the Copen are accepted from any year. Each
+  meeting features particular models; in 2027 the Mini, the Skyline GT-R,
+  the Datsun Bluebird 310 to 320, the Sunny, Mitsubishi cars and kei cars.
+  There are 20 swap meet stalls, and in 2027 a band plays at 11:00 and
+  13:00.
+summary_ja: 1946〜2000年に生産された車と戦前車が最大100台並ぶ展示会です。国産・輸入を問わず、普通車、軽自動車、二輪、三輪、サイドカーが参加できます。ミニカー、スーパーカー、コペンは年式不問です。毎回特集車種があり、2027年はミニ、スカイラインGT-R、ダットサン・ブルーバード（310〜320型）、サニー、三菱車、軽自動車です。スワップミートは20店舗で、2027年は11:00と13:00にバンドの演奏があります。
 prefecture: Saitama
 venue_en: Michi-no-eki Agri Park Yumesugito, promenade
 venue_ja: アグリパークゆめすぎと遊歩道
@@ -19,9 +22,17 @@ street_address: 823-2 Saiba, Sugito, Saitama (埼玉県北葛飾郡杉戸町才�
 lat: 36.0250
 lon: 139.7688
 typical_scale: Up to 100 vehicles
+typical_scale_ja: 最大100台
 spectator_fee_jpy: 0
 spectator_notes_en: >
   Goes ahead in rain.
+spectator_notes_ja: 雨天決行。
 photography_notes_en: Allowed.
+photography_notes_ja: 撮影可。
 cutoff_year: 2000
-last_verified: 2026-11-25
+entry_fee_jpy: 2500
+entry_notes_en: >
+  Places are first come, first served. The fee includes a ¥500 voucher for
+  the park's restaurant and catering.
+entry_notes_ja: 先着順です。参加費には、会場の食堂とケータリングで使える500円の食券が付きます。
+last_verified: 2026-12-25

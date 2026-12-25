@@ -110,10 +110,15 @@ def list_phrase(parts: list[str]) -> str:
     return " and ".join(filter(None, [", ".join(parts[:-1]), *parts[-1:]])).lower().capitalize()
 
 
-def event_notes_phrase(ev: dict) -> str | None:
-    """The event page's notes, named for the edition page's link to them. None if it has none."""
-    kinds = [kind for kind, present in (
+def event_note_kinds(ev: dict) -> list[str]:
+    """The kinds of notes an event page carries, for the edition page's link to them."""
+    return [kind for kind, present in (
         ("access", ev.get("nearest_station") or ev.get("access_notes_en")),
         ("spectator", ev.get("spectator_notes_en")),
         ("photography", ev.get("photography_notes_en"))) if present]
+
+
+def event_notes_phrase(ev: dict) -> str | None:
+    """The text of that link. None if the event has no notes."""
+    kinds = event_note_kinds(ev)
     return f"{list_phrase(kinds)} notes" if kinds else None

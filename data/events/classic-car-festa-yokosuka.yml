@@ -8,10 +8,12 @@ official_url: https://kyu-syafest-y-ec.jimdosite.com/
 # Verny Park and the 2026 car count are from JAF Mate's 2026 listing
 # (jafmate.jp/car/traffic_topics_20260305_1198848.html).
 summary_en: >
-  Q-FES is a one-day show of 150 to 200 Japanese and imported cars built up to
-  1995, or approved by the organising committee. It has food stalls, a market
-  and a stage. 2027 is the 4th, and moves to Mikasa Park from Verny Park,
-  where the 3rd showed about 50 cars in March 2026.
+  Q-FES is a one-day show of 150 to 200 Japanese and imported cars built up
+  to 1995, or approved by the organising committee. It has about 40 food and
+  market stalls, a stage and a public vote on the cars. 2027 is the 4th, and
+  moves to Mikasa Park from Verny Park, the main site in March 2026, when
+  about 50 cars were shown.
+summary_ja: 1995年以前に生産された車と実行委員会が認めた車が、国産・輸入を問わず150〜200台並ぶ1日限りの展示会です。通称はQ-FESです。飲食やマルシェなど約40店舗が出店し、ステージと展示車の人気投票もあります。2027年は第4回で、会場がヴェルニー公園から三笠公園に移ります。2026年3月の前回は、ヴェルニー公園を主会場に約50台が展示されました。
 prefecture: Kanagawa
 venue_en: Mikasa Park, special display area
 venue_ja: 三笠公園 特設展示エリア
@@ -20,10 +22,18 @@ street_address: 82 Inaokacho, Yokosuka, Kanagawa (神奈川県横須賀市稲岡
 lat: 35.2854
 lon: 139.6740
 nearest_station: Yokosuka-chuo (Keikyu main line), about 15 minutes' walk
+nearest_station_ja: 横須賀中央駅（京急本線）、徒歩約15分
 typical_scale: 150 to 200 cars
+typical_scale_ja: 150〜200台
 spectator_fee_jpy: 0
 spectator_notes_en: >
   Goes ahead in rain; cancelled in a storm. The display cars leave from
   15:00; the market stays open until 16:00.
+spectator_notes_ja: 雨天決行、荒天中止。展示車両は15:00から退場し、マルシェは16:00まで続きます。
 cutoff_year: 1995
-last_verified: 2026-12-04
+entry_fee_jpy: 5500
+entry_notes_en: >
+  Entries for 2027 close on 15 January. The committee selects the cars, by
+  lot if there are too many. A place in the VIP corner costs ¥50,000.
+entry_notes_ja: 2027年の締切は1月15日です。実行委員会の選考があり、応募多数の場合は抽選となります。VIPコーナーの参加費は50,000円です。
+last_verified: 2026-12-25

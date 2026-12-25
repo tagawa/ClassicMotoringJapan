@@ -6,13 +6,20 @@ official_url: https://nostalgic-car.com/
 # The site's gallery has 2022 to 2024 in Nagoya, 2025 as the Aichi Nostalgic
 # Car Parade, and 2026 at Tokugawa-en.
 summary_en: |
-  A display of cars built up to 2005 and a parade, THE Tokugawa RUN, from
-  Tokugawa-en garden through Nagoya. In 2027 the cars are shown at:
-  - Higashi Betsuin temple, 10:00 to 16:00
+  A display of cars, motorcycles and three-wheelers built up to 2005 and a
+  parade, THE Tokugawa RUN, from Tokugawa-en garden through Nagoya. It dates
+  from 1990. In 2027 the display is at:
+  - Higashi Betsuin temple, 10:00 to 16:00, with trade stalls and food trucks
   - Tokugawa-en, 9:00 to 11:30
 
-  The parade runs from Tokugawa-en to Higashi Betsuin. For the Mazda Cosmo
-  Sport's 60th anniversary, rotary-engined cars of any year are accepted.
+  The parade runs from Tokugawa-en to Higashi Betsuin. For the rotary engine's
+  60th anniversary, rotary-engined cars of any year are accepted.
+summary_ja: |
+  2005年までに製造された四輪・二輪・三輪の展示と、徳川園から名古屋の街を走るパレード「THE 徳川 RUN」です。1990年に始まりました。2027年の展示会場：
+  - 東別院：10:00〜16:00、企業・ショップの出展とキッチンカーあり
+  - 徳川園：9:00〜11:30
+
+  パレードは徳川園から東別院まで走ります。ロータリーエンジン誕生60周年を記念し、ロータリー車は年式を問わず参加できます。
 prefecture: Aichi
 venue_en: Higashi Betsuin and Tokugawa-en
 venue_ja: 東別院・徳川園
@@ -29,7 +36,18 @@ spectator_notes_en: |
   - Sunday 14 March: by the Nagoya Expressway, avoiding the centre
 
   The exact routes are still to be announced.
+spectator_notes_ja: |
+  日曜日は名古屋ウィメンズマラソンの交通規制があるため、パレードは日によって異なるコースが検討されています：
+  - 3月13日（土）：市内の歴史ある街並みや名所を巡るコース
+  - 3月14日（日）：名古屋高速道路を使い、市内中心部を避けるコース
+
+  詳しいコースはまだ発表されていません。
 cutoff_year: 2005
+entry_fee_jpy: 10000
 entry_notes_en: >
-  The first 20 rotary-engined cars enter free.
-last_verified: 2026-12-18
+  The fee is for either the display or the parade. The first 20
+  rotary-engined cars enter free. Replicas are accepted. Entries for 2027
+  close on 14 February, or earlier if full, and the organiser selects if
+  there are too many.
+entry_notes_ja: 参加費は、展示かパレードのどちらか一方の料金です。ロータリー車は先着20台が無料です。レプリカも参加できます。2027年の締切は2月14日で、申込状況により早まることがあります。申込多数の場合は事務局が選考します。
+last_verified: 2026-12-25

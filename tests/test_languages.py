@@ -327,6 +327,22 @@ class JapaneseProseTests(unittest.TestCase):
         self.assertIn("spectator_notes_ja", message)
         self.assertIn("spectator_notes_en", message)
 
+    def edition_page(self, extra: str) -> str:
+        write_event(self.data, "meet", extra=extra)
+        write_instance(self.data, "meet", 2026, instance_yaml("meet", 2026, "2026-10-18", "2026-10-18", extra=CARS))
+        build_site(self.data, self.tmp / "site")
+        return (self.tmp / "site/ja/events/meet/2026/index.html").read_text(encoding="utf-8")
+
+    def test_an_edition_page_links_to_the_event_pages_notes(self):
+        self.assertIn('<a href="../../../events/meet/">アクセス・観覧・撮影の案内</a>', self.edition_page(self.FULL))
+
+    def test_the_link_names_only_the_notes_the_event_has(self):
+        self.assertIn(">観覧の案内</a>", self.edition_page(
+            "spectator_notes_en: Goes ahead in rain.\nspectator_notes_ja: 雨天決行。\n"))
+
+    def test_no_link_from_an_edition_page_without_japanese_prose(self):
+        self.assertNotIn("の案内</a>", self.edition_page("spectator_notes_en: Goes ahead in rain.\n"))
+
     def test_an_event_with_no_japanese_prose_builds_without_it(self):
         html = self.build("summary_en: A morning meeting.\nspectator_notes_en: Goes ahead in rain.\n")
         self.assertNotIn("morning meeting", html)

@@ -14,6 +14,7 @@ from markupsafe import Markup, escape
 
 from formatting import (WEEKDAYS_JA, fmt_domain, fmt_entry_fee, fmt_entry_fee_ja, fmt_fee, fmt_fee_ja, fmt_month_ja, fmt_range_ja,
                         fmt_span, fmt_span_ja, fmt_weekday, mark_ja, prose_blocks, prose_html, prose_para, prose_text)
+from page_meta import event_note_kinds
 from settings import COUNTRIES, PREFECTURES_JA
 from validate import PROSE_JA, BuildError
 
@@ -546,6 +547,15 @@ def group_text(page: dict, lang: str) -> dict:
     }
 
 
+def notes_link_ja(ev: dict) -> str | None:
+    """The edition page's link to the event page's notes. None until those notes are in Japanese."""
+    if not any(ja in ev for ja in PROSE_JA.values()):
+        return None
+    names = {"access": "アクセス", "spectator": "観覧", "photography": "撮影"}
+    kinds = [names[kind] for kind in event_note_kinds(ev)]
+    return f"{'・'.join(kinds)}の案内" if kinds else None
+
+
 def row_text(r: dict, lang: str) -> dict:
     """What a row says in another language, laid over its English text. English has none."""
     if lang != "ja":
@@ -587,8 +597,7 @@ def row_text(r: dict, lang: str) -> dict:
         "car_columns": [{**c, "label": {"entry_no": "番号", "year": "年式", "make": "メーカー", "model": "モデル",
                                         "colour": "色"}[c["key"]]} for c in r["car_columns"]],
         "videos": [{**v, "title": f"{name} {label}、{v['label_ja'] or v['label']}"} for v in r["videos"]],
-        # The edition page's link to the event page's notes has no Japanese wording yet.
-        "event_notes": None,
+        "event_notes": notes_link_ja(ev),
         "description": f"{status}{name} {label}の{parts_phrase}。{when}、{venue}、{PREFECTURES_JA[r['prefecture']]}。",
     }
     if r["chart"]:

@@ -6,12 +6,17 @@ organizer: 日本旧軽車会 (Nihon Kyukeisha-kai)
 official_url: https://minkara.carview.co.jp/userid/2251740/blog/49403344/
 # The flyer prints 平成21年 beside 2000; Heisei 21 is 2009. The club's other flyers
 # give 平成12年 (2000), and the post says 2000, so 2000 is taken.
+# The flyer names three car parks and "others"; the club's later post names two (city hall,
+# chamber of commerce), so no number is given. Its ミニカー, in the list of eligible vehicles,
+# is the microcar class, not models.
 summary_en: >
-  Up to 100 vehicles built between 1946 and 2000, plus prewar ones, shown at
-  three car parks around Sano city hall during the city's New Year food
-  festival. Cars, kei cars, motorcycles and three-wheelers are accepted,
-  Japanese and imported. Miniature cars, supercars, the Copen and Mitsuoka cars
-  are accepted from any year. There are 5 swap meet stalls.
+  Up to 100 vehicles built between 1946 and 2000, plus prewar ones, shown in
+  car parks around Sano city hall during the city's New Year food festival.
+  Cars, kei cars, motorcycles and three-wheelers are accepted, Japanese and
+  imported. Microcars, supercars, the Copen and Mitsuoka cars are accepted
+  from any year. The 2027 meeting features Nissan, Toyota and Mitsubishi
+  cars and 360 cc kei cars. There are 5 swap meet stalls.
+summary_ja: 佐野市の新春の食イベント「さのうんめぇもんまつり」に合わせ、佐野市役所周辺の駐車場に最大100台が並ぶ展示会です。対象は1946〜2000年に生産された車と戦前車で、国産・輸入を問わず、普通車、軽自動車、二輪、三輪が参加できます。ミニカー、スーパーカー、コペン、光岡自動車の車は年式不問です。2027年は日産車、トヨタ車、三菱車、360ccの軽自動車を特集します。スワップミートは5店舗です。
 prefecture: Tochigi
 venue_en: Sano City Hall and nearby car parks
 venue_ja: 佐野市役所駐車場ほか
@@ -22,10 +27,19 @@ lon: 139.5784
 access_notes_en: >
   Visitors park at the city hall or in the car parks around Sano Yakuyoke
   Daishi, which is busy with New Year visits that weekend.
+access_notes_ja: 見学者は市役所の駐車場か、佐野厄除け大師周辺の駐車場を利用します。大師の周辺は、この週末も初詣で混み合います。
 typical_scale: Up to 100 vehicles
+typical_scale_ja: 最大100台
 spectator_fee_jpy: 0
 spectator_notes_en: >
   Goes ahead in rain.
+spectator_notes_ja: 雨天決行。
 photography_notes_en: Allowed.
+photography_notes_ja: 撮影可。
 cutoff_year: 2000
-last_verified: 2026-11-25
+entry_fee_jpy: 2500
+entry_notes_en: >
+  The fee includes a ¥500 voucher for the food festival. Entries for 2027
+  are full.
+entry_notes_ja: 参加費には、まつり会場で使える500円の食券が付きます。2027年の募集は満員のため締め切られました。
+last_verified: 2026-12-25

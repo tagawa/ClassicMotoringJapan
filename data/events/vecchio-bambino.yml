@@ -7,11 +7,13 @@ official_url: https://vecchiobambino.com/
 # (/2026_1/ spring, /2026_2/ autumn) and the old paths 404: repoint source_url then.
 summary_en: >
   A two-day charity rally around Okayama Prefecture, first run in 2011 and
-  held every spring and autumn since 2015. Both 2026 events left Okayama
-  Gokoku Shrine on the Saturday, stopped overnight at a hot-spring town, and
-  finished at the Okayama Plaza Hotel on the Sunday. Entry centres on European
-  cars built up to 1995, with priority for 1973 or earlier; American and
-  Japanese cars are also accepted.
+  held every spring and autumn since 2015. It raises money for disaster
+  recovery and the schooling of children bereaved by traffic accidents. It
+  leaves Okayama Gokoku Shrine on the Saturday and finishes at the Okayama
+  Plaza Hotel on the Sunday. Entry centres on European cars built up to
+  1995, with priority for 1973 or earlier; American and Japanese cars are
+  also accepted.
+summary_ja: 岡山県内を2日間かけて巡るチャリティーラリーで、2011年に始まり、2015年からは春と秋の年2回開催されています。被災地の復興と交通遺児の就学を支援しています。土曜日に岡山縣護國神社をスタートし、日曜日に岡山プラザホテルでゴールします。参加車は1995年までに製造されたヨーロッパ車が中心で、1973年以前の車が優先されます。アメリカ車と国産車も参加できます。
 prefecture: Okayama
 venue_en: Okayama Gokoku Shrine (start)
 venue_ja: 岡山縣護國神社（スタート）
@@ -19,16 +21,34 @@ street_address: 3-21 Okuichi, Naka-ku, Okayama (岡山県岡山市中区奥市3-
 lat: 34.6573
 lon: 133.9551
 access_notes_en: >
-  Buses bound for Saidaiji from JR Okayama station take about 20 minutes to the
-  Gokoku Jinja-mae stop, then it's about a 10-minute walk. The checkpoints after
-  the start are spread across the prefecture, and most of them need a car to reach.
+  Ryobi buses bound for Saidaiji from JR Okayama station take about 20
+  minutes to the Gokoku Jinja-mae stop, about 8 minutes' walk away. The
+  Higashiyama tram terminus is about 15 minutes' walk. The checkpoints after
+  the start are spread across the prefecture, and most of them need a car to
+  reach.
+access_notes_ja: JR岡山駅から両備バスの西大寺方面行きで約20分、「護国神社前」下車、徒歩約8分です。路面電車の終点、東山からは徒歩約15分です。スタート後のチェックポイントは県内各地にあり、多くは車がないと行けません。
 typical_eras: [1950s, 1960s, 1970s]
 typical_scale: Around 60 to 80 cars
+typical_scale_ja: 約60〜80台
 spectator_fee_jpy: 0
 spectator_notes_en: >
   The cars stop at every checkpoint, and the organiser asks spectators to
   wait at one; some have no spectator parking. Published times are for the
   lead car, and the last car can be up to 45 minutes behind. The final
   timetable appears on the official site about a week before each event.
+spectator_notes_ja: 参加車はすべてのチェックポイントに立ち寄ります。主催者は、チェックポイントで待つよう観覧者に呼びかけています。観覧者用の駐車場がない場所もあります。発表される時刻は先頭車両のもので、最後尾は最大45分ほど遅れます。最終的な時刻表は、毎回約1週間前に公式サイトに掲載されます。
 cutoff_year: 1995
-last_verified: 2026-10-05
+entry_notes_en: |
+  For spring 2027, a car and two people:
+  - ¥209,000
+  - ¥198,000 for those who took part in 2026
+
+  This covers the Saturday night's hotel, meals and parties. The committee
+  selects the cars, and order of application does not count.
+entry_notes_ja: |
+  2027年春の参加費（1台2名、税込）：
+  - 209,000円
+  - 2026年の参加者は198,000円
+
+  土曜日の宿泊、食事、パーティーの費用を含みます。参加車両は先着順ではなく、実行委員会が選考します。
+last_verified: 2026-12-25

@@ -5,31 +5,50 @@ organizer: La Festa 1000 by FORZA S.p.A.
 official_url: https://www.lafesta-primavera.com/
 # 2027 is the 18th running; 2020 was cancelled for the pandemic.
 summary_en: >
-  A four-day touring rally of about 1,100 to 1,200 km, run every spring since
-  2009. About 50 to 60 cars leave Atsuta Jingu in Nagoya and finish at Okazaki
-  Park in Kyoto; the route between changes each year, through the Tokai, Kinki
-  and Hokuriku regions. Entry is for cars built between 1919 and 1972, plus any
-  the organising committee approves specially; replicas are not accepted. Its
-  autumn sister is [La Festa Autunno](https://classicmotoringjapan.com/events/la-festa-autunno/).
+  A four-day touring rally of about 1,100 to 1,200 km, run every spring
+  since 2009 except 2020. About 50 to 60 cars leave Atsuta Jingu in Nagoya
+  and finish at Okazaki Park in Kyoto; the route changes each year, and in
+  2027 goes by Shima, Shirahama and Awaji Island. Entry is for cars built
+  between 1919 and 1972, plus any the organising committee approves;
+  replicas are not accepted. Its autumn sister is [La Festa
+  Autunno](https://classicmotoringjapan.com/events/la-festa-autunno/).
+summary_ja: 4日間で約1,100〜1,200kmを走るツーリングラリーで、2009年から2020年を除く毎年春に開催されています。約50〜60台が名古屋の熱田神宮をスタートし、京都の岡崎公園でゴールします。途中のルートは毎年変わり、2027年は志摩、白浜、淡路島を通ります。対象は1919〜1972年に製造された車と、組織委員会が特に認めた車で、レプリカは参加できません。秋には姉妹イベントの[ラ フェスタ アウトゥンノ](https://classicmotoringjapan.com/ja/events/la-festa-autunno/)があります。
 prefecture: Aichi
 venue_en: Atsuta Jingu, Nagoya (start)
 venue_ja: 熱田神宮（名古屋市、スタート）
 street_address: 1-1-1 Jingu, Atsuta, Nagoya, Aichi (愛知県名古屋市熱田区神宮1-1-1)
 lat: 35.1259
 lon: 136.9109
-nearest_station: Jingu-mae (Meitetsu Nagoya Line), or Jingu-nishi on the Meijo subway line
+nearest_station: Jingu-mae (Meitetsu Nagoya Line), or Atsuta Jingu Nishi on the Meijo subway line
+nearest_station_ja: 神宮前駅（名鉄名古屋本線）、熱田神宮西駅（地下鉄名城線）
 access_notes_en: >
   The checkpoints after the start are spread over six or more prefectures and
   change each year; most of them need a car to reach. The finish at Okazaki
   Park is walkable from Higashiyama station on the Tozai subway line.
+access_notes_ja: スタート後のチェックポイントは6つ以上の府県にわたり、毎年変わります。多くは車がないと行けません。ゴールの岡崎公園へは、地下鉄東西線の東山駅から歩いて行けます。
 typical_eras: [Prewar, 1940s, 1950s, 1960s]
 # 50 on the 2026 entry list; the 2027 outline expects about 60.
 typical_scale: About 50 to 60 cars
+typical_scale_ja: 約50〜60台
 # No Primavera page states a fee. Set free by the owner (2026-11-08), as for Autunno:
 # a rally on public roads from the same organiser.
 spectator_fee_jpy: 0
 spectator_notes_en: >
   About three weeks beforehand the organiser publishes a timetable giving an
   arrival window for every checkpoint. Windows shift with traffic on the day.
+spectator_notes_ja: 各チェックポイントの通過予定時刻は、約3週間前に公式サイトで公開されます。当日の道路状況により前後します。
 cutoff_year: 1972
-last_verified: 2026-11-08
+entry_notes_en: |
+  For 2027, a car and two people:
+  - ¥950,000
+  - ¥900,000 for Veteran Car Club Tokyo members
+
+  This covers all hotels and meals. Entries close on 29 January 2027, and the
+  committee selects the cars.
+entry_notes_ja: |
+  2027年の参加費（1台2名）：
+  - 950,000円
+  - ヴェテランカークラブ東京の会員は900,000円
+
+  全日程の宿泊と食事を含みます。締切は2027年1月29日で、参加車両は選考で決まります。
+last_verified: 2026-12-25
