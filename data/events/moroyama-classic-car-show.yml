@@ -10,6 +10,7 @@ summary_en: >
   Copen and German cars are accepted from any year. The 2027 show features 360cc
   kei cars, German cars, British cars and the Mini Cooper. It is a display only,
   with no swap meet or catering. First held in 2026.
+summary_ja: 1946〜2000年に生産された車と戦前車が最大100台並ぶ展示会です。国産・輸入を問わず、四輪、二輪、三輪が参加できます。光岡自動車の車、スーパーカー、コペン、ドイツ車は年式不問です。2027年は360ccの軽自動車、ドイツ車、英国車、ミニクーパーを特集します。展示のみで、スワップミートとケータリングはありません。2026年に始まりました。
 prefecture: Saitama
 venue_en: Moroyama Sogo Park car park
 venue_ja: 毛呂山総合公園駐車場
@@ -17,9 +18,17 @@ street_address: 443 Oyagi, Moroyama, Saitama (埼玉県入間郡毛呂山町大�
 lat: 35.9211
 lon: 139.3086
 typical_scale: Up to 100 vehicles
+typical_scale_ja: 最大100台
 spectator_fee_jpy: 0
 spectator_notes_en: >
   Goes ahead in rain.
+spectator_notes_ja: 雨天決行。
 photography_notes_en: Allowed.
+photography_notes_ja: 撮影可。
 cutoff_year: 2000
-last_verified: 2026-11-27
+entry_fee_jpy: 2500
+entry_notes_en: >
+  Places are first come, first served. Clubs enter with five vehicles or
+  more.
+entry_notes_ja: 先着順です。クラブ単位での参加は5台以上です。
+last_verified: 2026-12-25

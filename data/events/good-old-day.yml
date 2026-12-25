@@ -6,6 +6,7 @@ summary_en: >
   A show of classic cars and motorcycles built in 1990 or earlier, or of the
   same type, with a swap meet and food trucks. From the organisers of the
   Nagoya Classic Car Meeting.
+summary_ja: 1990年以前の車とバイク、またはその同型車が並ぶ展示会です。スワップミートとキッチンカーの出店もあります。ナゴヤクラシックカーミーティングの主催者が開催します。
 prefecture: Shizuoka
 venue_en: Shizuoka Ecopa Stadium, car park 9
 venue_ja: 静岡エコパスタジアム 第9駐車場
@@ -15,16 +16,36 @@ street_address: 2300-1 Aino, Fukuroi, Shizuoka (静岡県袋井市愛野2300-1)
 lat: 34.7491
 lon: 137.9784
 nearest_station: Aino (JR Tokaido line)
+nearest_station_ja: 愛野駅（JR東海道本線）
 # The organiser's 15 minutes from Aino is to the park; the 17 is Ecopa's own figure
 # (ecopa.jp/parking/).
 access_notes_en: >
-  The park is about 15 minutes' walk from Aino station. Car park 9 is on its east
-  side, about 17 minutes' walk from the stadium.
+  The park is about 15 minutes' walk from Aino station, or 8 minutes by car
+  from the Kakegawa interchange on the Tomei Expressway. Car park 9 is on
+  its east side, about 17 minutes' walk from the stadium.
+access_notes_ja: 公園までは愛野駅から徒歩約15分、東名高速の掛川ICから車で約8分です。第9駐車場は公園の東側にあり、スタジアムから徒歩約17分です。
 # Adults 500 yen; junior high school age and younger free.
 spectator_fee_jpy: 500
 spectator_notes_en: >
   Free for junior high school pupils and younger. Goes ahead in light rain;
-  may be postponed in severe weather. The stage and parade times and the
-  visitors' car park are not announced.
+  may be postponed in severe weather. Pets are allowed on a lead. The stage
+  and parade times and the visitors' car park are not announced.
+spectator_notes_ja: 中学生以下は無料です。小雨決行、荒天の場合は順延されることがあります。ペットはリードをつければ同伴できます。ステージとパレードの時刻、来場者用の駐車場は未発表です。
 cutoff_year: 1990
-last_verified: 2026-12-21
+entry_notes_en: |
+  Entry fees:
+  - Car: ¥5,000
+  - Motorcycle: ¥2,000
+  - Club of up to 8 cars: ¥50,000
+  - Club of up to 8 motorcycles: ¥20,000
+
+  The closing date is not announced.
+entry_notes_ja: |
+  参加費：
+  - 四輪車 5,000円
+  - バイク 2,000円
+  - クラブ（四輪車8台まで） 50,000円
+  - クラブ（バイク8台まで） 20,000円
+
+  締切日は未発表です。
+last_verified: 2026-12-25

@@ -7,10 +7,11 @@ organizer: モグラハウス (Mogura House)
 official_url: https://www.mogurahouse.com/release/
 summary_en: >
   Vintage cars and old motorcycles, Japanese and imported, built up to 1995,
-  in the plaza outside Kofu station's north exit. There are also talk shows, a
-  flea market and kitchen cars. The 25 October 2026 running was postponed to 3
-  January 2027. October's announcement had a stage show and a 14:00 parade
-  through Kofu; January's lists neither.
+  in the plaza outside Kofu station's north exit. The January 2027 flyer
+  names American cars, Porsches, Skylines and cars with pop-up headlights.
+  There are also talk shows, a flea market and kitchen cars. The 25 October
+  2026 running was postponed to 3 January 2027.
+summary_ja: 甲府駅北口の広場に、1995年までに生産された国産・輸入のビンテージカーと旧いバイクが並ぶ展示会です。2027年1月のチラシは、アメリカ車、ポルシェ、スカイライン、リトラクタブルライトの車を挙げています。トークショーやフリーマーケット、キッチンカーもあります。2026年10月25日の開催は、2027年1月3日に延期されました。
 prefecture: Yamanashi
 venue_en: Yocchabare Hiroba, Kofu station north exit
 venue_ja: 甲府駅北口 よっちゃばれ広場
@@ -20,11 +21,16 @@ street_address: 2-2-1 Kitaguchi, Kofu, Yamanashi (山梨県甲府市北口2丁�
 lat: 35.6677
 lon: 138.5701
 nearest_station: Kofu (JR Chuo line, Minobu line)
+nearest_station_ja: 甲府駅（JR中央本線、身延線）
 # Free entry and 雨天決行 are on the January 2027 flyer (minkara: userid/2251740/blog/49466223/).
 spectator_fee_jpy: 0
 spectator_notes_en: >
   Goes ahead in rain. Show cars arrive between 8:30 and 9:30.
+spectator_notes_ja: 雨天決行。展示車両は8:30〜9:30に搬入されます。
 cutoff_year: 1995
+entry_fee_jpy: 3000
 entry_notes_en: >
   Vehicles are entered on the day, except those carried over from October.
-last_verified: 2026-12-18
+  Motorcycles cost ¥500.
+entry_notes_ja: エントリーは当日受付のみです。10月にエントリーした車両は、そのまま展示できます。二輪は500円です。
+last_verified: 2026-12-25

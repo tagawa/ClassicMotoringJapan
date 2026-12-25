@@ -9,6 +9,7 @@ summary_en: >
   at Akune harbour, with a swap meet and local food stalls. Cars are to be from
   1989 or earlier and motorcycles from 1998 or earlier, as a guide; rare vehicles
   of historical interest are accepted from any year. First held in 2027.
+summary_ja: 阿久根の港に、旧い自動車、オートバイ、かつて農作業などに使われた発動機が集まる展示会です。スワップミートと地元グルメの出店もあります。対象の目安は自動車が1989年以前、オートバイが1998年以前で、歴史的な背景のある希少な車両は年式不問です。2027年が初開催です。
 prefecture: Kagoshima
 venue_en: Akune Oshima ferry landing
 venue_ja: 阿久根大島行渡船場前 特設会場
@@ -16,13 +17,35 @@ street_address: 10 Harumicho, Akune, Kagoshima (鹿児島県阿久根市晴海�
 lat: 32.0291
 lon: 130.1919
 nearest_station: Akune (Hisatsu Orange Railway), about 15 minutes' walk
+nearest_station_ja: 阿久根駅（肥薩おれんじ鉄道）、徒歩約15分
 typical_scale: About 150 vehicles
+typical_scale_ja: 約150台
 spectator_fee_jpy: 0
 spectator_notes_en: |
   - 9:30: road safety blessing by a Shinto priest
   - 10:00: rice cakes thrown to the crowd
-  - 13:00: prize draw
+  - 12:00: prize draw
 
-  Cancelled in heavy rain. Visitor parking is not announced.
+  Visitors can sit in a police car or on a police motorcycle for photos, and vote for their favourite vehicle. Cancelled in heavy rain. Visitor parking is not announced.
+spectator_notes_ja: |
+  - 9:30：交通安全祈願祭
+  - 10:00：餅まき
+  - 12:00：抽選会
+
+  パトカーや白バイに乗って記念撮影ができ、展示車両の人気投票もあります。大雨の場合は中止です。来場者用の駐車場は未発表です。
 cutoff_year: 1989
-last_verified: 2026-12-21
+entry_notes_en: |
+  Entry fees, paid on the day:
+  - Cars: ¥2,000
+  - Motorcycles: ¥1,000
+  - Stationary engines: ¥2,000
+
+  Entries close on 20 February 2027. Places are first come, first served, and go by lot if more than 150 apply. Vehicles louder than 100 dB are refused, and none may leave before 14:00.
+entry_notes_ja: |
+  参加費（当日払い）：
+  - 自動車 2,000円
+  - オートバイ 1,000円
+  - 発動機 2,000円
+
+  締切は2027年2月20日です。先着順で、150台を超えた場合は抽選となります。排気音が100dBを超える車両は入場できません。14:00まで途中退場はできません。
+last_verified: 2026-12-25

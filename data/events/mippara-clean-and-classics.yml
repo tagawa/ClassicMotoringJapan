@@ -8,6 +8,7 @@ summary_en: >
   operator. At the first, in August 2025, the owners also picked up litter
   along the pavements around the park, which is the "Clean" in the name.
   January 2027's is the fourth.
+summary_ja: 県立相模原公園で、公園の指定管理者と共催する朝の旧車展示です。名前の「Clean」は、2025年8月の第1回で、オーナーたちが公園周辺の歩道のごみ拾いもしたことに由来します。2027年1月は第4回です。
 prefecture: Kanagawa
 venue_en: Sagamihara Park, event plaza
 venue_ja: 県立相模原公園 イベント広場
@@ -15,13 +16,19 @@ street_address: 3277 Shimomizo, Minami, Sagamihara, Kanagawa (神奈川県相模
 lat: 35.5316
 lon: 139.3879
 nearest_station: Harataima (JR Sagami line)
+nearest_station_ja: 原当麻駅（JR相模線）
 # Buses and parking: https://www.kanagawa-park.or.jp/sagamihara/access.html, read 2026-12-22.
 access_notes_en: |
   - From Harataima station: about 5 minutes by bus to Sagamihara Koen-mae (相模原公園前).
   - From Sagami-Ono station (Odakyu line), north exit: about 20 minutes by bus to the same stop.
   - By car: the central car park charges ¥310 to ¥610 at weekends. The west car park is free.
+access_notes_ja: |
+  - 原当麻駅から：バスで約5分、「相模原公園前」下車
+  - 小田急線相模大野駅北口から：バスで約20分、同じ停留所で下車
+  - 車：中央駐車場は土日祝日310〜610円、西駐車場は無料
 spectator_fee_jpy: 0
 spectator_notes_en: >
   If it rains on 24 January 2027, the event moves to 31 January. Visitors
   can sit in an Isuzu Bellett for photos from 10:30 to 11:00, free of charge.
-last_verified: 2026-12-22
+spectator_notes_ja: 2027年1月24日が雨天の場合は、1月31日に延期されます。10:30〜11:00には、いすゞ・ベレットに乗って無料で写真を撮れます。
+last_verified: 2026-12-25

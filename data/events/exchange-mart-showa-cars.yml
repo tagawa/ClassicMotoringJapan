@@ -9,6 +9,7 @@ summary_en: >
   first registered in the Showa era, which ended in January 1989; imports go
   by year of manufacture. Exchange Mart held New Year and summer Showa-car
   meetings at Oiso Long Beach from 2005 to 2023.
+summary_ja: 1999年から続く趣味人のスワップミート「エクスチェンジマート」の中で開かれる、昭和のクルマの集まりです。昭和の品を扱う「昭和蚤の市」も同時開催されます。対象は初年度登録が昭和の車で、輸入車は生産年で判断されます。大磯ロングビーチでは2005〜2023年に、新年会と納涼会が開かれていました。
 prefecture: Kanagawa
 venue_en: Oiso Long Beach, car park 1
 venue_ja: 大磯ロングビーチ 第一駐車場
@@ -16,6 +17,10 @@ street_address: 546 Kokufuhongo, Oiso, Naka District, Kanagawa (神奈川県中�
 # OSM's pin for Oiso Long Beach, as SHCC's; the organiser's map does not place car park 1.
 lat: 35.3009
 lon: 139.2822
+access_notes_en: >
+  By car, about 1 minute from the Oiso-nishi interchange on the Seisho
+  Bypass, or 2 km from the Oiso interchange on the Odawara-Atsugi Road.
+access_notes_ja: 車では、西湘バイパス大磯西ICから約1分、小田原厚木道路大磯ICから約2kmです。
 # From the December 2026 flyer, on the front page and productoiso.html. The visitors' page
 # (product2.html) still gives the ordinary swap meets' 500 yen.
 spectator_fee_jpy: 1000
@@ -23,6 +28,11 @@ spectator_notes_en: >
   Tickets are sold on the day only. Children below high school age get in
   free, and parking is free. Visitors are admitted until 10:00. Visitors'
   cars cannot enter the stall area. Goes ahead in rain.
+spectator_notes_ja: 入場券は当日券のみです。高校生未満は入場無料、駐車場も無料です。入場は10:00で締め切られます。見学者の車は出店エリアに入れません。雨天決行。
+entry_fee_jpy: 3000
 entry_notes_en: >
-  Cars come as stalls, booked ahead by registered members.
-last_verified: 2026-12-18
+  All places are booked in advance. December 2026 is full, with none
+  available on the day. A stall costs ¥5,000 and is for registered members
+  only.
+entry_notes_ja: 完全予約制です。2026年12月は定員に達し、当日枠はありません。出店は5,000円で、登録会員に限られます。
+last_verified: 2026-12-25

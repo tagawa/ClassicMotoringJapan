@@ -12,6 +12,15 @@ summary_en: |
   - Subaru 360, Honda N360 and Step Van
 
   The Fiats, Beetles and Minis are the old models only.
+summary_ja: |
+  小型のクラシックカーのオーナーが集まるピクニックで、車のそばでフリーマーケットも開かれます。エントリーできる車種：
+
+  - 日産パオ、フィガロ、Be-1、エスカルゴ、ラシーン
+  - フィアット500、124、126、パンダ、アウトビアンキ
+  - ミニ、フォルクスワーゲン・ビートル、タイプ2、ルノー4
+  - スバル360、ホンダN360、ステップバン
+
+  フィアット、ビートル、ミニは旧モデルに限られます。
 prefecture: Hyogo
 venue_en: Arimafuji Park, temporary car park
 venue_ja: 兵庫県立有馬富士公園 臨時駐車場
@@ -20,11 +29,16 @@ street_address: 1091-2 Fukushima, Sanda, Hyogo (兵庫県三田市福島1091-2)
 lat: 34.9113
 lon: 135.2212
 nearest_station: Shin-Sanda (JR Takarazuka line)
+nearest_station_ja: 新三田駅（JR宝塚線）
 # From https://www.hyogo-park.or.jp/arimafuji/contents/access/, read 2026-12-22.
 access_notes_en: |
   - Bus: from Shin-Sanda station, Shinki Bus route 20 to Arimafuji Koen-mae (有馬富士公園前), 5 minutes
   - Walk: about 2 km, 30 minutes, from Shin-Sanda station
   - Car: about 15 minutes from the Kobe-Sanda or Sanda-nishi interchange. Visitors use car parks 1, 2 and 3, which are free
+access_notes_ja: |
+  - バス：新三田駅から神姫バス20番系統で5分、「有馬富士公園前」下車
+  - 徒歩：新三田駅から約2km、約30分
+  - 車：神戸三田IC、三田西ICからそれぞれ約15分。見学者は無料の第1〜第3駐車場を利用します
 # "入場無料" in Kiss Press's report on the March 2025 event; the organiser gives no visitor
 # price for 2027, only an entry fee per car.
 spectator_fee_jpy: null
@@ -32,4 +46,11 @@ spectator_notes_en: >
   Admission was free in March 2025. Cancelled if it rains, with no rain date; the
   decision is posted on Instagram the day before. The toilets are about 5 minutes' walk away,
   by car parks 1 and 2. Dogs are allowed on a lead. Smoking and open fires are not.
-last_verified: 2026-12-22
+spectator_notes_ja: 2025年3月は入場無料でした。雨天中止で予備日はなく、前日にInstagramで告知されます。トイレは徒歩約5分の第1・第2駐車場にあります。犬はリードをつければ同伴できます。喫煙と火器の使用は禁止です。
+entry_fee_jpy: 2000
+entry_notes_en: >
+  Entries for 2027 open at 8:00 on 1 January. The fee is per car, in cash,
+  with no charge for passengers. Cars arrive between 9:00 and 11:00 and stay
+  until 14:00; latecomers park outside.
+entry_notes_ja: 2027年のエントリーは1月1日8:00に始まります。参加費は1台分の料金で、同乗者は無料、支払いは現金のみです。入場は9:00〜11:00、退場は14:00以降です。遅れた車は会場内に駐車できません。
+last_verified: 2026-12-25

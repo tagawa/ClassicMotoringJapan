@@ -5,21 +5,29 @@ organizer: All Japan old car Club 実行委員会 (the club's committee)
 # Its page gives a contact email, which does not go here.
 official_url: https://sites.google.com/view/syouwa-nonorimonoinhasimoto/
 summary_en: >
-  A display of 100 Japanese and imported cars built in 2000 or earlier, in the
-  car park of a prefectural gymnasium. It is held together with Wakayama
-  Festival, a vintage clothing, craft and food market with music inside the
-  gymnasium. In April 2026 the same club ran a larger gathering at the former
-  Nanki-Shirahama airport.
+  A display of 100 Japanese and imported cars built in 2000 or earlier, or
+  approved by the organiser, in the car park of a prefectural gymnasium. It
+  is held together with Wakayama Festival, a vintage clothing, craft and
+  food market with music inside the gymnasium. In April 2026 the same club
+  ran a larger gathering at the former Nanki-Shirahama airport.
+summary_ja: 県立体育館前の駐車場に、2000年以前に製造された国産車・輸入車と、主催者が認めた車が100台並ぶ展示会です。体育館内で開かれる、古着、クラフト、飲食、音楽の「和歌山フェスティバル」との同時開催です。同じクラブは2026年4月に、南紀白浜空港の跡地でより大規模な集まりを開きました。
 prefecture: Wakayama
 venue_en: Hashimoto Gymnasium (car park in front)
 venue_ja: 和歌山県立橋本体育館前駐車場
 # No lat/lon: GSI's point for this address reverse-geocodes to another district.
 street_address: 454 Kitababa, Hashimoto, Wakayama (和歌山県橋本市北馬場454)
 typical_scale: 100 cars
+typical_scale_ja: 100台
 # No source gives an admission price.
 spectator_fee_jpy: null
 spectator_notes_en: >
   Wakayama Festival is open from 10:00 to 16:00. The car display is cancelled in severe
   weather, decided two days before.
+spectator_notes_ja: 和歌山フェスティバルは10:00〜16:00です。車両展示は荒天中止で、2日前に判断されます。
 cutoff_year: 2000
-last_verified: 2026-12-22
+entry_fee_jpy: 3000
+entry_notes_en: >
+  Entries for 2027 closed early, once 100 cars had applied. The fee is paid
+  in cash on the day, and cars arrive between 9:30 and 10:30.
+entry_notes_ja: 2027年の募集は、100台に達したため締め切られました。参加費は当日、現金で支払います。車両の受付は9:30〜10:30です。
+last_verified: 2026-12-25

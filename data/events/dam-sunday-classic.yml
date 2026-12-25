@@ -9,6 +9,7 @@ summary_en: >
   A monthly gathering of classic cars at a viewpoint on Lake Kusaki, the
   reservoir behind Kusaki Dam, normally on the third Sunday. Most cars are
   British, European and Japanese models from the 1950s to the 1970s.
+summary_ja: 草木ダムのダム湖、草木湖を望む展望地に旧車が集まる月例ミーティングで、通常は第3日曜日に開かれます。1950〜70年代の英国車、欧州車、国産車が中心です。
 prefecture: Gunma
 venue_en: Mikagehara Viewpoint (Lake Kusaki)
 venue_ja: みかげ原展望地（草木湖）
@@ -20,12 +21,13 @@ typical_eras: [1950s, 1960s, 1970s]
 # No source gives an admission price.
 spectator_fee_jpy: null
 spectator_notes_en: >
-  Visitors may come in a car of any age. The viewpoint has no vending
-  machines. In August 2026 the meeting moved to another car park because a
-  fallen tree blocked the entrance; the club announces such changes on its
-  blog.
+  Visitors may come in a car of any age. In August 2026 the meeting moved to
+  another car park because a fallen tree blocked the entrance; the club
+  announces such changes on its blog.
+spectator_notes_ja: 見学者の車は年式不問です。2026年8月は倒木で入口が通れず、別の駐車場で開催されました。会場や日程の変更は、クラブのブログで告知されます。
 # Stated by Jack Historic Car Club, which ran the meeting until 2026 (http://jhcc.blog99.fc2.com/).
 cutoff_year: 1980
 entry_notes_en: >
   Owners come and go as they please, with no registration or membership fee.
-last_verified: 2026-12-22
+entry_notes_ja: 集合も解散も自由で、登録や会費はありません。
+last_verified: 2026-12-25
