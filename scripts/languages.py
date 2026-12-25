@@ -284,7 +284,7 @@ TEXT = {
         "watching": "観覧",
         "photography": "撮影",
         "entering": "車両エントリー",
-        "what_youll_see": "車両の年代",
+        "what_youll_see": "展示車両",
         "organiser": "主催",
         "source": "情報元",
         # The sources are Japanese, so a Japanese page has nothing to warn of.

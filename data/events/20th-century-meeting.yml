@@ -4,11 +4,11 @@ name_ja: 20世紀ミーティング
 organizer: 20世紀ミーティング実行委員会 (20th Century Meeting Committee, at KYOWA Classic Car & Life Station)
 official_url: https://niigata-kankou.or.jp/event/detail_44046.html
 summary_en: >
-  An owners' meeting for cars and motorcycles of every kind built up to 2010,
-  held each spring and autumn since 2021 on the Shinano riverside in Sanjo. A
-  few later cars are also on display. The spring 2026 meeting had 128 cars and
-  26 motorcycles, built from the late 1950s to about 2008. There are also food
-  trucks, a flea market and a clear-out auction.
+  An owners' meeting for cars and motorcycles of every kind first registered
+  by 2010, held each spring and autumn since 2021 on the Shinano riverside in
+  Sanjo. A few later vehicles are also on display. Owners present their cars,
+  and there are food trucks, a flea market and a clear-out auction.
+summary_ja: 2010年までに初年度登録された車とバイクのオーナーが、ジャンルを問わず集まる交流会です。三条市の信濃川河川敷で、2021年から毎年春と秋に開催されています。2010年より新しい車両も少数展示されます。愛車紹介、キッチンカー、フリーマーケット、断捨離オークションもあります。
 prefecture: Niigata
 venue_en: Mizbering Sanjo
 venue_ja: ミズベリング三条
@@ -16,9 +16,20 @@ street_address: 167-1 Kamisugoro, Sanjo, Niigata (新潟県三条市上須頃167
 lat: 37.6345
 lon: 138.9430
 nearest_station: Kita-Sanjo (JR Yahiko line)
+nearest_station_ja: 北三条駅（JR弥彦線）
 access_notes_en: >
   About 20 minutes on foot from Kita-Sanjo. By bus, the Sanjo Bosai Station and
   Sanjo Keibajo-mae stops are beside the site.
+access_notes_ja: 北三条駅から徒歩約20分です。バスは「三条防災ステーション」「三条競馬場前」の停留所が会場のすぐそばです。
 typical_scale: Up to 135 cars and 35 motorcycles
+typical_scale_ja: 最大で車135台、バイク35台
 spectator_fee_jpy: 0
-last_verified: 2026-12-18
+entry_fee_jpy: 3500
+entry_notes_en: >
+  Motorcycles cost ¥2,500. Fees are paid in cash on the day and include a ¥500
+  voucher for the food trucks. For spring 2027, entry forms must arrive by
+  post by 23 March. Vehicles arrive between 8:00 and 9:30. Heavily modified
+  ones may be refused, and those that can't be driven may come on a
+  transporter.
+entry_notes_ja: バイクは2,500円です。当日現金払いで、キッチンカーで使える500円のお買い物券が付きます。2027年春の申込書は郵送で、締切は3月23日必着です。車両の入庫は8:00〜9:30です。大幅な改造車は入場を断られることがあります。自走できない車両は積載車で入場できます。
+last_verified: 2026-12-25

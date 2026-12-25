@@ -6,6 +6,7 @@ summary_en: >
   A beachside show and swap meet for air-cooled Volkswagens, with air-cooled
   Porsches also accepted. The cars are parked by type and compete for awards.
   2027's is the ninth.
+summary_ja: 海水浴場の駐車場で開かれる、空冷フォルクスワーゲンのカーショーとスワップミートです。空冷ポルシェも参加できます。車はタイプ別に並び、各賞が選ばれます。2027年で9回目です。
 prefecture: Wakayama
 venue_en: Kataonami Beach, car park
 venue_ja: 片男波海水浴場 駐車場
@@ -15,12 +16,17 @@ street_address: 3-11 Wakauraminami, Wakayama (和歌山県和歌山市和歌浦�
 lat: 34.1821
 lon: 135.1709
 typical_scale: Up to about 400 cars
+typical_scale_ja: 最大約400台
 # The organiser states a parking charge but no admission price.
 spectator_fee_jpy: null
 spectator_notes_en: >
   In 2026 visitors with other cars used the right-hand car park, facing the
   sea, for ¥500. Goes ahead in rain, but may stop early or be cancelled if a
   weather warning is issued.
+spectator_notes_ja: 2026年は、ほかの車で来た見学者は海に向かって右側の駐車場（500円）を利用しました。雨天決行ですが、警報が出た場合は早期終了または中止となることがあります。
 entry_notes_en: >
-  In 2026 show cars entered on the day for ¥3,500, parking included.
-last_verified: 2026-12-22
+  Show cars enter on the day. In 2026 the fee was ¥3,500, parking included,
+  and cars arriving after noon could not win awards. Water-cooled Volkswagens
+  use the visitors' car park.
+entry_notes_ja: カーショーは当日エントリーのみです。2026年の参加費は駐車料金込みで3,500円で、正午以降に来た車はアワードの対象外でした。水冷フォルクスワーゲンは一般駐車場を利用します。
+last_verified: 2026-12-25

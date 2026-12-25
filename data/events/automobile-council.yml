@@ -4,21 +4,39 @@ name_ja: オートモビル カウンシル
 organizer: AUTOMOBILE COUNCIL実行委員会 (Automobile Council Committee)
 official_url: https://automobile-council.com/
 summary_en: >
-  A three-day spring show at Makuhari Messe built around heritage cars, held every
-  year since 2016. Dealers show cars for sale, in principle built 25 or more years ago,
-  beside stands from carmakers and owners' clubs, a market for automobilia, an art
-  gallery, talks and live music. The 2026 show had 39,688 visitors over three days.
+  A three-day spring show at Makuhari Messe built around heritage cars, held
+  every year since 2016. Dealers show cars for sale, in principle built 25 or
+  more years ago, beside stands from carmakers and owners' clubs, a market for
+  automobilia, an art gallery, talks and live music. The 2026 show had 151
+  vehicles and 39,688 visitors.
+summary_ja: 幕張メッセで毎年春に3日間開催される、ヘリテージカーを中心とした展示会です。2016年に始まりました。販売店が、原則として製造から25年以上たった車を展示・販売します。自動車メーカーやオーナーズクラブのブース、自動車関連グッズのマルシェ、アートギャラリー、トークセッション、音楽ライブもあります。2026年は車両151台が展示され、39,688人が来場しました。
 prefecture: Chiba
 venue_en: Makuhari Messe
 venue_ja: 幕張メッセ
 street_address: 2-1 Nakase, Mihama, Chiba (千葉県千葉市美浜区中瀬2-1)
 lat: 35.6473
 lon: 140.0347
-nearest_station: Kaihimmakuhari (JR Keiyo line)
+nearest_station: Kaihimmakuhari (JR Keiyo line), about 5 minutes' walk
+nearest_station_ja: 海浜幕張駅（JR京葉線）、徒歩約5分
 spectator_fee_jpy: null
 spectator_notes_en: |
-  Tickets for 2027 are not on sale yet. In 2026 a day ticket cost:
+  Tickets for 2027 are not on sale yet. The 2026 show was open from 10:00 to 18:00, and a day ticket cost:
   - from ¥8,000 at the door
   - from ¥7,500 in advance
+  - ¥4,000 from 14:00 on Sunday
   - ¥2,000 for students at the weekend
-last_verified: 2026-12-18
+
+  Children of primary school age or younger got in free with an adult.
+spectator_notes_ja: |
+  2027年のチケットはまだ発売されていません。2026年の開場時間は10:00〜18:00で、1日券の料金は次のとおりでした：
+  - 当日券 8,000円から
+  - 前売券 7,500円から
+  - 日曜日の14:00以降 4,000円
+  - 学生（土・日曜日） 2,000円
+
+  小学生以下は、保護者同伴で無料でした。
+entry_notes_en: >
+  Dealers, carmakers and clubs show the cars. Owners' clubs that want a stand
+  contact the organiser.
+entry_notes_ja: 車両は販売店、メーカー、クラブが展示します。オーナーズクラブとしての出展は、事務局への問い合わせが必要です。
+last_verified: 2026-12-25

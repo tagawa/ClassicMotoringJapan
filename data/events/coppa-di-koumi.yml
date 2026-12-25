@@ -4,11 +4,12 @@ name_ja: コッパ ディ 小海
 organizer: コッパ ディ 小海 実行委員会 (Coppa di Koumi organising committee), with the town of Koumi as co-organiser
 official_url: https://www.coppadikoumi.com/
 summary_en: >
-  A two-day rally below Yatsugatake in Nagano, based at the Gateaux Kingdom
-  Koumi hotel; the 35th ran in April 2026. Saturday is a regularity run of
-  about 240 km on public roads, and Sunday is a two-heat hill climb in the
+  A two-day rally below Yatsugatake in Nagano, held since 1990 and based at
+  the Gateaux Kingdom Koumi hotel. Saturday is a regularity run on public
+  roads, about 240 km in 2026, and Sunday is a two-heat hill climb in the
   hotel grounds. Entry is for classic cars built in the 1970s or earlier, plus
   any the organiser admits.
+summary_ja: 長野県の八ヶ岳のふもとで1990年から開催されている、2日間のラリーです。ガトーキングダム小海を拠点に、土曜日は公道でのレギュラリティ・ラン（2026年は約240km）、日曜日はホテル敷地内のコースで2ヒートのヒルクライムを行います。対象は1970年代までに生産されたクラシックカーと、主催者が参加を認めた車です。
 prefecture: Nagano
 venue_en: Gateaux Kingdom Koumi, Matsubarako Kogen (start and finish)
 venue_ja: ガトーキングダム小海（松原湖高原、スタート・ゴール）
@@ -17,7 +18,33 @@ venue_ja: ガトーキングダム小海（松原湖高原、スタート・ゴ�
 lat: 36.0558
 lon: 138.4140
 nearest_station: Matsubarako (JR Koumi line), about 5 km away in a straight line
-typical_scale: About 60 cars
+nearest_station_ja: 松原湖駅（JR小海線）、直線距離で約5km
+typical_scale: About 60 cars, plus 20 on Saturday only
+typical_scale_ja: 約60台、ほかに土曜日のみの参加が20台
 # The organiser's site thanks the spectators who come each year but states no admission.
 spectator_fee_jpy: null
-last_verified: 2026-12-21
+spectator_notes_en: |
+  Planned times for 2027:
+  - Saturday: cars presented and started from 10:00, finish at 17:00
+  - Sunday: hill climb from 10:00
+
+  The hotel takes only people taking part on the nights of 16 and 17 April.
+spectator_notes_ja: |
+  2027年の予定：
+  - 土曜日：10:00から車両紹介とスタート、17:00ゴール
+  - 日曜日：10:00からヒルクライム
+
+  4月16日と17日の夜、ホテルは大会関係者の貸切りです。
+entry_notes_en: |
+  For 2027, a car and two people:
+  - Both days: ¥160,000, including Saturday night's hotel and meals
+  - Saturday only: ¥70,000, including lunch
+
+  Forms and payment must arrive by 26 February 2027, or earlier if places fill. The committee then selects the cars, and refunds those it turns down.
+entry_notes_ja: |
+  2027年の参加費（1台2名）：
+  - 2日間 160,000円（土曜日の宿泊と食事を含む）
+  - ONE DAY（土曜日のみ） 70,000円（昼食を含む）
+
+  申込書類と参加費の締切は2027年2月26日必着で、定数に達した場合は早まることがあります。締切後に実行委員会が車両を選定し、不受理の場合は全額返金されます。
+last_verified: 2026-12-25

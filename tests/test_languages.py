@@ -288,6 +288,11 @@ class JapaneseProseTests(unittest.TestCase):
         build_site(self.data, self.tmp / "site")
         return (self.tmp / "site/ja/events/meet/index.html").read_text(encoding="utf-8")
 
+    def test_the_heading_over_a_vehicle_count_is_not_about_age(self):
+        page = self.build(self.FULL)
+        self.assertIn("<dt>展示車両</dt>", page)
+        self.assertNotIn("車両の年代", page)
+
     def refusal(self, extra: str) -> str:
         with self.assertRaises(BuildError) as caught:
             self.build(extra)

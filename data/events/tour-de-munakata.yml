@@ -5,12 +5,14 @@ organizer: ツール・ド・ムナカタ運営事務局 (the event's office)
 official_url: https://www.td-munakata.com/
 # No cutoff_year: the entry page gives no build year, only that cars are road-registered,
 # in original condition and not replicas.
-summary_en: |
+summary_en: >
   A two-day classic car show at Munakata Taisha, a World Heritage shrine, held
-  since 2019.
-
-  On Sunday, cars also leave the shrine on a touring rally around Munakata, and
-  finish back there.
+  since 2019. Motorcycles are shown too, and there are food trucks and
+  dealers' stands. Vehicles must be road-registered and, in principle, in
+  original condition; replicas are not accepted. On Sunday, cars also leave
+  the shrine on a touring rally around Munakata and nearby towns, scored
+  partly on quizzes and games at the checkpoints, and finish back there.
+summary_ja: 世界遺産の宗像大社で2日間開催されるクラシックカーの展示会で、2019年に始まりました。バイクも展示され、キッチンカーや自動車ディーラーも出展します。対象は車検があり、原則としてオリジナルの状態を保った車両で、レプリカは参加できません。日曜日は、宗像大社を発着点に宗像市と周辺の市町村を巡るツーリングラリーもあり、チェックポイントでのクイズやゲームの得点も順位に影響します。
 prefecture: Fukuoka
 venue_en: Munakata Taisha (Hetsu-miya)
 venue_ja: 宗像大社（辺津宮）
@@ -19,16 +21,35 @@ street_address: 2331 Tashima, Munakata, Fukuoka (福岡県宗像市田島2331)
 lat: 33.8311
 lon: 130.5145
 nearest_station: Togo (JR Kagoshima line)
+nearest_station_ja: 東郷駅（JR鹿児島本線）
 access_notes_en: >
   From Togo station, a Nishitetsu bus takes about 15 minutes to Munakata
   Taisha-mae, beside the shrine.
+access_notes_ja: 東郷駅から西鉄バスで約15分、宗像大社のすぐそばの「宗像大社前」で下車します。
 typical_scale: Up to 50 cars and 30 motorcycles on display, and 40 cars in the rally
+typical_scale_ja: 展示は最大で車50台、バイク30台、ラリーは40台
 # The entry page lists only exhibitors' and entrants' fees.
 spectator_fee_jpy: null
 spectator_notes_en: |
   - Saturday: display 10:00 to 16:00
-  - Sunday: rally from 9:00, display 10:00 to 16:00
+  - Sunday: rally 9:00 to 16:00, display 10:00 to 16:00
 
-  Goes ahead in rain, but may be cancelled if the weather reaches warning
-  level.
-last_verified: 2026-12-21
+  Goes ahead in rain, but may be cancelled if the weather reaches warning level.
+spectator_notes_ja: |
+  - 土曜日：展示 10:00〜16:00
+  - 日曜日：ラリー 9:00〜16:00、展示 10:00〜16:00
+
+  雨天決行ですが、警報級の天候の場合は中止となることがあります。
+entry_notes_en: |
+  Entry fees:
+  - Display, per day: ¥2,000 for a car, ¥1,000 for a motorcycle, paid on the day
+  - Rally: ¥35,000 for a car and two people, ¥30,000 for one person, lunch included
+
+  Owners send photos of the vehicle with the entry, and the organiser selects from them.
+entry_notes_ja: |
+  参加費：
+  - 展示（1日） 車2,000円、バイク1,000円（当日払い）
+  - ラリー 2名参加35,000円、1名参加30,000円（昼食を含む）
+
+  申込時に車両の写真を送り、主催者の審査を受けます。
+last_verified: 2026-12-25

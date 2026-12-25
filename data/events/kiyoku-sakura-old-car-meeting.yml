@@ -11,6 +11,7 @@ summary_en: >
   lined with about 400 cherry trees and closed to traffic for the day. The meeting is
   part of the Kiyoku Sakura Festival, which also has food stalls, stage
   performances, live music and Awa Odori dancing. Highly modified cars are not accepted.
+summary_ja: 約400本の桜が並ぶ約700mの清久さくら通りを通行止めにし、両側に2000年までに生産された車を最大110台展示します。清久さくらまつりの催しの一つで、まつりでは模擬店、ステージ、バンド演奏、阿波踊りもあります。大きく改造した車は参加できません。
 prefecture: Saitama
 venue_en: Kiyoku Sakura-dori (Kiyoku industrial estate entrance)
 venue_ja: 清久さくら通り（清久工業団地入口）
@@ -20,15 +21,29 @@ street_address: Kiyokucho, Kuki, Saitama (埼玉県久喜市清久町)
 lat: 36.0726
 lon: 139.6341
 nearest_station: Kuki (JR Utsunomiya line, Tobu Isesaki line)
+nearest_station_ja: 久喜駅（JR宇都宮線、東武伊勢崎線）
 access_notes_en: |
   - Bus: from Kuki station's west exit, the Asahi Bus for 菖蒲仲橋 to 清久農協前 (Kiyoku Nokyo-mae), about 8 minutes, then 1 minute on foot
-  - Car: about 2 km from the Kuki interchange on the Tohoku Expressway
+  - Car: about 2 km from the Kuki interchange on the Tohoku Expressway or Shiraoka-Shobu on the Ken-O Expressway
   - Parking: at Kiyoku Community Centre and Kiyoku primary school
+access_notes_ja: |
+  - バス：久喜駅西口から朝日バス「菖蒲仲橋」行きで約8分、「清久農協前」下車、徒歩1分
+  - 車：東北道の久喜IC、圏央道の白岡菖蒲ICから約2km
+  - 駐車場：清久コミュニティセンター、清久小学校
 typical_scale: Up to 110 cars
+typical_scale_ja: 最大110台
 spectator_fee_jpy: null
 spectator_notes_en: >
   The street closes to traffic at 8:30 and the car display ends at 15:00. In
   2026 the festival opened at 10:00. Goes ahead in light rain; cancelled in
   heavier rain.
+spectator_notes_ja: 通りは8:30から通行止めになり、車両展示は15:00に終わります。2026年のまつりは10:00に始まりました。小雨決行、雨天中止。
 cutoff_year: 2000
-last_verified: 2026-12-20
+entry_fee_jpy: 1500
+entry_notes_en: >
+  Paid on the day, with a packed lunch and tea included. Entry is by fax,
+  first come, first served, and closes on 21 March 2027 or once 110 cars have
+  entered. Cars must be road-legal and driven there, not brought on a
+  transporter. Nothing may be sold at the display.
+entry_notes_ja: 当日払いで、昼の弁当とお茶が付きます。申込はFAXで、先着順です。締切は2027年3月21日ですが、110台に達した時点で終了します。車検に通る状態で自走できる車に限り、積載車での持ち込みはできません。会場での物販もできません。
+last_verified: 2026-12-25
