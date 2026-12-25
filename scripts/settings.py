@@ -21,9 +21,9 @@ CONTENT_SIGNAL = "search=yes, ai-input=yes, ai-train=no"
 # The same three preferences in the IETF AIPREF vocabulary (draft-ietf-aipref-vocab), for
 # crawlers that read that working group's Content-Usage rule rather than Cloudflare's.
 CONTENT_USAGE = "search=y, ai-use=y, train-ai=n"
-# ARD renamed its manifest; the old path is still what scanners and older consumers read.
+# ARD v1.0 has consumers fetch both names; the same document is served at each.
 ARD_PATH = ".well-known/ard.json"
-ARD_PREDECESSOR_PATH = ".well-known/ai-catalog.json"
+AI_CATALOG_PATH = ".well-known/ai-catalog.json"
 UID_DOMAIN = "classicmotoringjapan.com"
 # Public by design: search engines fetch /<key>.txt to confirm a ping came from this site.
 # Changing it only means the next deploy resubmits every page (see scripts/indexnow.py).

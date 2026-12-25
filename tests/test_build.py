@@ -9,6 +9,7 @@ import json
 import re
 import unittest
 import xml.etree.ElementTree as ET
+from pathlib import Path
 from urllib.parse import urljoin
 
 import yaml
@@ -502,12 +503,12 @@ class BuildOutputTests(unittest.TestCase):
     def test_llms_txt_marks_an_edition_that_is_not_going_ahead(self):
         self.assertIn("): Shizuoka. 3 Nov 2026; 3 Nov 2027 (cancelled).", self.out_text("llms.txt"))
 
-    def test_the_manifest_is_served_from_the_current_and_the_predecessor_path(self):
-        """ARD moved to /.well-known/ard.json; the scanner and older consumers still read
-        the predecessor path, and the document is the same either way."""
+    def test_the_manifest_is_served_at_both_well_known_names(self):
+        """ARD v1.0 has a consumer fetch both names, and the document is the same at either."""
         current = self.out_text(".well-known/ard.json")
         self.assertEqual(current, self.out_text(".well-known/ai-catalog.json"))
-        self.assertEqual(json.loads(current)["specVersion"], "1.0")
+        # The AI Catalog version ARD v1.0 pins, not ARD's own number.
+        self.assertEqual(json.loads(current)["specVersion"], "0.9")
 
     def test_robots_txt_names_the_manifest_as_an_entry_source(self):
         self.assertIn(f"Agentmap: {settings.SITE_URL}/.well-known/ard.json",
@@ -522,17 +523,31 @@ class BuildOutputTests(unittest.TestCase):
                 self.assertEqual(urljoin(f"{settings.SITE_URL}/{page}", found.group(1)),
                                  f"{settings.SITE_URL}/{target}", page)
 
+    def test_every_page_links_llms_txt_as_what_describes_it(self):
+        for page, html in self.pages.items():
+            found = re.search(r'<link rel="describedby" href="([^"]*)"', html)
+            self.assertIsNotNone(found, page)
+            self.assertEqual(urljoin(f"{settings.SITE_URL}/{page}", found.group(1)), f"{settings.SITE_URL}/llms.txt", page)
+
+    def test_llms_txt_does_not_claim_every_record_is_the_organisers_own(self):
+        # Some editions are sourced from a listing or a report, where the organiser has no page to link.
+        self.assertNotIn("organiser's own page", self.out_text("llms.txt"))
+        self.assertIn("otherwise a listing or report of the event", self.out_text("llms.txt"))
+
     def test_ard_manifest_matches_the_published_catalog_schema(self):
         catalog = self.out_json(".well-known/ai-catalog.json")
         self.assertEqual(set(catalog), {"specVersion", "host", "entries"})
-        self.assertEqual(catalog["specVersion"], "1.0")
         self.assertEqual(catalog["host"]["displayName"], settings.SITE_NAME)
         self.assertEqual(len(catalog["entries"]), 3)
         for entry in catalog["entries"]:
             where = entry["identifier"]
-            self.assertRegex(where, r"^urn:air:classicmotoringjapan\.com(:[a-zA-Z0-9._-]+){2}$")
+            self.assertRegex(where, r"^urn:air:classicmotoringjapan\.com:[a-z]+/[a-z]+$")
             self.assertTrue(entry["displayName"], where)
             self.assertRegex(entry["type"], r"^[a-z]+/[\w.+-]+$", where)
+            # Pages types a file by its extension, and the entry has to declare what is served.
+            served = {".json": "application/json", ".ics": "text/calendar", ".txt": "text/plain"}
+            self.assertEqual(entry["type"], served[Path(entry["url"]).suffix], where)
+            self.assertNotRegex(" ".join(entry["representativeQueries"]), r"\b20\d\d\b", "a year goes stale")
             self.assertNotIn("data", entry, "an entry carries url or data, never both")
             self.assertTrue(2 <= len(entry["representativeQueries"]) <= 5, where)
 
@@ -576,14 +591,14 @@ class FeedMatchesPagesTests(unittest.TestCase):
         "venue": lambda r: r["venue"], "prefecture": lambda r: r["prefecture"],
         "street_address": lambda r: r["street_address"], "cutoff_year": lambda r: r["cutoff_year"],
         "lat": lambda r: r["pin"] and r["pin"]["lat"], "lon": lambda r: r["pin"] and r["pin"]["lon"],
-        "all_day": lambda r: not r["is_timed"], "spectator_fee_jpy": lambda r: r["fee"],
+        "venue_ja": lambda r: r["venue_ja"], "spectator_fee_jpy": lambda r: r["fee"],
     }
 
     @classmethod
     def setUpClass(cls):
         tmp = temp_dir(cls)
         data = tmp / "data"
-        write_event(data, "meet", extra="street_address: 1-1 Test, Shizuoka (静岡県テスト市1-1)\n"
+        write_event(data, "meet", extra="venue_ja: テスト公園\nstreet_address: 1-1 Test, Shizuoka (静岡県テスト市1-1)\n"
                                          "lat: 34.9756\nlon: 138.3828\ncutoff_year: 1975\n")
         write_instance(data, "meet", 2026, instance_yaml("meet", 2026, "2026-11-03", "2026-11-03"))
         # Its own venue and nothing else: inherits no address and no pin.
@@ -611,6 +626,47 @@ class FeedMatchesPagesTests(unittest.TestCase):
         for ident, r in self.rows.items():
             for key, page_value in self.SHARED.items():
                 self.assertEqual(self.feed[ident].get(key), page_value(r), f"{ident}: {key}")
+
+
+class FeedFieldsTests(unittest.TestCase):
+    """What the feed says about hours, entering a car and Japanese (spec 8.1; review of 2026-12-25)."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = temp_dir(cls)
+        data = cls.tmp / "data"
+        hours = 'start_time: "10:00"\nend_time: "17:00"\n'
+        write_event(data, "meet", extra="entry_fee_jpy: 0\nentry_notes_en: |\n  Entry fees:\n  - Car: ¥2,000\n  - Motorcycle: ¥1,000\n")
+        write_instance(data, "meet", 2026, instance_yaml("meet", 2026, "2026-11-03", "2026-11-03", extra=hours))
+        write_instance(data, "meet", 2027, instance_yaml("meet", 2027, "2027-11-03", "2027-11-04", extra=hours))
+        write_instance(data, "meet", 2028, instance_yaml("meet", 2028, "2028-11-03", "2028-11-03", status="cancelled"))
+        write_event(data, "plain")
+        write_instance(data, "plain", 2027, instance_yaml("plain", 2027, "2027-05-01", "2027-05-01"))
+        build_site(data, cls.tmp / "site")
+        feed = json.loads((cls.tmp / "site/api/events.json").read_text(encoding="utf-8"))
+        cls.feed = {e["id"]: e for e in feed["events"]}
+
+    def test_an_edition_with_no_hours_recorded_is_not_called_all_day(self):
+        for ident, e in self.feed.items():
+            self.assertNotIn("all_day", e, ident)
+        self.assertNotIn("start_time", self.feed["plain-2027"])
+
+    def test_hours_over_several_days_are_marked_as_each_days(self):
+        self.assertIs(self.feed["meet-2027"]["hours_each_day"], True)
+        self.assertNotIn("hours_each_day", self.feed["meet-2026"])
+        self.assertNotIn("hours_each_day", self.feed["plain-2027"])
+
+    def test_entry_fee_and_notes_are_on_the_latest_edition_going_ahead_only(self):
+        self.assertEqual(self.feed["meet-2027"]["entry_fee_jpy"], 0)
+        self.assertEqual(self.feed["meet-2027"]["entry_notes_en"], "Entry fees: Car: ¥2,000; Motorcycle: ¥1,000.")
+        for ident in ("meet-2026", "meet-2028", "plain-2027"):
+            self.assertNotIn("entry_fee_jpy", self.feed[ident], ident)
+            self.assertNotIn("entry_notes_en", self.feed[ident], ident)
+
+    def test_every_record_links_a_japanese_page_the_build_wrote(self):
+        for ident, e in self.feed.items():
+            self.assertTrue(e["url_ja"].startswith(f"{settings.SITE_URL}/ja/"), ident)
+            self.assertTrue((self.tmp / "site" / e["url_ja"].removeprefix(settings.SITE_URL + "/") / "index.html").is_file(), ident)
 
 
 class NotFoundPageTests(unittest.TestCase):
@@ -740,6 +796,10 @@ class AboutPageTests(unittest.TestCase):
         # Wording is left free; the one claim a visitor must not miss is pinned.
         self.assertIn("Not affiliated with any event or organiser.", self.html)
 
+    def test_does_not_claim_every_source_is_the_organisers_own(self):
+        self.assertNotIn("organiser's own site, flyer or announcement.", self.html)
+        self.assertIn("a listing or report of it", self.html)
+
     def test_says_where_to_report_an_error(self):
         self.assertIn('href="https://github.com/tagawa/ClassicMotoringJapan/issues"', self.html)
 
@@ -797,7 +857,8 @@ class SiteCopyTests(unittest.TestCase):
         self.assertIn("Japanese and imported", self.html("about/index.html"))
 
     def test_the_about_page_does_not_list_the_language_model_index(self):
-        self.assertNotIn("llms.txt", self.html("about/index.html"))
+        # What a visitor reads: every page's head links it, for agents.
+        self.assertNotIn("llms.txt", self.html("about/index.html").split("<main>", 1)[1])
 
     def test_google_calendar_steps_are_folded_away(self):
         self.assertRegex(self.html("index.html"),

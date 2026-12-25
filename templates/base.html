@@ -34,8 +34,9 @@
 <link rel="icon" href="{{ root }}static/favicon.svg" type="image/svg+xml">
 {# The feed is in English, so its name is marked English on a page in another language. #}
 <link rel="alternate" type="text/calendar" title="{{ site_name }} events" href="{{ ics_url }}"{{ mark_en }}>
+<link rel="describedby" href="{{ root }}llms.txt">
 <link rel="ard" href="{{ root }}{{ ard_path }}">
-<link rel="ai-catalog" href="{{ root }}{{ ard_predecessor_path }}">
+<link rel="ai-catalog" href="{{ root }}{{ ai_catalog_path }}">
 
 <!-- Fathom - beautiful, simple website analytics -->
 <script src="https://cdn.usefathom.com/script.js" data-site="BKEOTHMG" defer></script>

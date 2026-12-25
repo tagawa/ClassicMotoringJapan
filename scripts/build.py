@@ -36,7 +36,7 @@ from page_meta import build_breadcrumbs, build_website_jsonld, edition_descripti
 from photos import (car_grid_info, car_photo_info, edition_cars, event_photos, photo_car, photo_info,
                     write_car_grid_photo, write_car_photo, write_photo)
 from rows import make_rows, month_groups
-from settings import (ABOUT_DESCRIPTION, ARD_PATH, ARD_PREDECESSOR_PATH, CONTENT_SIGNAL, CONTENT_USAGE,
+from settings import (ABOUT_DESCRIPTION, ARD_PATH, AI_CATALOG_PATH, CONTENT_SIGNAL, CONTENT_USAGE,
                       FEED_FILE, HOME_LEDE, INDEXNOW_KEY, ISSUES_URL, JA_HOME_LEDE, JA_LEDE, PREFECTURES_JA, ROOT,
                       SHARE_SIZE, SITE_LEDE, SITE_NAME, SITE_URL, YOUTUBE_CHANNEL_URL)
 from validate import BuildError, load_and_validate, load_car_photos, load_make_groups, load_makes, load_museums
@@ -124,7 +124,7 @@ def build(data_dir: Path, out_dir: Path,
     env = envs["en"]
     host = SITE_URL.split("://", 1)[1]
     common = {"site_name": SITE_NAME, "site_url": SITE_URL, "site_lede": SITE_LEDE,
-              "ard_path": ARD_PATH, "ard_predecessor_path": ARD_PREDECESSOR_PATH,
+              "ard_path": ARD_PATH, "ai_catalog_path": AI_CATALOG_PATH,
               "issues_url": ISSUES_URL, "youtube_channel_url": YOUTUBE_CHANNEL_URL, "feed_file": FEED_FILE, "share_size": SHARE_SIZE, "ics_url": f"{SITE_URL}/{FEED_FILE}", "webcal_url": f"webcal://{host}/{FEED_FILE}"}
 
     reset_out_dir(out_dir)
@@ -284,7 +284,7 @@ def build(data_dir: Path, out_dir: Path,
     write("llms.txt", build_llms_txt(rows, events, car_groups))
     ard = build_ard_catalog()
     write(ARD_PATH, ard)
-    write(ARD_PREDECESSOR_PATH, ard)
+    write(AI_CATALOG_PATH, ard)
     write(".well-known/api-catalog", build_api_catalog())
     write(f"{INDEXNOW_KEY}.txt", INDEXNOW_KEY)
 
