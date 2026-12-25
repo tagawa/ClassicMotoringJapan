@@ -44,6 +44,8 @@ URL_RE = re.compile(r"^https?://\S+$")
 
 # Long prose buries the facts inside it, and a skim-reader never finds them.
 PROSE_MAX_WORDS = 75
+# The same for Japanese, which has no spaces to count words by (spec 4.7).
+PROSE_JA_MAX_CHARS = 240
 # An event page's meta description, about what a result snippet shows. Edition descriptions
 # are built only from facts such as the venue name, so they are left uncapped (spec 8).
 DESCRIPTION_MAX_CHARS = 160
@@ -346,7 +348,7 @@ def _check_value(kind: str, v, where: str, errors: list[str]) -> None:
             _check_editorial(v, where, errors)
             _check_fact_lists(original, where, errors)
     elif kind == "prose_ja":
-        # No word cap: it counts by spaces, which Japanese has none of (spec 4.7).
+        # Its length is limited in _check_japanese_prose, in characters.
         if not isinstance(v, str) or not v.strip():
             errors.append(f"{where}: must be non-empty text, got {v!r}")
         else:
@@ -465,6 +467,15 @@ def _check_japanese_prose(ev: dict, path: Path, rel: str, errors: list[str]) -> 
         if key.value in PROSE_JA.values() and isinstance(node, yaml.ScalarNode) and _is_wrapped(node):
             errors.append(f"{rel}: {key.value}: a line break inside Japanese text shows as a space. Write one line "
                           f"per paragraph or bullet, and one paragraph only unless there is a list")
+    # English fields shown as one block share the limit in Japanese too.
+    shared = [tuple(PROSE_JA[key] for key in group) for group in COMBINED_PROSE]
+    alone = [(ja,) for ja in PROSE_JA.values() if not any(ja in group for group in shared)]
+    for group in shared + alone:
+        present = [ja for ja in group if isinstance(ev.get(ja), str)]
+        total = sum(len(prose_text(ev[ja])) for ja in present)
+        if total > PROSE_JA_MAX_CHARS:
+            errors.append(f"{rel}: {' and '.join(present)}: {total} characters is too long to skim "
+                          f"(limit {PROSE_JA_MAX_CHARS}). Shorten it, or break the facts into bullet points")
 
 
 def _check_combined_prose(ev: dict, rel: str, errors: list[str]) -> None:

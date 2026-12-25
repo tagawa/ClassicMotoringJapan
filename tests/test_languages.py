@@ -12,7 +12,7 @@ from markupsafe import Markup
 from helpers import (build_site, CARS, real_site, ROOT, ROUTE, instance_yaml, make_fixture, temp_dir, write_event, write_instance)
 import build  # noqa: E402
 import languages  # noqa: E402
-from validate import BuildError, load_and_validate  # noqa: E402
+from validate import PROSE_JA_MAX_CHARS, BuildError, load_and_validate  # noqa: E402
 
 SITE = "https://classicmotoringjapan.com"
 VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"}
@@ -370,6 +370,27 @@ class JapaneseProseTests(unittest.TestCase):
                      "summary_ja: |\n  次の2回です。\n  - 朝\n  - 昼\n\n  雨天決行。\n"):
             with self.subTest(text=text):
                 self.build("summary_en: A morning meeting.\n" + text)
+
+    def test_a_text_over_the_character_limit_is_refused(self):
+        def extra(length):
+            return f"summary_en: A meeting.\nsummary_ja: {'あ' * (length - 1)}。\n"
+        self.build(extra(PROSE_JA_MAX_CHARS))
+        message = self.refusal(extra(PROSE_JA_MAX_CHARS + 1))
+        self.assertIn("summary_ja", message)
+        self.assertIn(f"{PROSE_JA_MAX_CHARS + 1} characters", message)
+
+    def test_a_link_address_does_not_count_towards_the_limit(self):
+        self.build("summary_en: A meeting.\nsummary_ja: "
+                   f"{'あ' * (PROSE_JA_MAX_CHARS - 3)}[地図](https://example.com/a-long-address/)。\n")
+
+    def test_station_and_access_share_one_limit(self):
+        def extra(length):
+            return ("nearest_station: Test\nnearest_station_ja: テスト駅\naccess_notes_en: Walk.\n"
+                    f"access_notes_ja: {'あ' * (length - 5)}。\n")
+        self.build(extra(PROSE_JA_MAX_CHARS))
+        message = self.refusal(extra(PROSE_JA_MAX_CHARS + 1))
+        self.assertIn("nearest_station_ja", message)
+        self.assertIn("access_notes_ja", message)
 
     def test_a_malformed_link_is_refused(self):
         self.assertIn("summary_ja", self.refusal(
