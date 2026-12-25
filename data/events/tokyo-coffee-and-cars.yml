@@ -8,6 +8,7 @@ summary_en: >
   vintage cars to modern sports cars. In December 2026 it ran in two
   sessions by build year, and this site lists the morning one, for cars
   built up to 1990. A coffee wagon sells drinks and light meals.
+summary_ja: オーナーが愛車で集まり、コーヒーを楽しむ朝の恒例ミーティングです。ヴィンテージカーから最近のスポーツカーまで、幅広い年代の車が並びます。2026年12月は年式別の二部制で開催され、当サイトでは1990年以前の車が対象の午前の部を掲載しています。会場ではコーヒーワゴンがドリンクと軽食を販売します。
 prefecture: Tokyo
 venue_en: Tokyo Prince Hotel, car park 2
 venue_ja: 東京プリンスホテル 第2駐車場
@@ -19,9 +20,12 @@ lon: 139.7481
 spectator_fee_jpy: 0
 spectator_notes_en: >
   Goes ahead in rain; it may be cancelled or postponed in a storm.
+spectator_notes_ja: 雨天決行。荒天の場合は中止または延期されることがあります。
 entry_fee_jpy: 0
 entry_notes_en: >
-  Owners apply in advance, and places go by lot when oversubscribed.
+  Owners apply in advance. Places go by lot or selection if there are too
+  many cars, or too many of one model.
+entry_notes_ja: 事前申込制です。申込多数の場合や、同じ車種の申込が多い場合は、抽選・選考となります。
 last_verified: 2026-11-27
 photo:
   car_photo: jaguar-e-type_tokyo-coffee-and-cars_2026

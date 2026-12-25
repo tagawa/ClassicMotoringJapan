@@ -259,6 +259,107 @@ class JapaneseWordsTests(unittest.TestCase):
         load_and_validate(data)
 
 
+class JapaneseProseTests(unittest.TestCase):
+    """An event's Japanese prose (spec 6.6, phase 2), on a made-up event with every field."""
+
+    FULL = (
+        "summary_en: A morning meeting. Coffee is sold.\n"
+        "summary_ja: JRの駅前で開かれる朝のミーティングです。会場ではコーヒーを販売します。\n"
+        "nearest_station: Test Station\n"
+        "nearest_station_ja: テスト駅\n"
+        "access_notes_en: Ten minutes on foot.\n"
+        "access_notes_ja: 駅から徒歩10分です。[会場の地図](https://example.com/map/)があります。\n"
+        "spectator_notes_en: Goes ahead in rain.\n"
+        "spectator_notes_ja: 雨天決行。\n"
+        "photography_notes_en: Tripods are not allowed.\n"
+        "photography_notes_ja: 三脚は使用できません。\n"
+        "entry_notes_en: |\n  Two classes:\n  - Before 1970\n  - Before 1980\n"
+        "entry_notes_ja: |\n  2クラスあります。\n\n  - 1970年以前\n  - 1980年以前\n"
+        "typical_scale: About 50 cars\n"
+        "typical_scale_ja: 約50台\n")
+
+    def setUp(self):
+        self.tmp = temp_dir(self)
+        self.data = self.tmp / "data"
+
+    def build(self, extra: str) -> str:
+        write_event(self.data, "meet", extra=extra)
+        write_instance(self.data, "meet", 2026, instance_yaml("meet", 2026, "2026-10-18", "2026-10-18"))
+        build_site(self.data, self.tmp / "site")
+        return (self.tmp / "site/ja/events/meet/index.html").read_text(encoding="utf-8")
+
+    def refusal(self, extra: str) -> str:
+        with self.assertRaises(BuildError) as caught:
+            self.build(extra)
+        return str(caught.exception)
+
+    def test_every_field_reaches_the_japanese_page_only(self):
+        html = self.build(self.FULL)
+        self.assertIn('<p class="lede"><span lang="en">JR</span>の駅前で開かれる朝のミーティングです。', html)
+        self.assertIn('最寄り駅：テスト駅<br>駅から徒歩10分です。'
+                      '<a href="https://example.com/map/">会場の地図</a>があります。</dd>', html)
+        self.assertIn("<dt>観覧</dt>\n  <dd>雨天決行。</dd>", html)
+        self.assertIn("<dd>三脚は使用できません。</dd>", html)
+        self.assertIn("<p>2クラスあります。</p><ul><li>1970年以前</li><li>1980年以前</li></ul>", html)
+        self.assertIn("<dd>約50台</dd>", html)
+        self.assertEqual(unmarked_latin(html), [])
+        self.assertNotIn("Coffee is sold", html)
+        english = (self.tmp / "site/events/meet/index.html").read_text(encoding="utf-8")
+        for text in ("コーヒー", "テスト駅", "徒歩", "雨天決行", "三脚", "クラス", "約50台"):
+            self.assertNotIn(text, english)
+
+    def test_the_search_description_adds_the_first_sentence(self):
+        self.assertIn('<meta name="description" content="テストイベント（静岡県）の日程・会場・入場料。'
+                      'JRの駅前で開かれる朝のミーティングです。">', self.build(self.FULL))
+
+    def test_an_english_text_without_its_partner_is_refused_once_any_japanese_exists(self):
+        for field in ("summary_ja", "nearest_station_ja", "access_notes_ja", "spectator_notes_ja",
+                      "photography_notes_ja", "typical_scale_ja"):
+            with self.subTest(field=field):
+                extra = "".join(line for line in self.FULL.splitlines(True) if not line.startswith(field))
+                self.assertNotEqual(extra, self.FULL)
+                self.assertIn(field, self.refusal(extra))
+        self.assertIn("entry_notes_ja", self.refusal(self.FULL.split("entry_notes_ja")[0]
+                                                     + "typical_scale: 50 cars\ntypical_scale_ja: 約50台\n"))
+
+    def test_a_japanese_text_without_its_english_is_refused(self):
+        message = self.refusal("spectator_notes_ja: 雨天決行。\n")
+        self.assertIn("spectator_notes_ja", message)
+        self.assertIn("spectator_notes_en", message)
+
+    def test_an_event_with_no_japanese_prose_builds_without_it(self):
+        html = self.build("summary_en: A morning meeting.\nspectator_notes_en: Goes ahead in rain.\n")
+        self.assertNotIn("morning meeting", html)
+        self.assertNotIn("<dt>観覧</dt>", html)
+        self.assertIn('content="テストイベント（静岡県）の日程・会場・入場料。">', html)
+
+    def test_a_text_wrapped_mid_paragraph_is_refused(self):
+        wrapped = {
+            "folded": "summary_ja: >\n  朝のミーティングを\n  開きます。\n",
+            "literal": "summary_ja: |\n  朝のミーティングを\n  開きます。\n",
+            "plain": "summary_ja: 朝のミーティングを\n  開きます。\n",
+            "bullet": "summary_ja: |\n  - 朝のミーティングを\n    開きます。\n",
+            "folded list": "summary_ja: >\n  - 朝です。\n  - 昼です。\n",
+            # Without a list the page runs paragraphs together, with the same stray space.
+            "two paragraphs": "summary_ja: |\n  朝です。\n\n  昼もあります。\n",
+        }
+        for name, text in wrapped.items():
+            with self.subTest(style=name):
+                message = self.refusal("summary_en: A morning meeting.\n" + text)
+                self.assertIn("summary_ja", message)
+                self.assertIn("one line", message)
+
+    def test_one_line_per_paragraph_or_bullet_is_accepted(self):
+        for text in ("summary_ja: >\n  朝のミーティングです。\n",
+                     "summary_ja: |\n  次の2回です。\n  - 朝\n  - 昼\n\n  雨天決行。\n"):
+            with self.subTest(text=text):
+                self.build("summary_en: A morning meeting.\n" + text)
+
+    def test_a_malformed_link_is_refused(self):
+        self.assertIn("summary_ja", self.refusal(
+            "summary_en: A meeting.\nsummary_ja: '[地図](http://example.com/)です。'\n"))
+
+
 # The page kinds that have a Japanese counterpart so far; each step adds its own.
 KINDS = {"edition": "events/*/*/index.html", "event": "events/*/index.html",
          "cars": "cars/index.html", "car_group": "cars/*/index.html"}

@@ -88,7 +88,7 @@
 {% endif %}
 {% if ev.typical_eras or ev.typical_scale %}
   <dt>{{ t.what_youll_see }}</dt>
-  <dd>{% if ev.typical_scale %}{{ ev.typical_scale }}{% endif %}{% if ev.typical_scale and ev.typical_eras %}<br>{% endif %}{% for era in ev.typical_eras or [] %}<span class="chip">{{ era | era }}</span>{% endfor %}</dd>
+  <dd>{% if ev.typical_scale %}{{ ev.typical_scale | latin }}{% endif %}{% if ev.typical_scale and ev.typical_eras %}<br>{% endif %}{% for era in ev.typical_eras or [] %}<span class="chip">{{ era | era }}</span>{% endfor %}</dd>
 {% endif %}
 {% if ev.entry_fee_jpy is number or ev.entry_notes_en %}
   <dt>{{ t.entering }}</dt>

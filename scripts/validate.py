@@ -8,7 +8,7 @@ from pathlib import Path
 
 import yaml
 
-from formatting import LINK_RE, prose_blocks, prose_text
+from formatting import LINK_RE, has_list, prose_blocks, prose_text
 from maps import COURSE_VIEWBOX, course_steps
 from page_meta import event_description
 from photos import (CAR_PHOTOS_DIR, PHOTOS_DIR, PHOTO_LICENSES, _open_photo, car_photo_problem,
@@ -102,6 +102,12 @@ EVENT_REQUIRED = {
     "prefecture": "str", "venue_en": "venue", "spectator_fee_jpy": "fee",
     "last_verified": "date",
 }
+# Each English prose field of an event and its Japanese partner (spec 4.1, 6.6).
+PROSE_JA = {
+    "summary_en": "summary_ja", "nearest_station": "nearest_station_ja", "access_notes_en": "access_notes_ja",
+    "spectator_notes_en": "spectator_notes_ja", "photography_notes_en": "photography_notes_ja",
+    "entry_notes_en": "entry_notes_ja", "typical_scale": "typical_scale_ja",
+}
 EVENT_OPTIONAL = {
     # Plenty of Japanese car events are named only in Latin script and have no Japanese
     # form at all. Printing the Latin name again under lang="ja" would tell a screen
@@ -114,6 +120,8 @@ EVENT_OPTIONAL = {
     "typical_scale": "str", "spectator_notes_en": "prose", "photography_notes_en": "prose",
     # What an owner pays to enter one car, and how entry works (spec 4.1). Absent where not known.
     "entry_fee_jpy": "count", "entry_notes_en": "prose",
+    # The page prints typical_scale as plain text, without links or lists.
+    **{ja: "str" if ja == "typical_scale_ja" else "prose_ja" for ja in PROSE_JA.values()},
     "lat": "lat", "lon": "lon",
     # The newest build year the organiser accepts, only where a source states one exactly.
     "cutoff_year": "int",
@@ -337,6 +345,12 @@ def _check_value(kind: str, v, where: str, errors: list[str]) -> None:
                 )
             _check_editorial(v, where, errors)
             _check_fact_lists(original, where, errors)
+    elif kind == "prose_ja":
+        # No word cap: it counts by spaces, which Japanese has none of (spec 4.7).
+        if not isinstance(v, str) or not v.strip():
+            errors.append(f"{where}: must be non-empty text, got {v!r}")
+        else:
+            _check_links(v, where, errors)
     elif kind == "youtube_id":
         if not isinstance(v, str) or not YOUTUBE_ID_RE.match(v):
             errors.append(f"{where}: must be the 11-character video ID, the part of the address "
@@ -418,6 +432,39 @@ def _load_yaml(path: Path, rel: str, errors: list[str]):
     except yaml.YAMLError as e:
         errors.append(f"{rel}: YAML syntax error: {e}")
         return None
+
+
+def _is_wrapped(node: yaml.ScalarNode) -> bool:
+    """Whether a text breaks a line anywhere but before a bullet or between blocks."""
+    def runs_on(lines: list[str], bullets: bool) -> bool:
+        lines = [line.strip() for line in lines]
+        return any(above and line and not (bullets and line.startswith("- "))
+                   for above, line in zip(lines, lines[1:]))
+    if runs_on(node.value.splitlines(), bullets=True):
+        return True
+    if not has_list(node.value) and len(node.value.split("\n\n")) > 1:
+        return True
+    if node.style == "|":
+        return False
+    # YAML has already folded every other style's breaks into spaces, so read them from the source.
+    source = node.start_mark.buffer[node.start_mark.pointer:node.end_mark.pointer].splitlines()
+    return runs_on(source[1:] if node.style == ">" else source, bullets=False)
+
+
+def _check_japanese_prose(ev: dict, path: Path, rel: str, errors: list[str]) -> None:
+    """All of an event's prose in Japanese or none of it, and no line wrapped mid-paragraph (spec 4.7)."""
+    if not any(ja in ev for ja in PROSE_JA.values()):
+        return
+    for english, ja in PROSE_JA.items():
+        if english in ev and ja not in ev:
+            errors.append(f"{rel}: {english} has no {ja}, and this event has Japanese prose; "
+                          f"write {ja}, or the Japanese page is left half done")
+        elif ja in ev and english not in ev:
+            errors.append(f"{rel}: {ja} has no {english}; the two pages must state the same facts")
+    for key, node in yaml.compose(path.read_text(encoding="utf-8")).value:
+        if key.value in PROSE_JA.values() and isinstance(node, yaml.ScalarNode) and _is_wrapped(node):
+            errors.append(f"{rel}: {key.value}: a line break inside Japanese text shows as a space. Write one line "
+                          f"per paragraph or bullet, and one paragraph only unless there is a list")
 
 
 def _check_combined_prose(ev: dict, rel: str, errors: list[str]) -> None:
@@ -634,6 +681,7 @@ def load_and_validate(data_dir: Path) -> tuple[dict, list]:
             continue
         _check_combined_prose(ev, rel, errors)
         _check_field_homes(ev, rel, errors)
+        _check_japanese_prose(ev, path, rel, errors)
         _check_description(ev, rel, errors)
         _check_coords(ev, rel, errors)
         _check_prefecture(ev, rel, errors)

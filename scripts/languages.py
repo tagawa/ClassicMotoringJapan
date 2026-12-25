@@ -7,14 +7,15 @@ add the Japanese form beside a name (spec 7).
 """
 from __future__ import annotations
 
+import re
+from functools import partial
+
 from markupsafe import Markup, escape
 
-import re
-
 from formatting import (WEEKDAYS_JA, fmt_domain, fmt_entry_fee, fmt_entry_fee_ja, fmt_fee, fmt_fee_ja, fmt_month_ja, fmt_range_ja,
-                        fmt_span, fmt_span_ja, fmt_weekday, mark_ja)
+                        fmt_span, fmt_span_ja, fmt_weekday, mark_ja, prose_blocks, prose_html, prose_para, prose_text)
 from settings import COUNTRIES, PREFECTURES_JA
-from validate import BuildError
+from validate import PROSE_JA, BuildError
 
 LANGUAGES = ("en", "ja")
 PREFIX = {"en": "", "ja": "ja/"}
@@ -437,10 +438,12 @@ def era_ja(era: str) -> str:
 # Filters with one name in every language, so a template never branches on it.
 FILTERS = {
     "en": {"fee": fmt_fee, "entry_fee": fmt_entry_fee, "pref": str, "weekday": fmt_weekday, "address": mark_ja, "span": fmt_span,
-           "domain": fmt_domain, "latin": escape, "ymd": lambda d: d.isoformat(), "era": str, "organiser_name": mark_ja},
+           "domain": fmt_domain, "latin": escape, "ymd": lambda d: d.isoformat(), "era": str, "organiser_name": mark_ja,
+           "prose": prose_html, "prose_para": prose_para},
     "ja": {"fee": fmt_fee_ja, "entry_fee": fmt_entry_fee_ja, "pref": PREFECTURES_JA.__getitem__, "weekday": weekday_ja, "address": address_ja,
            "span": span_ja, "domain": domain_en, "latin": mark_latin, "ymd": ymd_ja, "era": era_ja,
-           "organiser_name": organiser_ja},
+           "organiser_name": organiser_ja,
+           "prose": partial(prose_html, mark=mark_latin), "prose_para": partial(prose_para, mark=mark_latin)},
 }
 
 
@@ -462,9 +465,11 @@ def local(lang: str, obj: dict, base: str):
     return Markup('<span lang="en">{}</span>').format(english)
 
 
-# Prose and free text, which other languages leave out until phase 2 (spec 6.6).
-PROSE_FIELDS = ("summary_en", "nearest_station", "access_notes_en", "spectator_notes_en",
-                "photography_notes_en", "entry_notes_en", "typical_scale")
+def first_sentence_ja(v: str) -> str:
+    """A text's opening up to its first 。, links reduced to their text; empty if it opens with a list."""
+    kind, body = prose_blocks(v)[0]
+    head, stop, _ = prose_text(body).partition("。") if kind == "p" else ("", "", "")
+    return head + stop if stop else ""
 
 
 def event_text(ev: dict, lang: str) -> dict:
@@ -472,8 +477,10 @@ def event_text(ev: dict, lang: str) -> dict:
     if lang != "ja":
         return {}
     name = ev.get("name_ja") or ev["name_en"]
-    return {**{field: None for field in PROSE_FIELDS},
-            "description": f"{name}（{PREFECTURES_JA[ev['prefecture']]}）の日程・会場・入場料。"}
+    opening = first_sentence_ja(ev["summary_ja"]) if "summary_ja" in ev else ""
+    # Each English field holds its Japanese partner, or nothing when the event has none yet.
+    return {**{english: ev.get(ja) for english, ja in PROSE_JA.items()},
+            "description": f"{name}（{PREFECTURES_JA[ev['prefecture']]}）の日程・会場・入場料。{opening}"}
 
 
 def months_text(months: list[dict], lang: str) -> list[dict]:
@@ -580,7 +587,7 @@ def row_text(r: dict, lang: str) -> dict:
         "car_columns": [{**c, "label": {"entry_no": "番号", "year": "年式", "make": "メーカー", "model": "モデル",
                                         "colour": "色"}[c["key"]]} for c in r["car_columns"]],
         "videos": [{**v, "title": f"{name} {label}、{v['label_ja'] or v['label']}"} for v in r["videos"]],
-        # The event page's notes are prose, which Japanese pages leave out until phase 2.
+        # The edition page's link to the event page's notes has no Japanese wording yet.
         "event_notes": None,
         "description": f"{status}{name} {label}の{parts_phrase}。{when}、{venue}、{PREFECTURES_JA[r['prefecture']]}。",
     }

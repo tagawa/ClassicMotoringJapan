@@ -73,36 +73,37 @@ def mark_ja(v: str) -> Markup:
     return Markup("").join(out)
 
 
-def prose_html(v: str) -> Markup:
-    """Prose for a page: inline as before, or paragraphs and a list where it has one."""
+def prose_html(v: str, mark=mark_ja) -> Markup:
+    """Prose for a page: inline as before, or paragraphs and a list where it has one.
+    mark escapes the text and marks the runs that are not in the page's language."""
     if not has_list(v):
-        return _inline_html(v)
+        return _inline_html(v, mark)
     out = []
     for kind, body in prose_blocks(v):
         if kind == "p":
-            out.append(Markup("<p>{}</p>").format(_inline_html(body)))
+            out.append(Markup("<p>{}</p>").format(_inline_html(body, mark)))
         else:
             out.append(Markup("<ul>{}</ul>").format(
-                Markup("").join(Markup("<li>{}</li>").format(_inline_html(item)) for item in body)))
+                Markup("").join(Markup("<li>{}</li>").format(_inline_html(item, mark)) for item in body)))
     return Markup("").join(out)
 
 
-def prose_para(v: str, cls: str = "") -> Markup:
+def prose_para(v: str, cls: str = "", mark=mark_ja) -> Markup:
     """Prose where the page wants a paragraph: a <div> instead once it holds a list,
     since a <ul> inside a <p> would close the paragraph."""
     attr = Markup(' class="{}"').format(cls) if cls else Markup("")
     tag = "div" if has_list(v) else "p"
-    return Markup("<{0}{1}>{2}</{0}>").format(Markup(tag), attr, prose_html(v))
+    return Markup("<{0}{1}>{2}</{0}>").format(Markup(tag), attr, prose_html(v, mark))
 
 
-def _inline_html(v: str) -> Markup:
+def _inline_html(v: str, mark) -> Markup:
     """Escaped throughout, with each link made an anchor."""
     out, pos = [], 0
     for m in LINK_RE.finditer(v):
-        out += [mark_ja(v[pos:m.start()]),
-                Markup('<a href="{}">{}</a>').format(m.group(2), mark_ja(m.group(1)))]
+        out += [mark(v[pos:m.start()]),
+                Markup('<a href="{}">{}</a>').format(m.group(2), mark(m.group(1)))]
         pos = m.end()
-    out.append(mark_ja(v[pos:]))
+    out.append(mark(v[pos:]))
     return Markup("").join(out)
 
 
