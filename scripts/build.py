@@ -177,10 +177,6 @@ def build(data_dir: Path, out_dir: Path,
         for slug, ev in sorted(events.items()):
             ev_rows = [r for r in lang_rows if r["slug"] == slug]
             verified = max([ev["last_verified"]] + [r["ed"]["last_verified"] for r in ev_rows])
-            # The check that would have shown a next date, with the site it was made against. A tie goes to the event's.
-            checks = [(ev["last_verified"], ev["official_url"])] + [
-                (r["ed"]["last_verified"], r["ed"]["source_url"]) for r in ev_rows[-1:]]
-            checked = max(checks, key=lambda check: check[0])
             path = f"events/{slug}/"
             root = "../" * (path.count("/") + home.count("/"))
             shown = {**ev, **event_text(ev, lang)}
@@ -189,7 +185,7 @@ def build(data_dir: Path, out_dir: Path,
                 canonical=f"{SITE_URL}/{home}{path}",
                 title=TEXT[lang]["event_title"](ev.get(f"name_{lang}") or ev["name_en"]),
                 description=event_description(ev) if lang == "en" else shown["description"],
-                ev=shown, rows=ev_rows, verified=verified, checked=checked, pin=venue_pin(ev), museums=museums_by_event.get(slug, []),
+                ev=shown, rows=ev_rows, verified=verified, pin=venue_pin(ev), museums=museums_by_event.get(slug, []),
                 photo=hero(ev["slug"]), og_image=og[slug],
                 # The Event blocks stay on the English page: one event, described once.
                 jsonld=[r["jsonld"] for r in ev_rows if lang == "en" and not r["has_page"] and r["jsonld"]]))

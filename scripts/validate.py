@@ -112,6 +112,8 @@ EVENT_OPTIONAL = {
     "organizer": "str", "summary_en": "prose", "street_address": "address",
     "nearest_station": "prose", "access_notes_en": "prose", "typical_eras": "strlist",
     "typical_scale": "str", "spectator_notes_en": "prose", "photography_notes_en": "prose",
+    # What an owner pays to enter one car, and how entry works (spec 4.1). Absent where not known.
+    "entry_fee_jpy": "count", "entry_notes_en": "prose",
     "lat": "lat", "lon": "lon",
     # The newest build year the organiser accepts, only where a source states one exactly.
     "cutoff_year": "int",
@@ -437,6 +439,10 @@ def _check_combined_prose(ev: dict, rel: str, errors: list[str]) -> None:
 # car park" still passes; Ena's "gives watching as free" is a caveat about its source and stays.
 FREE_REPEATS = re.compile(r"\bfree (to watch|for visitors|to visitors|entry|admission)\b"
                           r"|\b(admission|entry) is free\b", re.IGNORECASE)
+UNANNOUNCED_REPEATS = re.compile(r"\badmission (is|has) not (been )?announced\b", re.IGNORECASE)
+# What a reader assumes unless told otherwise (owner, 2026-12-24). Narrow, like EDITORIAL_PHRASES.
+OBVIOUS = re.compile(r"\billegally modified\b|\bspectators watch from the roadside\.", re.IGNORECASE)
+RAIN_WORDING = re.compile(r"\b(?:held|runs?|takes? place) in (?:light |heavy )?rain\b|\brain or shine\b", re.IGNORECASE)
 
 
 def _check_field_homes(ev: dict, rel: str, errors: list[str]) -> None:
@@ -445,10 +451,20 @@ def _check_field_homes(ev: dict, rel: str, errors: list[str]) -> None:
     if isinstance(notes, str) and re.search(r"photograph", notes, re.IGNORECASE):
         errors.append(f"{rel}: spectator_notes_en mentions photography; put that fact in "
                       f"photography_notes_en, which the page shows under Photography")
-    # The Cost row sits directly above Watching and already reads "Free to watch".
+    # The Cost to watch row sits directly above Watching and already reads "Free to watch".
     if isinstance(notes, str) and ev.get("spectator_fee_jpy") == 0 and FREE_REPEATS.search(" ".join(notes.split())):
-        errors.append(f"{rel}: spectator_notes_en says the event is free, which the Cost row "
+        errors.append(f"{rel}: spectator_notes_en says the event is free, which the Cost to watch row "
                       f"above it already shows; remove the repeat")
+    if isinstance(notes, str) and ev.get("spectator_fee_jpy") is None and UNANNOUNCED_REPEATS.search(" ".join(notes.split())):
+        errors.append(f"{rel}: spectator_notes_en says admission is not announced, which the Cost to watch "
+                      f"row above it already shows; remove the repeat")
+    for field in ("summary_en", "spectator_notes_en", "access_notes_en", "entry_notes_en"):
+        text = " ".join(ev[field].split()) if isinstance(ev.get(field), str) else ""
+        if match := OBVIOUS.search(text):
+            errors.append(f"{rel}: {field} says {match.group(0)!r}, which a reader would assume; remove it")
+        if match := RAIN_WORDING.search(text):
+            errors.append(f"{rel}: {field} says {match.group(0)!r}; the site's wording is 'Goes ahead in rain' "
+                          f"or 'Goes ahead in light rain'")
 
 
 def _check_description(ev: dict, rel: str, errors: list[str]) -> None:

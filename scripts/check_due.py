@@ -36,7 +36,8 @@ def due(events: dict, editions: list[dict], today: dt.date) -> dict[str, list[di
         ed = item["data"]
         slug, start, end, checked = ed["slug"], ed["start"], ed["end"], ed["last_verified"]
         latest_end[slug] = max(end, latest_end.get(slug, end))
-        entry = {"slug": slug, "id": item["id"], "last_verified": checked, "url": ed["source_url"]}
+        entry = {"slug": slug, "id": item["id"], "last_verified": checked, "url": ed["source_url"],
+                 "entry_fee": "entry_fee_jpy" in events.get(slug, {})}
         if end < today:
             # Checked on or before the last day means nothing seen since it ran.
             if checked <= end:
@@ -46,7 +47,7 @@ def due(events: dict, editions: list[dict], today: dt.date) -> dict[str, list[di
             if (today - checked).days > limit:
                 recheck.append({**entry, "date": start})
     nxt = [{"slug": slug, "id": None, "date": end, "last_verified": events[slug]["last_verified"],
-            "url": events[slug]["official_url"]}
+            "url": events[slug]["official_url"], "entry_fee": "entry_fee_jpy" in events[slug]}
            for slug, end in latest_end.items() if end < today]
     by_date = lambda i: (i["date"], i["slug"])  # noqa: E731
     return {"after": sorted(after, key=by_date), "next": sorted(nxt, key=by_date),
@@ -60,6 +61,11 @@ SECTIONS = (
 )
 
 
+def fee_note(item: dict) -> str:
+    # Entry fees are filled in as each event is rechecked (spec 4.1), so the reminder goes with the recheck.
+    return "" if item["entry_fee"] else ", no entry fee recorded"
+
+
 def format_report(result: dict[str, list[dict]]) -> str:
     lines = []
     for key, heading, verb, why in SECTIONS:
@@ -67,7 +73,7 @@ def format_report(result: dict[str, list[dict]]) -> str:
         lines.append(f"{heading} ({len(items)}): {why}")
         for i in items:
             name = f"{i['slug']}/{i['id']}" if i["id"] else i["slug"]
-            lines.append(f"  {name}: {verb} {i['date']}, checked {i['last_verified']}")
+            lines.append(f"  {name}: {verb} {i['date']}, checked {i['last_verified']}{fee_note(i)}")
             lines.append(f"    {i['url']}")
         lines.append("")
     return "\n".join(lines)

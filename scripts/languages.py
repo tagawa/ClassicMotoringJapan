@@ -11,8 +11,8 @@ from markupsafe import Markup, escape
 
 import re
 
-from formatting import (WEEKDAYS_JA, fmt_domain, fmt_fee, fmt_fee_ja, fmt_month_ja, fmt_range_ja, fmt_span, fmt_span_ja, fmt_weekday,
-                        mark_ja)
+from formatting import (WEEKDAYS_JA, fmt_domain, fmt_entry_fee, fmt_entry_fee_ja, fmt_fee, fmt_fee_ja, fmt_month_ja, fmt_range_ja,
+                        fmt_span, fmt_span_ja, fmt_weekday, mark_ja)
 from settings import COUNTRIES, PREFECTURES_JA
 from validate import BuildError
 
@@ -77,7 +77,7 @@ TEXT = {
         "cancelled_note": "This event is cancelled.",
         "when": "When",
         "where": "Where",
-        "cost": "Cost",
+        "cost": "Cost to watch",
         "last_verified": "Last verified",
         "against_open": ", against ",
         "against_close": "",
@@ -129,6 +129,7 @@ TEXT = {
         "nearest_station": "Nearest station: ",
         "watching": "Watching",
         "photography": "Photography",
+        "entering": "Entering a car",
         "what_youll_see": "What you'll see",
         "organiser": "Organiser",
         "source": "Source",
@@ -180,7 +181,6 @@ TEXT = {
         "ended_lead": "This event has ended. ",
         "ended_next": "Next date:",
         "ended_latest": "Latest event:",
-        "checked": "Checked ",
         "last_held": "Last held ",
         "no_date": "No date announced yet",
         "entry_lists": "Entry lists",
@@ -230,7 +230,7 @@ TEXT = {
         "cancelled_note": "この回は中止です。",
         "when": "日時",
         "where": "会場",
-        "cost": "料金",
+        "cost": "観覧料金",
         "last_verified": "最終確認",
         "against_open": "（情報元：",
         "against_close": "）",
@@ -281,6 +281,7 @@ TEXT = {
         "nearest_station": "最寄り駅：",
         "watching": "観覧",
         "photography": "撮影",
+        "entering": "車両エントリー",
         "what_youll_see": "車両の年代",
         "organiser": "主催",
         "source": "情報元",
@@ -330,7 +331,6 @@ TEXT = {
         "ended_lead": "この回は終了しました。",
         "ended_next": "次の開催：",
         "ended_latest": "最新の回：",
-        "checked": "確認日：",
         "last_held": "前回の開催：",
         "no_date": "日程未発表",
         "entry_lists": "エントリーリスト",
@@ -436,9 +436,9 @@ def era_ja(era: str) -> str:
 
 # Filters with one name in every language, so a template never branches on it.
 FILTERS = {
-    "en": {"fee": fmt_fee, "pref": str, "weekday": fmt_weekday, "address": mark_ja, "span": fmt_span,
+    "en": {"fee": fmt_fee, "entry_fee": fmt_entry_fee, "pref": str, "weekday": fmt_weekday, "address": mark_ja, "span": fmt_span,
            "domain": fmt_domain, "latin": escape, "ymd": lambda d: d.isoformat(), "era": str, "organiser_name": mark_ja},
-    "ja": {"fee": fmt_fee_ja, "pref": PREFECTURES_JA.__getitem__, "weekday": weekday_ja, "address": address_ja,
+    "ja": {"fee": fmt_fee_ja, "entry_fee": fmt_entry_fee_ja, "pref": PREFECTURES_JA.__getitem__, "weekday": weekday_ja, "address": address_ja,
            "span": span_ja, "domain": domain_en, "latin": mark_latin, "ymd": ymd_ja, "era": era_ja,
            "organiser_name": organiser_ja},
 }
@@ -464,7 +464,7 @@ def local(lang: str, obj: dict, base: str):
 
 # Prose and free text, which other languages leave out until phase 2 (spec 6.6).
 PROSE_FIELDS = ("summary_en", "nearest_station", "access_notes_en", "spectator_notes_en",
-                "photography_notes_en", "typical_scale")
+                "photography_notes_en", "entry_notes_en", "typical_scale")
 
 
 def event_text(ev: dict, lang: str) -> dict:

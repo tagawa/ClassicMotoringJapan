@@ -4,10 +4,8 @@ name_ja: 旭志ふれあいオールドカーミーティング
 organizer: 旭志ふれあいオールドカーミーティング運営 (Kyokushi Fureai Old Car Meeting organisers)
 official_url: https://www.instagram.com/fureai_oldcar.meet/
 summary_en: >
-  A meeting for Showa-era cars, built up to 1988, at the Kyokushi roadside station
-  in Kikuchi. First held in 2026, as a local revitalisation event. Illegally
-  modified cars are not admitted, and revving, loud exhausts and reckless driving
-  are banned.
+  A meeting for Showa-era cars, built up to 1988, at the Kyokushi roadside
+  station in Kikuchi. First held in 2026, as a local revitalisation event.
 prefecture: Kumamoto
 venue_en: Michi-no-Eki Kyokushi (roadside station), Fureai Plaza
 venue_ja: 道の駅 旭志 ふれあい広場
@@ -16,4 +14,6 @@ lat: 32.9308
 lon: 130.8301
 spectator_fee_jpy: null
 cutoff_year: 1988
+entry_notes_en: >
+  Revving and loud exhausts are banned.
 last_verified: 2026-09-24

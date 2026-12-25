@@ -344,6 +344,34 @@ class PastEditionTests(unittest.TestCase):
         self.assertRegex(narrow, r"\.edition-steps \.bar \{[^}]*display: none")
 
 
+class EnteringACarTests(unittest.TestCase):
+    """What an owner pays and needs to know, in its own row (owner, 2026-12-24)."""
+
+    def page(self, extra: str, prefix: str = "") -> str:
+        tmp = temp_dir(self)
+        write_event(tmp / "data", "meet", extra=extra)
+        write_instance(tmp / "data", "meet", 2026, instance_yaml("meet", 2026, "2026-10-18", "2026-10-18"))
+        build_site(tmp / "data", tmp / "site")
+        return (tmp / f"site/{prefix}events/meet/index.html").read_text(encoding="utf-8")
+
+    def test_the_fee_and_the_notes_share_a_row(self):
+        html = self.page("entry_fee_jpy: 3500\nentry_notes_en: Places go by lot.\n")
+        self.assertRegex(html, r"<dt>Entering a car</dt>\s*<dd>¥3,500 a car<br>Places go by lot\.</dd>")
+
+    def test_either_stands_alone(self):
+        self.assertRegex(self.page("entry_fee_jpy: 0\n"), r"<dt>Entering a car</dt>\s*<dd>Free</dd>")
+        self.assertRegex(self.page("entry_notes_en: Places go by lot.\n"),
+                         r"<dt>Entering a car</dt>\s*<dd>Places go by lot\.</dd>")
+
+    def test_no_row_when_nothing_is_known(self):
+        self.assertNotIn("Entering a car", self.page(""))
+
+    def test_the_japanese_page_gives_the_fee_and_leaves_out_the_english_notes(self):
+        html = self.page("entry_fee_jpy: 3500\nentry_notes_en: Places go by lot.\n", "ja/")
+        self.assertRegex(html, r"<dt>車両エントリー</dt>\s*<dd>1台3,500円</dd>")
+        self.assertNotIn("by lot", html)
+
+
 class EventNotesLinkTests(unittest.TestCase):
     """The edition page's link to the event page names only the notes that page has."""
 
@@ -633,7 +661,7 @@ class UnannouncedFeeTests(unittest.TestCase):
 
     def test_an_edition_page_drops_the_cost_once_the_edition_has_ended(self):
         html = self.pages_with_entry_list(None)["events/meet/2026/index.html"]
-        self.assertIn('<dt class="fee-unannounced">Cost</dt>', html)
+        self.assertIn('<dt class="fee-unannounced">Cost to watch</dt>', html)
         self.assertIn('<dd class="fee-unannounced">Admission not announced</dd>', html)
         self.assertIn('if ("2026-11-03" < todayInJapan)', html)
 
@@ -682,11 +710,11 @@ class EditionFeeTests(unittest.TestCase):
         shown = {2024: "\u00a51,500", 2025: "Admission not announced", 2026: "Free to watch"}
         for year, words in shown.items():
             with self.subTest(year=year):
-                self.assertRegex(self.page(f"events/meet/{year}"), rf"<dt[^>]*>Cost</dt>\s*<dd[^>]*>{words}</dd>")
+                self.assertRegex(self.page(f"events/meet/{year}"), rf"<dt[^>]*>Cost to watch</dt>\s*<dd[^>]*>{words}</dd>")
 
     def test_an_unannounced_one_is_dropped_once_over_though_the_event_has_a_price(self):
         html = self.page("events/meet/2025")
-        self.assertIn('<dt class="fee-unannounced">Cost</dt>', html)
+        self.assertIn('<dt class="fee-unannounced">Cost to watch</dt>', html)
         self.assertIn('if ("2025-11-03" < todayInJapan)', html)
 
     def test_the_home_page_gives_each_entry_its_own(self):
@@ -694,7 +722,7 @@ class EditionFeeTests(unittest.TestCase):
                          sorted(["\u00a51,500", "Admission not announced", "Free to watch"]))
 
     def test_the_event_page_keeps_the_events_own_cost(self):
-        self.assertRegex(self.page("events/meet"), r"<dt>Cost</dt>\s*<dd>Free to watch</dd>")
+        self.assertRegex(self.page("events/meet"), r"<dt>Cost to watch</dt>\s*<dd>Free to watch</dd>")
 
     def test_the_structured_data_follows_the_edition(self):
         prices = {}
@@ -1080,7 +1108,10 @@ class ComingUpTests(unittest.TestCase):
     def test_not_announced_block(self):
         none = self.none(self.page("cancelled-last"))
         self.assertIn("Next date not announced", none)
-        self.assertIn('Checked 2026-09-20, against <a href="https://example.com/cancelled-last/">example.com</a>', none)
+        # The page's own Last verified row gives the check (owner, 2026-12-25).
+        self.assertNotIn("Checked", none)
+        self.assertNotIn("確認日", self.none(self.page("cancelled-last", "ja/")))
+        self.assertNotIn("https://example.com/cancelled-last/", none)
         held = re.findall(r'<p class="last-held" data-ends="([^"]+)" hidden>Last held (.*?)</p>', none)
         self.assertEqual([ends for ends, _ in held], ["2024-05-11", "2025-05-10"])
         self.assertRegex(held[0][1], r'^<a href="[./]*events/cancelled-last/2024/">Sat 11 May 2024</a>$')
@@ -1088,31 +1119,16 @@ class ComingUpTests(unittest.TestCase):
         self.assertIn('<span class="fact-list">', none)
         self.assertIn("次回日程は未発表", self.none(self.page("cancelled-last", "ja/")))
 
-    def checked(self, event: str, older: str, latest: str) -> str:
-        """The not-announced block for an event and two editions, each checked on its own day against its own site."""
+    def test_one_editions_year_limit_is_not_given_for_the_next(self):
         tmp = temp_dir(self)
         data = tmp / "data"
         write_event(data, "meet")
-        path = data / "events/meet.yml"
-        path.write_text(re.sub(r"last_verified: \S+", f"last_verified: {event}", path.read_text(encoding="utf-8")),
-                        encoding="utf-8")
-        for year, verified, cutoff in ((2025, older, ""), (2026, latest, "cutoff_year: 1996\n")):
-            write_instance(data, "meet", year, re.sub(
-                r"source_url: \S+", f"source_url: https://ed{year}.example.org/",
-                instance_yaml("meet", year, f"{year}-05-10", f"{year}-05-10", verified=verified, extra=cutoff)))
+        write_instance(data, "meet", 2026, instance_yaml("meet", 2026, "2026-05-10", "2026-05-10",
+                                                         extra="cutoff_year: 1996\n"))
         build_site(data, tmp / "site")
-        return self.none((tmp / "site/events/meet/index.html").read_text(encoding="utf-8"))
-
-    def test_checked_names_the_site_checked_that_day(self):
-        # Fujioka: the latest edition's check is newer than the event's, and was of another site.
-        self.assertIn('Checked 2026-11-03, against <a href="https://ed2026.example.org/">',
-                      self.checked("2026-09-27", "2026-09-27", "2026-11-03"))
-        # Kiryu: a later check of an older edition says nothing about the next date.
-        self.assertIn('Checked 2026-11-03, against <a href="https://example.com/meet/">',
-                      self.checked("2026-11-03", "2026-12-14", "2026-11-03"))
-
-    def test_one_editions_year_limit_is_not_given_for_the_next(self):
-        self.assertNotIn("Cars to", self.checked("2026-11-03", "2026-11-03", "2026-11-03"))
+        html = (tmp / "site/events/meet/index.html").read_text(encoding="utf-8")
+        self.assertIn("Cars to 1996", html)
+        self.assertNotIn("Cars to", self.none(html))
 
     def test_no_block_without_editions(self):
         self.assertNotIn("coming-up", self.page("quiet-meet"))

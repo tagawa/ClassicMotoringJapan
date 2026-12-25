@@ -26,9 +26,11 @@ access_notes_en: |
 typical_eras: [1980s, 1990s]
 spectator_fee_jpy: 3000
 spectator_notes_en: |
-  In 2026, admission was sold by WHEELVERSE and included Fuji Speedway entry:
+  In 2026, admission was sold by WHEELVERSE and included Fuji Speedway
+  entry:
   - ¥3,000 a person on foot, paid at the gate
-  - ¥5,000 a car in advance, or ¥6,000 on the day, covering passengers and parking
+  - ¥5,000 a car in advance, or ¥6,000 on the day, covering passengers and
+    parking
 
-  Gates open at 7:00. The meeting runs in rain or shine.
+  Gates open at 7:00. Goes ahead in rain.
 last_verified: 2026-11-05

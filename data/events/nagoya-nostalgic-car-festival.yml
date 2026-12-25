@@ -7,14 +7,12 @@ official_url: https://nostalgic-car.com/
 # Car Parade, and 2026 at Tokugawa-en.
 summary_en: |
   A display of cars built up to 2005 and a parade, THE Tokugawa RUN, from
-  Tokugawa-en garden through Nagoya. In 2027 the cars
-  are shown at:
+  Tokugawa-en garden through Nagoya. In 2027 the cars are shown at:
   - Higashi Betsuin temple, 10:00 to 16:00
   - Tokugawa-en, 9:00 to 11:30
 
   The parade runs from Tokugawa-en to Higashi Betsuin. For the Mazda Cosmo
-  Sport's 60th anniversary, rotary-engined cars of any year are accepted, the
-  first 20 free.
+  Sport's 60th anniversary, rotary-engined cars of any year are accepted.
 prefecture: Aichi
 venue_en: Higashi Betsuin and Tokugawa-en
 venue_ja: 東別院・徳川園
@@ -32,4 +30,6 @@ spectator_notes_en: |
 
   The exact routes are still to be announced.
 cutoff_year: 2005
+entry_notes_en: >
+  The first 20 rotary-engined cars enter free.
 last_verified: 2026-12-18

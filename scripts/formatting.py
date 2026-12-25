@@ -209,6 +209,14 @@ def fmt_fee_ja(fee: int | None) -> str:
     return "入場無料" if fee == 0 else f"入場料 {fee:,}円"
 
 
+def fmt_entry_fee(fee: int) -> str:
+    return "Free" if fee == 0 else f"\u00a5{fee:,} a car"
+
+
+def fmt_entry_fee_ja(fee: int) -> str:
+    return "無料" if fee == 0 else f"1台{fee:,}円"
+
+
 def fmt_edition(edition: str) -> str:
     return edition.replace("-", " ").title()
 

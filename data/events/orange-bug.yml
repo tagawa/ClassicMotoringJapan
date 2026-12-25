@@ -3,9 +3,9 @@ name_en: Orange Bug Beachside Festival
 organizer: Orange Bug Management Office
 official_url: https://ameblo.jp/orangebugvw/
 summary_en: >
-  A beachside show and swap meet for air-cooled Volkswagens, with air-cooled Porsches also
-  accepted. The cars are parked by type and compete for awards. 2027's is
-  the ninth.
+  A beachside show and swap meet for air-cooled Volkswagens, with air-cooled
+  Porsches also accepted. The cars are parked by type and compete for awards.
+  2027's is the ninth.
 prefecture: Wakayama
 venue_en: Kataonami Beach, car park
 venue_ja: 片男波海水浴場 駐車場
@@ -17,11 +17,10 @@ lon: 135.1709
 typical_scale: Up to about 400 cars
 # The organiser states a parking charge but no admission price.
 spectator_fee_jpy: null
-spectator_notes_en: |
-  In 2026:
-
-  - Visitors with other cars used the right-hand car park, facing the sea, for ¥500
-  - Show cars entered on the day for ¥3,500, parking included
-
-  Runs in rain, but may stop early or be cancelled if a weather warning is issued.
+spectator_notes_en: >
+  In 2026 visitors with other cars used the right-hand car park, facing the
+  sea, for ¥500. Goes ahead in rain, but may stop early or be cancelled if a
+  weather warning is issued.
+entry_notes_en: >
+  In 2026 show cars entered on the day for ¥3,500, parking included.
 last_verified: 2026-12-22

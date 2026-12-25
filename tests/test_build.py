@@ -830,7 +830,6 @@ class FathomEventTests(unittest.TestCase):
         "Entry list opened": r'<details class=\"all-cars\"',
         "Entry list opened: Make page": r'<details class=\"all-cars\"',
         "Source opened: Event": r'<a href=\"https://example\.com/',
-        "Source opened: Event not announced": r'<a href=\"https://example\.com/',
         "Source opened: Edition": r'<a href=\"https://example\.com/',
         "Source opened: Edition not confirmed": r'<a href=\"https://example\.com/',
         "Source opened: Museum": r'<a href=\"https://www\.museum-hall\.example\.jp/',
@@ -926,8 +925,7 @@ class FathomEventTests(unittest.TestCase):
         self.assertEqual({name for _, name in self.counted(self.pages["events/autumn-rally/index.html"])},
                          footer_and_header | {"Calendar file downloaded: Event", "Google Calendar form opened: Event",
                                               "Map opened: Event",
-                                              "Museum link used: Event", "Source opened: Event",
-                                              "Source opened: Event not announced"})
+                                              "Museum link used: Event", "Source opened: Event"})
         self.assertIn("Month link used", {n for _, n in self.counted(self.pages["index.html"])})
 
     def test_new_events_sit_on_english_and_japanese_pages_alike(self):
@@ -941,10 +939,7 @@ class FathomEventTests(unittest.TestCase):
         def sources(rel):
             return [(tag, name) for tag, name in self.counted(self.pages[rel]) if name.startswith("Source opened")]
         for home in ("", "ja/"):
-            # The Source row, and the "Checked ... against" line the script shows when no date is announced.
             self.assertEqual(sources(f"{home}events/autumn-rally/index.html"), [
-                ('<a href="https://example.com/autumn-rally/" data-fathom="Source opened: Event not announced">',
-                 "Source opened: Event not announced"),
                 ('<a href="https://example.com/autumn-rally/" data-fathom="Source opened: Event">', "Source opened: Event")],
                 home)
             self.assertEqual(sources(f"{home}events/autumn-rally/2026/index.html"), [
@@ -967,7 +962,7 @@ class FathomEventTests(unittest.TestCase):
                 if key in where:
                     seen.add(name)
                     self.assertRegex(rel.removeprefix("ja/"), f"^{where[key]}$", name)
-        self.assertEqual(len(seen), 19)
+        self.assertEqual(len(seen), 18)
 
     def test_museums_source_links_report_their_own_name(self):
         for home in ("", "ja/"):

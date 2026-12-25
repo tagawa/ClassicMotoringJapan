@@ -7,11 +7,11 @@ organizer: 水戸クラシックカーフェスティバル実行委員会 (the 
 # and the 2027 one at https://minkara.carview.co.jp/userid/2251740/blog/49396375/
 official_url: https://docs.google.com/forms/d/e/1FAIpQLScEpLou5P_8GwCmFPxkPCfwALdSS1-tjqJLwEjvs53dI5yKbw/viewform
 summary_en: >
-  Up to 500 Japanese and imported vehicles, entered in advance, on the shore of
-  Lake Senba next to Kairakuen garden. They must be at least 20 years old.
-  The 2027 theme is luxury cars, Japanese or imported, such as the Century, the
-  President and the Cima; in 2026 it was the Crown. There are shop stalls and a
-  parts swap area.
+  Up to 500 Japanese and imported vehicles on the shore of Lake Senba next to
+  Kairakuen garden. They must be at least 20 years old. The 2027 theme is
+  luxury cars, Japanese or imported, such as the Century, the President and
+  the Cima; in 2026 it was the Crown. There are shop stalls and a parts swap
+  area.
 prefecture: Ibaraki
 venue_en: Senba Lake Park (Sakura, Fureai and Hanamizuki squares)
 venue_ja: 水戸千波湖公園 さくら広場・ふれあい広場・はなみずき広場
@@ -24,4 +24,6 @@ lon: 140.4584
 typical_scale: Up to 500 vehicles
 # Neither the 2026 and 2027 flyers nor the 2027 form states an admission.
 spectator_fee_jpy: null
+entry_notes_en: >
+  Vehicles are entered in advance.
 last_verified: 2026-12-18

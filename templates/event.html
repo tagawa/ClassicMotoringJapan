@@ -28,7 +28,6 @@
 {% endfor %}
 <div class="coming-up-none" hidden>
   <p class="coming-up-when">{{ t.next_not_announced }}</p>
-  <p>{{ t.checked }}{{ checked[0] | ymd }}{{ t.against_open }}<a href="{{ checked[1] }}" data-fathom="Source opened: Event not announced">{{ checked[1] | domain }}</a>{{ t.against_close }}</p>
 {% for r in rows if r.ed.status != "cancelled" %}
   <p class="last-held" data-ends="{{ r.ed.end.isoformat() }}" hidden>{{ t.last_held }}{% if r.has_page %}<a href="{{ home }}{{ r.path }}">{{ r.when_full }}</a>{% else %}{{ r.when_full }}{% endif %}</p>
 {% endfor %}
@@ -90,6 +89,10 @@
 {% if ev.typical_eras or ev.typical_scale %}
   <dt>{{ t.what_youll_see }}</dt>
   <dd>{% if ev.typical_scale %}{{ ev.typical_scale }}{% endif %}{% if ev.typical_scale and ev.typical_eras %}<br>{% endif %}{% for era in ev.typical_eras or [] %}<span class="chip">{{ era | era }}</span>{% endfor %}</dd>
+{% endif %}
+{% if ev.entry_fee_jpy is number or ev.entry_notes_en %}
+  <dt>{{ t.entering }}</dt>
+  <dd>{% if ev.entry_fee_jpy is number %}{{ ev.entry_fee_jpy | entry_fee }}{% if ev.entry_notes_en %}<br>{% endif %}{% endif %}{{ (ev.entry_notes_en or "") | prose }}</dd>
 {% endif %}
 {% if ev.organizer %}
   <dt>{{ t.organiser }}</dt>

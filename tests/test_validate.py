@@ -213,7 +213,7 @@ class FieldHomeTests(unittest.TestCase):
         self.assertIn("photography_notes_en", str(ctx.exception))
 
     def test_the_same_facts_split_between_the_two_fields_are_accepted(self):
-        self.build_with('spectator_notes_en: "The festival runs in rain."\n'
+        self.build_with('spectator_notes_en: "Goes ahead in rain."\n'
                         'photography_notes_en: "Allowed."\n')
 
     def test_a_free_event_whose_notes_say_it_is_free_is_refused(self):
@@ -229,6 +229,36 @@ class FieldHomeTests(unittest.TestCase):
                 with self.assertRaises(validate.ValidationError) as ctx:
                     self.build_with(f"spectator_notes_en: {json.dumps(text)}\n")
                 self.assertIn("Cost", str(ctx.exception))
+
+    def test_unannounced_admission_is_not_repeated(self):
+        for text in ("Admission is not announced. Goes ahead in rain.", "Admission has not been announced."):
+            with self.subTest(text=text):
+                with self.assertRaises(validate.ValidationError) as ctx:
+                    self.build_with(f"spectator_notes_en: {json.dumps(text)}\n", fee=None)
+                self.assertIn("Cost to watch", str(ctx.exception))
+        self.build_with('spectator_notes_en: "Visitor parking is not announced."\n', fee=None)
+
+    def test_obvious_statements_are_refused(self):
+        for field, text in (("summary_en", "A show. Illegally modified vehicles are refused."),
+                            ("entry_notes_en", "Illegally modified cars are not admitted."),
+                            ("spectator_notes_en", "Spectators watch from the roadside.")):
+            with self.subTest(text=text):
+                with self.assertRaises(validate.ValidationError) as ctx:
+                    self.build_with(f"{field}: {json.dumps(text)}\n")
+                self.assertIn("assume", str(ctx.exception))
+        self.build_with('summary_en: "A show. Highly modified cars are not accepted."\n')
+
+    def test_rain_has_one_wording(self):
+        for text in ("Held in rain.", "The festival runs in rain.", "Runs in rain; cancelled in a storm.",
+                     "The meeting runs in rain or shine.", "Held in light rain."):
+            with self.subTest(text=text):
+                with self.assertRaises(validate.ValidationError) as ctx:
+                    self.build_with(f"spectator_notes_en: {json.dumps(text)}\n")
+                self.assertIn("Goes ahead in", str(ctx.exception))
+        for text in ("Goes ahead in rain; cancelled in a storm.", "Goes ahead in light rain.",
+                     "Cancelled if it rains, with no rain date."):
+            with self.subTest(text=text):
+                self.build_with(f"spectator_notes_en: {json.dumps(text)}\n")
 
     def test_other_free_things_and_paid_events_are_left_alone(self):
         self.build_with('spectator_notes_en: "The museum ran a free park-and-ride car park."\n')
@@ -405,7 +435,7 @@ class ProseLinkTests(unittest.TestCase):
 
     def test_every_prose_field_on_the_event_page_renders_links(self):
         for field in ("summary_en", "nearest_station", "access_notes_en",
-                      "spectator_notes_en", "photography_notes_en"):
+                      "spectator_notes_en", "photography_notes_en", "entry_notes_en"):
             with self.subTest(field=field):
                 html = self.build_with_prose(self.LINKED, field)
                 self.assertIn('<a href="https://en.fujispeedway.jp/">Fuji Speedway</a>', html)
