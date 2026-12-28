@@ -1,6 +1,7 @@
-name: Check what's due
+# GitHub emails "Run failed: <name>", so the name says what to do.
+name: "Reminder: events to check, open a Claude session"
 
-# A trial (spec, section 6, Upkeep). A failed run means a post-event check
+# Spec, section 6, Upkeep. A failed run means a post-event check
 # or a recheck is waiting; GitHub emails whoever last edited the cron line below.
 # Separate from build.yml so something being due never stops the site publishing.
 on:
