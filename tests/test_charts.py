@@ -24,11 +24,11 @@ class RouteChartTests(unittest.TestCase):
                 {"start_time": "11:00"}]},
             {"date": dt.date(2026, 10, 19), "checkpoints": [
                 {"start_time": "08:00", "end_time": "08:45"}]},
-        ])
+        ], dt.date(2026, 10, 18), dt.date(2026, 10, 19))
 
     def test_no_route_means_no_chart(self):
-        self.assertIsNone(charts.route_chart(None))
-        self.assertIsNone(charts.route_chart([]))
+        self.assertIsNone(charts.route_chart(None, dt.date(2026, 10, 18), dt.date(2026, 10, 18)))
+        self.assertIsNone(charts.route_chart([], dt.date(2026, 10, 18), dt.date(2026, 10, 18)))
 
     def test_axis_runs_from_the_hour_below_to_the_hour_above(self):
         # Earliest 08:00, latest 11:00, so the axis must extend past the last bar.
@@ -54,6 +54,45 @@ class RouteChartTests(unittest.TestCase):
 
     def test_each_day_is_named_and_dated(self):
         self.assertEqual(self.chart["days"][0]["when"], "Day 1, Sun 18 Oct")
+
+    def test_days_are_numbered_from_the_event_not_from_the_route(self):
+        # Vecchio Bambino, spring 2026: only the second day has times, and it was headed "Day 1".
+        saturday, sunday = dt.date(2026, 4, 4), dt.date(2026, 4, 5)
+        self.assertEqual(charts.day_number(sunday, saturday, sunday), 2)
+        self.assertIsNone(charts.day_number(sunday, sunday, sunday))
+
+
+class DayHeadingTests(unittest.TestCase):
+    """A one-day event has no "Day 1", and a route for the second day alone is Day 2."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = temp_dir(cls)
+        data = cls.tmp / "data"
+        route = ('route:\n  - date: 2026-10-18\n    checkpoints:\n      - start_time: "09:00"\n'
+                 '        place_en: Test Park\n        prefecture: Shizuoka\n')
+        for slug, start in (("one-day", "2026-10-18"), ("second-day", "2026-10-17")):
+            write_event(data, slug)
+            write_instance(data, slug, 2026, instance_yaml(slug, 2026, start, "2026-10-18", extra=route))
+        build_site(data, cls.tmp / "site")
+
+    def page(self, rel):
+        return (self.tmp / "site" / rel / "2026/index.html").read_text(encoding="utf-8")
+
+    def test_a_one_day_event_is_headed_by_its_date_alone(self):
+        english, japanese = self.page("events/one-day"), self.page("ja/events/one-day")
+        self.assertIn("<h3>Sunday 18 October</h3>", english)
+        self.assertIn('aria-label="Sunday 18 October"', english)
+        self.assertNotIn("Day 1", english)
+        self.assertIn("<h3>10月18日(日)</h3>", japanese)
+        self.assertNotIn("日目", japanese)
+
+    def test_a_route_for_the_second_day_alone_is_day_2(self):
+        self.assertIn("<h3>Day 2: Sunday 18 October</h3>", self.page("events/second-day"))
+        self.assertIn("Day 2, Sun 18 Oct", self.page("events/second-day"))
+        japanese = self.page("ja/events/second-day")
+        self.assertIn("<h3>2日目：10月18日(日)</h3>", japanese)
+        self.assertIn("2日目 10月18日(日)", japanese)
 
 
 class RouteChartRenderingTests(unittest.TestCase):

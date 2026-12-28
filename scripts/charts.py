@@ -17,7 +17,12 @@ def _hhmm(minutes: int) -> str:
     return f"{minutes // 60:02d}:{minutes % 60:02d}"
 
 
-def route_chart(route) -> dict | None:
+def day_number(date: dt.date, start: dt.date, end: dt.date) -> int | None:
+    """Which day of the event this is, counted from its first. A one-day event has no "Day 1"."""
+    return None if start == end else (date - start).days + 1
+
+
+def route_chart(route, start: dt.date, end: dt.date) -> dict | None:
     """Day shapes on one shared axis: which day starts late, which one runs long.
 
     Derived from the same checkpoints the tables render, so the picture cannot
@@ -34,13 +39,15 @@ def route_chart(route) -> dict | None:
     span = axis_end - axis_start
 
     days = []
-    for number, day in enumerate(route, 1):
+    for day in route:
+        number = day_number(day["date"], start, end)
         windows = [(_minutes(p["start_time"]),
                     _minutes(p["end_time"]) if p.get("end_time") else _minutes(p["start_time"]))
                    for p in day["checkpoints"]]
         stops = len(windows)
         days.append({
-            "when": f"Day {number}, {day['date']:%a} {day['date'].day} {day['date']:%b}",
+            "number": number,
+            "when": (f"Day {number}, " if number else "") + f"{day['date']:%a} {day['date'].day} {day['date']:%b}",
             "summary": (f"{_hhmm(min(b for b, _ in windows))} to {_hhmm(max(f for _, f in windows))}, "
                         f"{stops} stop{'' if stops == 1 else 's'}"),
             "bars": [{"left": round((begins - axis_start) / span * 100, 2),

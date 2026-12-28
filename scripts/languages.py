@@ -95,7 +95,7 @@ TEXT = {
         "route_map_label": "Map of the route's stops in timetable order",
         "route_map_caption": "Stops in timetable order, joined by straight lines, not the roads.",
         "route_map_overnight": " Ringed stops are overnight.",
-        "route_day": lambda n, date: f"Day {n}: {date}",
+        "route_day": lambda n, date: f"Day {n}: {date}" if n else date,
         "col_time": "Time",
         "col_place": "Place",
         "col_prefecture": "Prefecture",
@@ -248,7 +248,7 @@ TEXT = {
         "route_map_label": "ルートの立ち寄り地点を時刻表順に結んだ地図",
         "route_map_caption": "立ち寄り地点を時刻表順に直線で結んだもので、実際の道路ではありません。",
         "route_map_overnight": "二重丸は宿泊地です。",
-        "route_day": lambda n, date: f"{n}日目：{date}",
+        "route_day": lambda n, date: f"{n}日目：{date}" if n else date,
         "col_time": "時刻",
         "col_place": "場所",
         "col_prefecture": "都道府県",
@@ -602,11 +602,11 @@ def row_text(r: dict, lang: str) -> dict:
     }
     if r["chart"]:
         days = []
-        for n, (day, shown) in enumerate(zip(route, r["chart"]["days"]), 1):
+        for day, shown in zip(route, r["chart"]["days"]):
             points = day["checkpoints"]
             first = min(p["start_time"] for p in points)
             last = max(p.get("end_time") or p["start_time"] for p in points)
-            days.append({**shown, "when": f"{n}日目 {weekday_ja(day['date'])}",
+            days.append({**shown, "when": (f"{shown['number']}日目 " if shown["number"] else "") + weekday_ja(day["date"]),
                          "summary": f"{first}〜{last}、{len(points)}か所"})
         out["chart"] = {**r["chart"], "days": days}
     if r["decades"]:

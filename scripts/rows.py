@@ -102,7 +102,7 @@ def make_rows(events: dict, editions: list, makes: dict | None = None) -> list[d
             "leaf": fmt_leaf(ed["start"], ed["end"]),
             # A list published before the event can still change, but once we have
             # re-checked the source after the event ended, what we show is the last word.
-            "chart": route_chart(ed.get("route")),
+            "chart": route_chart(ed.get("route"), ed["start"], ed["end"]),
             "route_map": (route_map(ed["route"]) if ed.get("route")
                           and all("lat" in p for day in ed["route"] for p in day["checkpoints"]) else None),
             "course": course_map(ed["course"]) if ed.get("course") else None,

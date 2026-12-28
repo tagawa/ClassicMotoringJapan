@@ -167,8 +167,9 @@
 <p class="chart-axis"><span>{{ r.chart.start }}</span><span class="end">{{ r.chart.end }}</span></p>
 {% endif %}
 {% for day in ed.route or [] %}
-<h3>{{ t.route_day(loop.index, day.date | weekday) }}</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="{{ t.route_day(loop.index, day.date | weekday) }}">
+{% set day_title = t.route_day(r.chart.days[loop.index0].number, day.date | weekday) %}
+<h3>{{ day_title }}</h3>
+<div class="table-wrap" tabindex="0" role="region" aria-label="{{ day_title }}">
   <table>
     <thead><tr><th scope="col">{{ t.col_time }}</th><th scope="col">{{ t.col_place }}</th><th scope="col">{{ t.col_prefecture }}</th></tr></thead>
     <tbody>
