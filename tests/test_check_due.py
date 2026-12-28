@@ -143,6 +143,11 @@ class WorkflowTests(unittest.TestCase):
         self.assertIn('cron: "0 0 * * *"', wf)
         self.assertIn("python scripts/check_due.py", wf)
 
+    def test_name_says_what_to_do(self):
+        # GitHub's email subject is "Run failed: <name>", which alone reads as a fault.
+        wf = (ROOT / ".github/workflows/due.yml").read_text(encoding="utf-8")
+        self.assertIn('name: "Reminder: events to check, open a Claude session"\n', wf)
+
     def test_build_and_deploy_does_not_run_it(self):
         # Something being due must never stop the site publishing.
         self.assertNotIn("check_due", (ROOT / ".github/workflows/build.yml").read_text(encoding="utf-8"))
