@@ -51,7 +51,7 @@ PROSE_JA_MAX_CHARS = 240
 DESCRIPTION_MAX_CHARS = 160
 # Advice, not facts. Cutting one of these loses nothing a visitor came for: the page
 # says what is true and lets the reader draw the conclusion. Deliberately narrow, so a
-# match is always a real one; judgement calls the list cannot make are in CLAUDE.md.
+# match is always a real one; judgement calls the list cannot make are in AGENTS.md.
 EDITORIAL_PHRASES = (
     "the practical way to", "the best way to", "the easiest way to",
     "worth a look", "worth a visit", "worth the trip", "well worth", "worth it",
