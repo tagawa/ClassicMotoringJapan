@@ -1,0 +1,25 @@
+slug: nagano-nostalgic-car-festival
+year: 2026
+status: confirmed
+start: 2026-05-02
+end: 2026-05-03
+# No page of the committee's still dates the 2026 run. The dates are in this title, by a
+# club that took part; the committee's own film followed on 7 May.
+source_url: https://www.youtube.com/watch?v=D7x5twf1Cdo
+last_verified: 2026-12-31
+sequence: 0
+# No source found gives the 2026 admission.
+spectator_fee_jpy: null
+videos:
+  # Video by nostalgiccar, made by the festival's committee.
+  - youtube_id: ujuaHwKgEYE
+    label_en: The committee's film of the show and parade
+    label_ja: 実行委員会による公式ビデオ（展示とパレード）
+  # Video by ひげぼチャンネル.
+  - youtube_id: iaeOkz3iUeI
+    label_en: The parade and the cars on display, part 1
+    label_ja: パレードと展示車両（前編）
+  # Video by ひげぼチャンネル.
+  - youtube_id: eWreAf5sFEw
+    label_en: The parade, the display and cars leaving, part 2
+    label_ja: パレード、展示車両と退場（後編）

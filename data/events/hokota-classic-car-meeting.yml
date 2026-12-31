@@ -1,0 +1,33 @@
+slug: hokota-classic-car-meeting
+name_en: Hokota Classic Car Meeting
+name_ja: 鉾田クラシックカーミーティング
+organizer: 株式会社茨城セイバーズ (Ibaraki Saviors, an American football team)
+# The organiser's flyer, posted by a blogger, who adds a 2000 year limit and a fee under
+# 3,000 yen. The organiser's own entry form states neither, so neither is here.
+official_url: https://minkara.carview.co.jp/userid/2251740/blog/49482798/
+summary_en: >
+  A display of mainly Japanese classic and custom cars in a park on the Kashima
+  coast, run by an American football team. Other cars and motorcycles are
+  accepted too. There are food trucks and sports to try. First held in 2027.
+summary_ja: 鹿島灘に面した公園で開かれる、国産旧車と国産カスタムカーを中心とした展示会です。アメリカンフットボールチームの茨城セイバーズが主催し、それ以外の車やバイクも参加できます。キッチンカーやスポーツ体験もあります。2027年が初開催です。
+prefecture: Ibaraki
+venue_en: Kashimanada Seaside Park
+venue_ja: 鹿島灘海浜公園
+street_address: Otake, Hokota, Ibaraki (茨城県鉾田市大竹)
+# The park itself; no source says which part of it the meeting uses.
+lat: 36.1530
+lon: 140.5807
+nearest_station: Shin-Hokota (Kashima Rinkai Railway Oarai Kashima line), about 10 minutes by car
+nearest_station_ja: 新鉾田駅（鹿島臨海鉄道大洗鹿島線）、車で約10分
+access_notes_en: >
+  The park has 149 parking spaces.
+access_notes_ja: 公園の駐車場は149台です。
+spectator_fee_jpy: null
+spectator_notes_en: >
+  The hours, 10:00 to 16:00, are planned.
+spectator_notes_ja: 開催時間の10:00〜16:00は予定です。
+entry_notes_en: >
+  Entry is by online form. The fee and arrival times are emailed to entrants
+  later.
+entry_notes_ja: 申込はオンラインフォームで受け付けています。参加費と搬入時間は、後日メールで案内されます。
+last_verified: 2026-12-31
