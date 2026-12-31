@@ -500,6 +500,8 @@ FREE_REPEATS = re.compile(r"\bfree (to watch|for visitors|to visitors|entry|admi
 UNANNOUNCED_REPEATS = re.compile(r"\badmission (is|has) not (been )?announced\b", re.IGNORECASE)
 # What a reader assumes unless told otherwise (owner, 2026-12-24). Narrow, like EDITORIAL_PHRASES.
 OBVIOUS = re.compile(r"\billegally modified\b|\bspectators watch from the roadside\.", re.IGNORECASE)
+# Visitors expect to take photos, so only a limit is worth stating (owner, 2026-12-31).
+PHOTOS_ALLOWED = re.compile(r"(photography |photos |taking photos )?((is|are) )?(allowed|permitted|welcome)\.?", re.IGNORECASE)
 RAIN_WORDING = re.compile(r"\b(?:held|runs?|takes? place) in (?:light |heavy )?rain\b|\brain or shine\b", re.IGNORECASE)
 
 
@@ -507,8 +509,12 @@ def _check_field_homes(ev: dict, rel: str, errors: list[str]) -> None:
     """A reader looks for photography rules under Photography, not under Watching."""
     notes = ev.get("spectator_notes_en")
     if isinstance(notes, str) and re.search(r"photograph", notes, re.IGNORECASE):
-        errors.append(f"{rel}: spectator_notes_en mentions photography; put that fact in "
-                      f"photography_notes_en, which the page shows under Photography")
+        errors.append(f"{rel}: spectator_notes_en mentions photography; put any limit on it in "
+                      f"photography_notes_en, which the page shows under Photography, and leave it out if allowed")
+    photo_notes = ev.get("photography_notes_en")
+    if isinstance(photo_notes, str) and PHOTOS_ALLOWED.fullmatch(photo_notes.strip()):
+        errors.append(f"{rel}: photography_notes_en only says photography is allowed, which visitors expect; "
+                      f"remove it and photography_notes_ja, and state only a limit or a ban")
     # The Cost to watch row sits directly above Watching and already reads "Free to watch".
     if isinstance(notes, str) and ev.get("spectator_fee_jpy") == 0 and FREE_REPEATS.search(" ".join(notes.split())):
         errors.append(f"{rel}: spectator_notes_en says the event is free, which the Cost to watch row "

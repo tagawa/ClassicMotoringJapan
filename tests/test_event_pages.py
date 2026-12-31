@@ -384,7 +384,7 @@ class EventNotesLinkTests(unittest.TestCase):
         return (tmp / "site/events/meet/2026/index.html").read_text(encoding="utf-8")
 
     def test_every_kind_of_note_is_named(self):
-        html = self.page("nearest_station: Test\nspectator_notes_en: Free.\nphotography_notes_en: Allowed.\n")
+        html = self.page("nearest_station: Test\nspectator_notes_en: Free.\nphotography_notes_en: Not allowed.\n")
         self.assertIn('<a href="../../../events/meet/">Access, spectator and photography notes</a>', html)
 
     def test_access_notes_alone_count_as_access(self):

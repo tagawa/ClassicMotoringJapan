@@ -214,7 +214,20 @@ class FieldHomeTests(unittest.TestCase):
 
     def test_the_same_facts_split_between_the_two_fields_are_accepted(self):
         self.build_with('spectator_notes_en: "Goes ahead in rain."\n'
-                        'photography_notes_en: "Allowed."\n')
+                        'photography_notes_en: "Tripods are not allowed."\n')
+
+    def test_photography_notes_that_only_allow_it_are_refused(self):
+        # Eight events said "Allowed.", which a visitor expects (owner, 2026-12-31).
+        for text in ("Allowed.", "allowed", "Photography is allowed.", "Photography is permitted.", "Welcome."):
+            with self.subTest(text=text):
+                with self.assertRaises(validate.ValidationError) as ctx:
+                    self.build_with(f"photography_notes_en: {json.dumps(text)}\n")
+                self.assertIn("photography_notes_en only says", str(ctx.exception))
+
+    def test_photography_notes_that_state_a_limit_are_accepted(self):
+        for text in ("Not allowed.", "Allowed for personal use. Tripods are not allowed."):
+            with self.subTest(text=text):
+                self.build_with(f"photography_notes_en: {json.dumps(text)}\n")
 
     def test_a_free_event_whose_notes_say_it_is_free_is_refused(self):
         # The Cost row above Watching already reads "Free to watch"; twenty events repeated it.
