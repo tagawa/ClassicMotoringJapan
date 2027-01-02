@@ -995,11 +995,17 @@ class EditionWideLayoutTest(unittest.TestCase):
         self.assertLessEqual(abs(side["y"] - hero["y"]), 8)
         self.assertGreaterEqual(side["x"], hero["x"] + hero["width"] + 48 - 1)
 
+    def first_three_video_tops(self, width: int) -> list[int]:
+        # Later videos are hidden, so adding one to the real edition doesn't change what is measured.
+        page = self.open(width, self.COPPA, ".videos > .video:nth-of-type(n+4) { display: none; }")
+        videos = page.locator(".videos > .video:visible").all()
+        return [round(video.bounding_box()["y"]) for video in videos]
+
     def test_three_videos_in_a_row(self):
-        tops = [round(b["y"]) for b in (v.bounding_box() for v in self.open(1280, self.COPPA).locator(".videos > .video").all())]
+        tops = self.first_three_video_tops(1280)
         self.assertEqual(len(tops), 3)
         self.assertEqual(len(set(tops)), 1)
-        tops = [round(b["y"]) for b in (v.bounding_box() for v in self.open(900, self.COPPA).locator(".videos > .video").all())]
+        tops = self.first_three_video_tops(900)
         self.assertEqual((tops[0] == tops[1], tops[2] > tops[0]), (True, True))
 
     def test_route_sweep(self):

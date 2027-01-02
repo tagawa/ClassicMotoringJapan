@@ -43,6 +43,30 @@ class ProseLengthTests(unittest.TestCase):
             self.assertIn(way, message.lower(), f"the fix hint should mention {way}s")
 
 
+class VideoLimitTests(unittest.TestCase):
+    """Up to three days, an edition has at most three videos (spec 4.5)."""
+
+    def build_with_videos(self, count: int, end: str):
+        tmp = temp_dir(self)
+        videos = "videos:\n" + "".join(
+            f'  - youtube_id: "abcdefghij{n}"\n    label_en: Film {n}\n' for n in range(count))
+        write_event(tmp / "data", "meet")
+        write_instance(tmp / "data", "meet", 2026, instance_yaml("meet", 2026, "2026-10-16", end, extra=videos))
+        build_site(tmp / "data", tmp / "site")
+
+    def test_three_videos_are_accepted(self):
+        self.build_with_videos(3, "2026-10-16")
+
+    def test_a_fourth_is_refused_up_to_three_days(self):
+        for end in ("2026-10-16", "2026-10-18"):
+            with self.subTest(end=end), self.assertRaises(validate.ValidationError) as ctx:
+                self.build_with_videos(4, end)
+            self.assertIn("events/meet/2026.yml: 4 videos", str(ctx.exception))
+
+    def test_a_longer_edition_has_no_limit(self):
+        self.build_with_videos(5, "2026-10-19")
+
+
 class DescriptionLengthTests(unittest.TestCase):
     """An event page's snippet is its summary's first sentence, so that sentence has to fit one."""
 

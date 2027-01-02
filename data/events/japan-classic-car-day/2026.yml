@@ -10,6 +10,10 @@ source_url: https://cccj.org/information/jccd2026japan-classic-car-day-2026%E9%9
 last_verified: 2026-11-06
 sequence: 0
 videos:
+  # Video by YU.SR500 /愛車のある暮らし. First, so it is the one a later edition's page embeds.
+  - youtube_id: I_EENAcFUdA
+    label_en: The drive in a Citroën Ami 8, and the display
+    label_ja: シトロエン・アミ8での走行と展示
   # Video by Yumi Yoshida.
   - youtube_id: 5CKj8TIpnNs
     label_en: Live from the display at the Tokyo Prince Hotel

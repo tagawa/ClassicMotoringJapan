@@ -156,6 +156,9 @@ CHECKPOINT_OPTIONAL = {"end_time": "time", "place_ja": "str", "lat": "lat", "lon
 # The ID alone, not a URL, so the embed domain is chosen once, in VIDEO_EMBED_URL.
 VIDEO_REQUIRED = {"youtube_id": "youtube_id", "label_en": "str"}
 VIDEO_OPTIONAL = {"label_ja": "str"}
+# One row on a wide window. A longer edition may have a film of each day, so it has no limit.
+VIDEOS_MAX = 3
+VIDEOS_MAX_DAYS = 3
 # A museum on /museums/ (spec 4.13). Prose because each is a block a visitor reads.
 MUSEUM_REQUIRED = {
     "slug": "str", "name_en": "str", "official_url": "url", "prefecture": "str", "street_address": "address",
@@ -765,6 +768,10 @@ def load_and_validate(data_dir: Path) -> tuple[dict, list]:
                               f"({filled} of {len(cars)} have one)")
         _check_route(ed.get("route"), start, end, rel, errors)
         if isinstance(ed.get("videos"), list):
+            if (len(ed["videos"]) > VIDEOS_MAX and type(start) is dt.date and type(end) is dt.date
+                    and (end - start).days < VIDEOS_MAX_DAYS):
+                errors.append(f"{rel}: {len(ed['videos'])} videos is over the limit of {VIDEOS_MAX} for an edition "
+                              f"of up to {VIDEOS_MAX_DAYS} days; remove the least relevant")
             for i, video in enumerate(ed["videos"], 1):
                 _check_fields(video, VIDEO_REQUIRED, VIDEO_OPTIONAL, f"{rel}: videos item {i}", errors)
         editions.append({"data": ed, "id": path.stem, "edition": name["edition"]})
