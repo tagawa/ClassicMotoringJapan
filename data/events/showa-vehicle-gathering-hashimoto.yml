@@ -16,6 +16,11 @@ venue_en: Hashimoto Gymnasium (car park in front)
 venue_ja: 和歌山県立橋本体育館前駐車場
 # No lat/lon: GSI's point for this address reverse-geocodes to another district.
 street_address: 454 Kitababa, Hashimoto, Wakayama (和歌山県橋本市北馬場454)
+# The flyer on the organiser's site prints this name with the same address; a web search on
+# 2027-01-02 found nothing else linking the two names.
+access_notes_en: >
+  The flyer calls the venue Sakai Canning Sports Park.
+access_notes_ja: チラシでは、会場名は「サカイキャニングスポーツパーク」と記載されています。
 typical_scale: 100 cars
 typical_scale_ja: 100台
 # No source gives an admission price.
@@ -30,4 +35,4 @@ entry_notes_en: >
   Entries for 2027 closed early, once 100 cars had applied. The fee is paid
   in cash on the day, and cars arrive between 9:30 and 10:30.
 entry_notes_ja: 2027年の募集は、100台に達したため締め切られました。参加費は当日、現金で支払います。車両の受付は9:30〜10:30です。
-last_verified: 2026-12-25
+last_verified: 2027-01-02
