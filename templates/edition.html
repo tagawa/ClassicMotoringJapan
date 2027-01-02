@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "icons.html" import venue_lines, map_link, video_icon, calendar_links, drop_passed, event_hero, flag, flag_defs, status_cell, mark_held %}
+{% from "icons.html" import venue_lines, map_link, video_icon, calendar_links, drop_passed, event_hero, flag, flag_defs, status_cell, mark_held, video_figure, count_plays %}
 {# Seen from above, nose along +x, which rotate="auto" turns to the line's heading. Without
    SMIL it stays at the origin, outside the drawn line, and the still map shows (spec 4.8). #}
 {% macro map_car(path_id, car) -%}
@@ -12,12 +12,6 @@
 {% for arrow in drawn.arrows %}
     <path class="course-chevron" fill="none" d="{{ arrow }}"/>
 {% endfor %}
-{%- endmacro %}
-{% macro video_figure(video) -%}
-<figure class="video">
-  <div class="video-frame"><iframe src="{{ video.embed }}" title="{{ video.title }}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
-  <figcaption><a href="{{ video.watch }}" data-fathom="Video opened on YouTube">{{ local(video, "label") }}</a></figcaption>
-</figure>
 {%- endmacro %}
 {% block main %}
 <nav class="breadcrumbs" aria-label="{{ t.breadcrumb }}">
@@ -266,7 +260,7 @@
 <h2 id="videos">{{ t.videos }}</h2>
 <div class="videos">
 {% for video in r.videos %}
-{{ video_figure(video) }}
+{{ video_figure(video, event="Video opened on YouTube") }}
 {% endfor %}
 </div>
 {% endif %}
@@ -283,28 +277,13 @@
 {# Not a section: it shows what the event is like, not what this edition has. #}
 {% if r.previous_videos and not r.videos %}
 <h2>{{ t.from_event(r.previous_videos.label) }}</h2>
-{{ video_figure(r.previous_videos.videos[0]) }}
+{{ video_figure(r.previous_videos.videos | rejectattr("guide") | first, event="Video opened on YouTube") }}
 {% endif %}
 {% endblock %}
 
 {% block scripts %}
 {% if r.videos or r.previous_videos %}
-<script>
-  (function () {
-    // A click inside an embed never reaches this page, but the window loses focus to
-    // the player's iframe. Switching straight between players does not blur the window
-    // again, so the count is page loads where a player was started, once per player.
-    window.addEventListener("blur", function () {
-      setTimeout(function () {
-        var frame = document.activeElement;
-        if (!frame || frame.tagName !== "IFRAME" || frame.hasAttribute("data-counted")) return;
-        if (!frame.parentNode || frame.parentNode.className !== "video-frame") return;
-        if (window.fathom) window.fathom.trackEvent("Video played");
-        frame.setAttribute("data-counted", "");
-      }, 0);
-    });
-  })();
-</script>
+{{ count_plays(event="Video played") }}
 {% endif %}
 {% if r.ics_path or (ed.course and ed.course.map_url) %}
 {{ drop_passed() }}

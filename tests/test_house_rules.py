@@ -537,6 +537,8 @@ class FathomCoverageTests(unittest.TestCase):
 
     # A macro that names its event from a place passes {{ place }}; each call gives its own.
     PLACE_MACROS = ("map_link", "calendar_links")
+    # These take the whole name instead, and one page may call the same one in two places.
+    EVENT_MACROS = ("video_figure", "count_plays")
 
     def names(self) -> list[str]:
         """Every event name the site can report, once per element that reports it."""
@@ -553,6 +555,11 @@ class FathomCoverageTests(unittest.TestCase):
                     self.assertIsNotNone(place, f"{path.name}: {macro}({call}) names no place")
                     templated = re.findall(r'data-fathom="([^"]*)\{\{ place \}\}"', self.macro_body(macro))
                     names += [prefix + place.group(1) for prefix in templated]
+            for macro in self.EVENT_MACROS:
+                calls = re.findall(rf"(?<!macro ){macro}\(([^()]*(?:\([^()]*\)[^()]*)*)\)", text)
+                named = [re.search(r'event="([^"]+)"', call) for call in calls]
+                self.assertNotIn(None, named, f"{path.name}: a call to {macro} names no event")
+                names += sorted({name.group(1) for name in named})
         return names
 
     def macro_body(self, macro: str) -> str:
@@ -567,5 +574,6 @@ class FathomCoverageTests(unittest.TestCase):
     def test_the_name_scan_finds_place_names_and_literals(self):
         # A positive control, so an empty scan cannot pass the test above.
         names = self.names()
-        for name in ("Map opened: Museum", "Calendar file downloaded: Edition", "Video played", "Entry list opened"):
+        for name in ("Map opened: Museum", "Calendar file downloaded: Edition", "Video played", "Video played: Event",
+                     "Video opened on YouTube: Event", "Entry list opened"):
             self.assertIn(name, names)

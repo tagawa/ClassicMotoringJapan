@@ -917,7 +917,9 @@ class FathomEventTests(unittest.TestCase):
         "Section link used": r'<a href=\"#(videos|cars|route|course)\"',
         "Month link used": r'<a href=\"#m-\d{4}-\d{2}\"',
         "Past events link used": r'<a href=\"#past-h\"',
+        "Video opened on YouTube: Event": r'<a href=\"https://www\.youtube\.com/watch',
         "Video played": None,
+        "Video played: Event": None,
         "404 page shown": None,
         "Forecast source opened: Footer": r'<a href=\"https://open-meteo\.com/\"',
     }
@@ -1023,7 +1025,7 @@ class FathomEventTests(unittest.TestCase):
                 if key in where:
                     seen.add(name)
                     self.assertRegex(rel.removeprefix("ja/"), f"^{where[key]}$", name)
-        self.assertEqual(len(seen), 18)
+        self.assertEqual(len(seen), 19)
 
     def test_museums_source_links_report_their_own_name(self):
         for home in ("", "ja/"):
@@ -1039,7 +1041,12 @@ class FathomEventTests(unittest.TestCase):
 
     def test_video_played_is_sent_only_from_pages_with_an_embed(self):
         for rel, html in self.pages.items():
-            self.assertEqual("Video played" in self.sent(html), 'class="video-frame"' in html, rel)
+            # A main event page and an edition page each report under their own name.
+            name = ("Video played: Event" if re.fullmatch(r"(ja/)?events/[^/]+/index\.html", rel) else "Video played")
+            self.assertEqual({n for n in self.sent(html) if n.startswith("Video played")},
+                             {name} if 'class="video-frame"' in html else set(), rel)
+        for home in ("", "ja/"):
+            self.assertIn("Video played: Event", self.sent(self.pages[f"{home}events/film-meet/index.html"]), home)
         self.assertIn('if (window.fathom) window.fathom.trackEvent("Video played")',
                       self.pages["events/film-meet/2025/index.html"])
 

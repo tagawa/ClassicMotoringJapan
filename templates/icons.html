@@ -159,3 +159,30 @@
 {% macro flag(code) -%}
 <svg class="flag"{% if lang != "en" %} lang="{{ lang }}"{% endif %} viewBox="0 0 30 20" width="24" height="16" role="img" aria-label="{{ countries[code][0] }}" focusable="false"><title>{{ countries[code][0] }}</title><use xlink:href="#flag-{{ code | lower }}"/></svg>
 {%- endmacro %}
+
+{# An embedded video with its label as a link to YouTube, whose clicks are counted as `event`. #}
+{% macro video_figure(video, event) -%}
+<figure class="video">
+  <div class="video-frame"><iframe src="{{ video.embed }}" title="{{ video.title }}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
+  <figcaption><a href="{{ video.watch }}" data-fathom="{{ event }}">{{ local(video, "label") }}</a></figcaption>
+</figure>
+{%- endmacro %}
+
+{% macro count_plays(event) -%}
+<script>
+  (function () {
+    // A click inside an embed never reaches this page, but the window loses focus to
+    // the player's iframe. Switching straight between players does not blur the window
+    // again, so the count is page loads where a player was started, once per player.
+    window.addEventListener("blur", function () {
+      setTimeout(function () {
+        var frame = document.activeElement;
+        if (!frame || frame.tagName !== "IFRAME" || frame.hasAttribute("data-counted")) return;
+        if (!frame.parentNode || frame.parentNode.className !== "video-frame") return;
+        if (window.fathom) window.fathom.trackEvent({{ event | tojson }});
+        frame.setAttribute("data-counted", "");
+      }, 0);
+    });
+  })();
+</script>
+{%- endmacro %}

@@ -155,7 +155,8 @@ CHECKPOINT_REQUIRED = {"start_time": "time", "place_en": "str", "prefecture": "s
 CHECKPOINT_OPTIONAL = {"end_time": "time", "place_ja": "str", "lat": "lat", "lon": "lon"}
 # The ID alone, not a URL, so the embed domain is chosen once, in VIDEO_EMBED_URL.
 VIDEO_REQUIRED = {"youtube_id": "youtube_id", "label_en": "str"}
-VIDEO_OPTIONAL = {"label_ja": "str"}
+# `guide` marks an organiser's pre-event guide, never shown as footage of the event (spec 4.5).
+VIDEO_OPTIONAL = {"label_ja": "str", "guide": "true"}
 # One row on a wide window. A longer edition may have a film of each day, so it has no limit.
 VIDEOS_MAX = 3
 VIDEOS_MAX_DAYS = 3
@@ -356,6 +357,9 @@ def _check_value(kind: str, v, where: str, errors: list[str]) -> None:
             errors.append(f"{where}: must be non-empty text, got {v!r}")
         else:
             _check_links(v, where, errors)
+    elif kind == "true":
+        if v is not True:
+            errors.append(f"{where}: must be true, or left out, got {v!r}")
     elif kind == "youtube_id":
         if not isinstance(v, str) or not YOUTUBE_ID_RE.match(v):
             errors.append(f"{where}: must be the 11-character video ID, the part of the address "

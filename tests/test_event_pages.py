@@ -254,6 +254,87 @@ class VideoTests(unittest.TestCase):
         self.assertIn("videos item 1: missing required field 'label_en'", str(ctx.exception))
 
 
+GUIDE = ("videos:\n  - youtube_id: GGGGGGGGGGG\n    label_en: Parking guide\n    guide: true\n")
+FILM = "  - youtube_id: FFFFFFFFFFF\n    label_en: Film\n"
+
+
+class EventPageVideoTests(unittest.TestCase):
+    """The main event page ends with one video of the latest edition filmed, never a guide (spec 4.5)."""
+
+    def setUp(self):
+        self.tmp = temp_dir(self)
+        self.data = self.tmp / "data"
+        write_event(self.data, "meet")
+        self.edition(2024, VIDEOS.replace("t3UUnZ7g5P0", "AAAAAAAAAAA"))
+        self.edition(2025, VIDEOS)
+        self.edition(2026, ROUTE, end="2026-10-19")
+
+    def edition(self, year, extra, end=None):
+        write_instance(self.data, "meet", year, instance_yaml(
+            "meet", year, f"{year}-10-18", end or f"{year}-10-18", extra=extra))
+
+    def page(self, rel="events/meet") -> str:
+        build_site(self.data, self.tmp / "site")
+        return (self.tmp / "site" / rel / "index.html").read_text(encoding="utf-8")
+
+    def embeds(self, html) -> list[str]:
+        return re.findall(r'<iframe[^>]*\ssrc="https://www.youtube-nocookie.com/embed/([^"]+)"', html)
+
+    def test_it_shows_the_first_video_of_the_latest_edition_with_any(self):
+        html = self.page()
+        self.assertEqual(self.embeds(html), ["t3UUnZ7g5P0"])
+        self.assertIn(">From the 2025 event</h2>", html)
+        self.assertIn('title="Test Event 2025, Day 1"', html)
+        self.assertIn('<a href="https://www.youtube.com/watch?v=t3UUnZ7g5P0">Day 1</a>', html)
+
+    def test_it_comes_last_in_the_main_column(self):
+        html = self.page()
+        self.assertRegex(html, r'(?s)<div class="page-main">.*</dl>\s*<h2>From the 2025 event</h2>\s*'
+                               r'<figure class="video">.*?</figure>\s*</div>\s*</div>\s*</main>')
+
+    def test_the_japanese_page_shows_the_same_video(self):
+        html = self.page("ja/events/meet")
+        self.assertEqual(self.embeds(html), ["t3UUnZ7g5P0"])
+        self.assertIn("<h2>2025年の様子</h2>", html)
+
+    def test_an_event_without_videos_shows_none(self):
+        for year in (2024, 2025):
+            self.edition(year, CARS)
+        html = self.page()
+        self.assertEqual(self.embeds(html), [])
+        self.assertNotIn("From the", html)
+
+    def test_an_edition_with_only_a_guide_is_passed_over(self):
+        self.edition(2026, GUIDE)
+        self.edition(2027, ROUTE.replace("2026-", "2027-"), end="2027-10-19")
+        for rel in ("events/meet", "ja/events/meet", "events/meet/2027", "ja/events/meet/2027"):
+            self.assertEqual(self.embeds(self.page(rel)), ["t3UUnZ7g5P0"], rel)
+        self.assertIn("Videos of the 2025 event", self.page("events/meet/2027"))
+
+    def test_a_guide_listed_before_footage_is_skipped(self):
+        self.edition(2026, GUIDE + FILM)
+        self.edition(2027, ROUTE.replace("2026-", "2027-"), end="2027-10-19")
+        for rel in ("events/meet", "ja/events/meet", "events/meet/2027", "ja/events/meet/2027"):
+            self.assertEqual(self.embeds(self.page(rel)), ["FFFFFFFFFFF"], rel)
+
+    def test_an_event_with_only_a_guide_shows_none(self):
+        for year in (2024, 2025):
+            self.edition(year, CARS)
+        self.edition(2026, GUIDE)
+        self.assertEqual(self.embeds(self.page()), [])
+
+    def test_an_editions_own_page_shows_its_guide(self):
+        self.edition(2026, GUIDE)
+        self.assertEqual(self.embeds(self.page("events/meet/2026")), ["GGGGGGGGGGG"])
+
+    def test_guide_is_true_or_left_out(self):
+        for value in ("false", "'true'", "1"):
+            self.edition(2026, GUIDE.replace("guide: true", f"guide: {value}"))
+            with self.assertRaises(validate.ValidationError, msg=value) as ctx:
+                build_site(self.data, self.tmp / "site")
+            self.assertIn("videos item 1: guide", str(ctx.exception))
+
+
 class PastEditionTests(unittest.TestCase):
     """Videos exist only once an edition has run, so they mark the page as a look back."""
 

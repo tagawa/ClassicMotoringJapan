@@ -1,6 +1,8 @@
 {% extends "base.html" %}
-{% from "icons.html" import venue_lines, map_link, calendar_links, drop_passed, event_hero, status_cell, mark_held, event_facts %}
+{% from "icons.html" import venue_lines, map_link, calendar_links, drop_passed, event_hero, status_cell, mark_held, event_facts, video_figure, count_plays %}
 {% from "forecast.html" import forecast_slot, forecast_script with context %}
+{# The latest edition by date with footage: rows run oldest first (spec 4.5). #}
+{% set filmed = rows | selectattr("has_footage") | list | last %}
 {% block main %}
 <h1>{{ local(ev, "name") }}</h1>
 {% if ev.name_ja and lang == "en" %}<p class="ja" lang="ja">{{ ev.name_ja }}</p>{% endif %}
@@ -108,11 +110,18 @@
   <dt>{{ t.last_verified }}</dt>
   <dd>{{ verified | ymd }}</dd>
 </dl>
+{% if filmed %}
+<h2>{{ t.from_event(filmed.label) }}</h2>
+{{ video_figure(filmed.videos | rejectattr("guide") | first, event="Video opened on YouTube: Event") }}
+{% endif %}
 </div>
 </div>
 {% endblock %}
 
 {% block scripts %}
+{% if filmed %}
+{{ count_plays(event="Video played: Event") }}
+{% endif %}
 {% if rows | selectattr("ics_path") | list %}
 {{ drop_passed() }}
 {% endif %}

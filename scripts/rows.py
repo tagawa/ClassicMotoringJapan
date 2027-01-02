@@ -112,10 +112,12 @@ def make_rows(events: dict, editions: list, makes: dict | None = None) -> list[d
             # The flags this page's list uses, each to be drawn once ahead of the table.
             "flags": [{"code": code, "name": COUNTRIES[code][0], "art": COUNTRIES[code][1]}
                       for code in sorted({car["country"] for car in cars or [] if "country" in car})],
-            "videos": [{"label": v["label_en"], "label_ja": v.get("label_ja"),
+            "videos": [{"label": v["label_en"], "label_ja": v.get("label_ja"), "guide": "guide" in v,
                         "title": f"{display_name} {year}, {v['label_en']}",
                         "embed": VIDEO_EMBED_URL + v["youtube_id"], "watch": VIDEO_WATCH_URL + v["youtube_id"]}
                        for v in ed.get("videos") or []],
+            # Filmed at the event: an organiser's pre-event guide is not (spec 4.5).
+            "has_footage": any("guide" not in v for v in ed.get("videos") or []),
             "car_columns": columns, "cars_label": cars_label, "cars_caveat": cars_caveat,
             "list_provisional": ("list_as_of" in ed and ed["list_as_of"] < ed["end"]
                                  and ed["last_verified"] <= ed["end"]),
@@ -140,12 +142,12 @@ def make_rows(events: dict, editions: list, makes: dict | None = None) -> list[d
         r["jsonld"] = build_jsonld(r)
         rows.append(r)
     rows.sort(key=lambda r: (r["ed"]["start"], r["slug"], r["id"]))
-    # Each edition points back to the latest earlier one with videos. Earlier by date,
+    # Each edition points back to the latest earlier one with footage. Earlier by date,
     # not by today, because the build never reads the clock.
     latest_with_videos: dict[str, dict] = {}
     for r in rows:
         r["previous_videos"] = latest_with_videos.get(r["slug"])
-        if r["videos"]:
+        if r["has_footage"]:
             latest_with_videos[r["slug"]] = r
     # And forward to the next edition, so a page found by search leads on to the dates to keep,
     # and back to the one before, so an event's history can be stepped through from any edition.

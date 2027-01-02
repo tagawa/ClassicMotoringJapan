@@ -643,6 +643,12 @@ class VideoPlayedTest(unittest.TestCase):
         self.back_to_page()
         self.assertEqual(self.focus_player(1), ["Video played", "Video played"])
 
+    def test_the_main_event_page_reports_its_own_name_once(self):
+        self.p.goto(self.page.replace("/2025/index.html", "/index.html"))
+        self.assertEqual(self.focus_player(0), ["Video played: Event"])
+        self.back_to_page()
+        self.assertEqual(self.focus_player(0), ["Video played: Event"])
+
     def test_nothing_is_sent_without_a_player_taking_focus(self):
         self.back_to_page()
         self.assertEqual(self.p.evaluate("window.sent"), [])
